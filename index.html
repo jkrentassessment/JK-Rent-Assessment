@@ -530,14 +530,13 @@ function vXlsx(c){
     P2(11,'Age of building (years)',+s.age||0,S_.inNc,'Economic life (years)',+s.life||0,S_.inNc);
     P2(12,'Attic floor',s.attic==='Yes'?'Yes':'No',S_.inC,'Attic area (sft)',x.atticA||(+s.pa||0),S_.inNc);sh.dv.push(['C12','Yes,No']);
     P2(13,'Number of shops',+s.shops||0,S_.inNc,'Escalation factor (WPI over 2018)',x.esc,first?X.get({b:1,bd:'thin',fill:INP,h:'center',nf:'0.0000'}):X.get({b:1,bd:'thin',h:'center',nf:'0.0000'}),undefined,first?undefined:`${Q1}$G$13`);
-    sh.set('J10',x.k+1,0,`MATCH(C10,${Q}$B$5:$F$5,0)`);sh.set('J11',Math.min(5,x.k+2),0,'MIN(J10+1,5)');
     sec(sh,15,'H','B.  Plinth area rate (Annexure A rate × Annexure C share)');
     ['S.No','Component and specification','Category','Rate (Rs/sft)','Share (%)','Applicable (%) pro rata','Contribution to plinth area rate (Rs/sft)'].forEach((h,i)=>sh.set(colL(1+i)+'16',h,S_.th));sh.merge('G16','H16',S_.th);sh.ht[16]=32;
     COMP.forEach((cp,i)=>{const rr=17+i,w=x.rows[i],d=`${cp[0]}: ${s.specs[i].desc||''}`;
       sh.set('A'+rr,i+1,S_.ctr);sh.set('B'+rr,d,S_.txt);sh.ht[rr]=lineH(d,44);sh.set('C'+rr,w.cat,S_.inC);
-      sh.set('D'+rr,w.r,S_.n0,`IFERROR(INDEX(${RT},MATCH(C${rr},${RC},0),$J$10),0)`);sh.set('E'+rr,w.p,S_.pct,`INDEX(${PC},A${rr},$J$10)`);
+      sh.set('D'+rr,w.r,S_.n0);sh.set('E'+rr,w.p,S_.pct);
       sh.set('F'+rr,w.a,S_.inPct);sh.set('G'+rr,w.f,S_.n2,`D${rr}*E${rr}/100*F${rr}/100`);sh.merge('G'+rr,'H'+rr,S_.n2);
-      sh.set('J'+rr,w.r2,0,`IFERROR(INDEX(${RT},MATCH(C${rr},${RC},0),$J$11),0)`);sh.set('K'+rr,w.p2,0,`INDEX(${PC},A${rr},$J$11)`);sh.set('L'+rr,w.f2,0,`J${rr}*K${rr}/100*F${rr}/100`)});
+      sh.set('J'+rr,w.r2,0);sh.set('K'+rr,w.p2,0);sh.set('L'+rr,w.f2,0,`J${rr}*K${rr}/100*F${rr}/100`)});
     sh.dv.push(['C17:C26',VCATS.join(',')]);
     sh.set('A27','Net plinth area rate (Rs/sft)',S_.sl);sh.merge('A27','F27',S_.sl);sh.set('G27',x.rate,S_.sv,'SUM(G17:G26)');sh.merge('G27','H27',S_.sv);sh.set('L27',x.rate2,0,'SUM(L17:L26)');sh.ht[27]=20;
     sec(sh,29,'H','C.  Value of the building');
