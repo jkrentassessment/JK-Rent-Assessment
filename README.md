@@ -12,14 +12,14 @@ An offline Android app for valuing structures and assessing rent under the **R&B
 
 ## Outputs
 - Net plinth area rate, value of each structure, and the total value of the structures
-- Rent per annum at 6.5%, rent per month, and rent for the occupied portion
+- Rent per annum at 6.5% and rent per month (only when "Valuation and rent assessment" is chosen)
 - An Excel file containing:
-  - **Abstract** (Annexure D)
-  - **One sheet per structure** (component-wise calculation)
-  - **Particulars** (Annexure E)
-  - **Schedule 2018**
+  - **One sheet per structure** with the component-wise calculation. Sheet 1 also holds the case details: applicant, location, coordinates, purpose, date and escalation factor.
+  - The **total of all structures** and, when rent assessment is chosen, the **rent per annum and per month**, both at the end of the last structure sheet
+  - **Particulars** (Annexure E), only for rent assessment
+  - A hidden **Schedule 2018** sheet with the rates the formulas use
 
-  All sheets are linked by formulas. Yellow cells are inputs, with dropdowns for category, storeys and Yes/No.
+  All sheets are linked by formulas. Yellow cells are inputs.
 
 ## Build the APK on GitHub
 1. Create a new repository, e.g. `JK-Rent-Assessment`.

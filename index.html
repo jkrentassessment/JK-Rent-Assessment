@@ -466,7 +466,7 @@ function vXlsx(c){
    fac:X.get({bd:'thin',h:'right',nf:'0.0000%'}),esc:X.get({b:1,bd:'thin',h:'right',nf:'0.0000'}),
    rl:X.get({b:1,sz:12.5,c:TEAL,fill:RES,bd:'thin',bc:'7FB3A8',ind:1,wrap:1}),rv:X.get({b:1,sz:12.5,c:TEAL,fill:RES,bd:'thin',bc:'7FB3A8',h:'right',nf:RS,ind:1}),
    note:X.get({i:1,sz:9,c:'5A6662',wrap:1,v:'center',ind:1}),cap:X.get({b:1,c:INK,h:'center'}),sig:X.get({line:'top',h:'center',sz:10,c:INK,wrap:1,v:'top'}),plain:X.get({h:'center',sz:10,c:'5A6662'})};
-  const SN='Schedule 2018',Q=`'${SN}'!`,AB='Abstract',QA=`'${AB}'!`,ESC=`${QA}$C$13`;
+  const SN='Schedule 2018',Q=`'${SN}'!`;
   const head=(sh,last,title,sub)=>{sh.set('A1',title,S_.title);sh.merge('A1',last+'1',S_.title);sh.ht[1]=34;sh.set('A2',sub,S_.sub);sh.merge('A2',last+'2',S_.sub);sh.ht[2]=lineH(sub,90,18)};
   const sec=(sh,row,last,t)=>{sh.set('A'+row,t,S_.sec);sh.merge('A'+row,last+row,S_.sec);sh.ht[row]=21};
 
@@ -483,104 +483,99 @@ function vXlsx(c){
   VPAR.filter(p=>!['esc','life'].includes(p[0])).forEach(([k,l,u],i)=>{const rr=pr+1+i;PROW[k]=rr;sc.set('A'+rr,k,S_.ctrM);sc.set('B'+rr,l,S_.tl);sc.set('C'+rr,u,S_.ctrM);sc.set('D'+rr,VCFG[k],S_.inN)});
   const RATE=k=>`${Q}$D$${RROW[k]}`,PAR=k=>`${Q}$D$${PROW[k]}`,RT=`${Q}$B$6:$F$10`,RC=`${Q}$A$6:$A$10`,PC=`${Q}$C$14:$G$23`;
 
-  /* ---- one sheet per structure ---- */
-  const names=new Set([SN,AB,'Particulars']);
+  /* ---- one sheet per structure (sheet 1 also holds the case details) ---- */
+  const names=new Set([SN,'Particulars']),RENT=isRent(c),nS=c.structures.length,geo=hasGeo(c)?`${+c.lat}, ${+c.lng}`:'';
+  const nmOf=c.structures.map((s,si)=>{let nm=(`${si+1}. ${s.name||'Structure'}`).replace(/[\\/?*\[\]:']/g,' ').trim().slice(0,31);while(names.has(nm))nm=nm.slice(0,28)+si;names.add(nm);return nm});
+  const Q1=`'${nmOf[0]}'!`;
   const structSheets=c.structures.map((s,si)=>{
-    const x=r.ss[si];let nm=(`${si+1}. ${s.name||'Structure'}`).replace(/[\\/?*\[\]:']/g,' ').trim().slice(0,31);while(names.has(nm))nm=nm.slice(0,28)+si;names.add(nm);
+    const x=r.ss[si],nm=nmOf[si],first=si===0,lastS=si===nS-1;
     const sh=XSheet(nm,{tab:'2E6B64'});sh.cols=[6,44,12,12,13,15,11,11,2,10,10,10];sh.hideCols=[9,10,11,12];
-    head(sh,'H',`VALUATION OF STRUCTURE: ${(s.name||'').toUpperCase()}`,`${ST[x.k]}${s.attic==='Yes'?' with attic':''} ${s.use||''} building · As per R&B Rent Schedule 2018, PWD (R&B) Kashmir`);
-    sec(sh,4,'H','A.  Particulars of the building');
-    const P2=(row,l1,v1,st1,l2,v2,st2,f1,f2)=>{sh.set('A'+row,l1,S_.lab);sh.merge('A'+row,'B'+row,S_.lab);sh.set('C'+row,v1,st1,f1);sh.merge('C'+row,'D'+row,st1);sh.set('E'+row,l2,S_.lab);sh.merge('E'+row,'F'+row,S_.lab);sh.set('G'+row,v2,st2,f2);sh.merge('G'+row,'H'+row,st2)};
-    sh.set('A5','Name of applicant / owner',S_.lab);sh.merge('A5','B5',S_.lab);sh.set('C5',c.applicant+(c.relation?', '+c.relation:''),S_.val,`${QA}$C$5&IF(${QA}$C$6<>"",", "&${QA}$C$6,"")`);sh.merge('C5','H5',S_.val);
-    sh.set('A6','Situated at',S_.lab);sh.merge('A6','B6',S_.lab);sh.set('C6',c.location||'',S_.val,`${QA}$C$7&""`);sh.merge('C6','H6',S_.val);sh.ht[6]=lineH(c.location||'',60,18);
-    P2(7,'Use of building',s.use||'',S_.inT,'Condition',s.condition||'',S_.inT);
-    P2(8,'Number of storeys',ST[x.k],S_.inC,'Plinth area (sft)',+s.pa||0,S_.inNc);sh.dv.push(['C8',ST.join(',')]);
-    P2(9,'Age of building (years)',+s.age||0,S_.inNc,'Economic life (years)',+s.life||0,S_.inNc);
-    P2(10,'Attic floor',s.attic==='Yes'?'Yes':'No',S_.inC,'Attic area (sft)',x.atticA||(+s.pa||0),S_.inNc);sh.dv.push(['C10','Yes,No']);
-    P2(11,'Number of shops',+s.shops||0,S_.inNc,'Coordinates',hasGeo(c)?`${+c.lat}, ${+c.lng}`:'',S_.val,undefined,`${QA}$C$8&""`);
-    [5,7,8,9,10,11].forEach(rw=>sh.ht[rw]=sh.ht[rw]||20);
-    sh.set('J8',x.k+1,0,`MATCH(C8,${Q}$B$5:$F$5,0)`);sh.set('J9',Math.min(5,x.k+2),0,'MIN(J8+1,5)');
-    sec(sh,12,'H','B.  Plinth area rate (Annexure A rate × Annexure C share)');
-    ['S.No','Component and specification','Category','Rate (Rs/sft)','Share (%)','Applicable (%) pro rata','Contribution to plinth area rate (Rs/sft)'].forEach((h,i)=>sh.set(colL(1+i)+'13',h,S_.th));sh.merge('G13','H13',S_.th);sh.ht[13]=32;
-    COMP.forEach((cp,i)=>{const rr=14+i,w=x.rows[i],d=`${cp[0]}: ${s.specs[i].desc||''}`;
+    head(sh,'H',`VALUATION OF STRUCTURE: ${(s.name||'').toUpperCase()}`,`${ST[x.k]}${s.attic==='Yes'?' with attic':''} ${s.use||''} building${+s.shops?` with ${+s.shops} shop${+s.shops>1?'s':''}`:''} · As per R&B Rent Schedule 2018, PWD (R&B) Kashmir`);
+    sec(sh,4,'H',first?'A.  Particulars of the case and the building':'A.  Particulars of the building');
+    const P2=(row,l1,v1,st1,l2,v2,st2,f1,f2)=>{sh.set('A'+row,l1,S_.lab);sh.merge('A'+row,'B'+row,S_.lab);sh.set('C'+row,v1,st1,f1);sh.merge('C'+row,'D'+row,st1);sh.set('E'+row,l2,S_.lab);sh.merge('E'+row,'F'+row,S_.lab);sh.set('G'+row,v2,st2,f2);sh.merge('G'+row,'H'+row,st2);sh.ht[row]=sh.ht[row]||20};
+    const P1=(row,l,v,st,f,ht)=>{sh.set('A'+row,l,S_.lab);sh.merge('A'+row,'B'+row,S_.lab);sh.set('C'+row,v,st,f);sh.merge('C'+row,'H'+row,st);sh.ht[row]=ht||20};
+    const L=(cell)=>first?undefined:`${Q1}${cell}&""`;            // other sheets link the case details of sheet 1
+    const cs=first?S_.inT:S_.val;
+    P1(5,'Name of applicant / owner',c.applicant+(c.relation?', '+c.relation:''),cs,L('$C$5'));
+    P1(6,'Situated at',c.location||'',cs,L('$C$6'),Math.max(20,lineH(c.location||'',60,20)));
+    P2(7,'Purpose of valuation',c.purpose||'',cs,'Date of valuation',fmtD(c.date),cs,L('$C$7'),L('$G$7'));
+    const geoSt=first?X.get({b:1,bd:'thin',fill:INP,ind:1,c:'1F5FBF',wrap:1}):S_.val;
+    P2(8,'Coordinates (Google Maps)',geo,geoSt,'Structure no.',c.structNo||'',cs,first?(geo?`HYPERLINK("${mapUrl(c)}","${geo}")`:undefined):L('$C$8'),L('$G$8'));
+    P2(9,'Use of building',s.use||'',S_.inT,'Condition',s.condition||'',S_.inT);
+    P2(10,'Number of storeys',ST[x.k],S_.inC,'Plinth area (sft)',+s.pa||0,S_.inNc);sh.dv.push(['C10',ST.join(',')]);
+    P2(11,'Age of building (years)',+s.age||0,S_.inNc,'Economic life (years)',+s.life||0,S_.inNc);
+    P2(12,'Attic floor',s.attic==='Yes'?'Yes':'No',S_.inC,'Attic area (sft)',x.atticA||(+s.pa||0),S_.inNc);sh.dv.push(['C12','Yes,No']);
+    P2(13,'Number of shops',+s.shops||0,S_.inNc,'Escalation factor (WPI over 2018)',x.esc,first?X.get({b:1,bd:'thin',fill:INP,h:'center',nf:'0.0000'}):X.get({b:1,bd:'thin',h:'center',nf:'0.0000'}),undefined,first?undefined:`${Q1}$G$13`);
+    sh.set('J10',x.k+1,0,`MATCH(C10,${Q}$B$5:$F$5,0)`);sh.set('J11',Math.min(5,x.k+2),0,'MIN(J10+1,5)');
+    sec(sh,15,'H','B.  Plinth area rate (Annexure A rate × Annexure C share)');
+    ['S.No','Component and specification','Category','Rate (Rs/sft)','Share (%)','Applicable (%) pro rata','Contribution to plinth area rate (Rs/sft)'].forEach((h,i)=>sh.set(colL(1+i)+'16',h,S_.th));sh.merge('G16','H16',S_.th);sh.ht[16]=32;
+    COMP.forEach((cp,i)=>{const rr=17+i,w=x.rows[i],d=`${cp[0]}: ${s.specs[i].desc||''}`;
       sh.set('A'+rr,i+1,S_.ctr);sh.set('B'+rr,d,S_.txt);sh.ht[rr]=lineH(d,44);sh.set('C'+rr,w.cat,S_.inC);
-      sh.set('D'+rr,w.r,S_.n0,`IFERROR(INDEX(${RT},MATCH(C${rr},${RC},0),$J$8),0)`);sh.set('E'+rr,w.p,S_.pct,`INDEX(${PC},A${rr},$J$8)`);
+      sh.set('D'+rr,w.r,S_.n0,`IFERROR(INDEX(${RT},MATCH(C${rr},${RC},0),$J$10),0)`);sh.set('E'+rr,w.p,S_.pct,`INDEX(${PC},A${rr},$J$10)`);
       sh.set('F'+rr,w.a,S_.inPct);sh.set('G'+rr,w.f,S_.n2,`D${rr}*E${rr}/100*F${rr}/100`);sh.merge('G'+rr,'H'+rr,S_.n2);
-      sh.set('J'+rr,w.r2,0,`IFERROR(INDEX(${RT},MATCH(C${rr},${RC},0),$J$9),0)`);sh.set('K'+rr,w.p2,0,`INDEX(${PC},A${rr},$J$9)`);sh.set('L'+rr,w.f2,0,`J${rr}*K${rr}/100*F${rr}/100`)});
-    sh.dv.push(['C14:C23',VCATS.join(',')]);
-    sh.set('A24','Net plinth area rate (Rs/sft)',S_.sl);sh.merge('A24','E24',S_.sl);sh.set('F24','',S_.sl);sh.set('G24',x.rate,S_.sv,'SUM(G14:G23)');sh.merge('G24','H24',S_.sv);sh.set('L24',x.rate2,0,'SUM(L14:L23)');sh.ht[24]=20;
-    sec(sh,26,'H','C.  Value of the building');
+      sh.set('J'+rr,w.r2,0,`IFERROR(INDEX(${RT},MATCH(C${rr},${RC},0),$J$11),0)`);sh.set('K'+rr,w.p2,0,`INDEX(${PC},A${rr},$J$11)`);sh.set('L'+rr,w.f2,0,`J${rr}*K${rr}/100*F${rr}/100`)});
+    sh.dv.push(['C17:C26',VCATS.join(',')]);
+    sh.set('A27','Net plinth area rate (Rs/sft)',S_.sl);sh.merge('A27','F27',S_.sl);sh.set('G27',x.rate,S_.sv,'SUM(G17:G26)');sh.merge('G27','H27',S_.sv);sh.set('L27',x.rate2,0,'SUM(L17:L26)');sh.ht[27]=20;
+    sec(sh,29,'H','C.  Value of the building');
     const TL=(row,l,v,f,ls=S_.tl,vs=S_.tv,ht=20)=>{sh.set('A'+row,l,ls);sh.merge('A'+row,'E'+row,ls);sh.set('F'+row,v,vs,f);sh.merge('F'+row,'H'+row,vs);sh.ht[row]=Math.max(ht,lineH(l,78,ht))};
-    TL(27,`Plinth area × net plinth area rate`,x.value,'G8*G24');
-    TL(28,`Attic allowance: ${VCFG.attic}% × (rate as next storey − rate) × attic area`,x.attic,`IF(C10="Yes",${PAR('attic')}/100*(L24-G24)*G10,0)`);
-    sec(sh,30,'H','D.  Services and miscellaneous items');
-    ['S.No','Description','Quantity','Unit','Rate (Rs)','Amount (Rs)','Depreciate','Rate basis'].forEach((h,i)=>sh.set(colL(1+i)+'31',h,S_.th));sh.ht[31]=30;
-    let rr=32;const first=rr;const lt=i=>String.fromCharCode(97+i)+')';let li=0;
+    TL(30,`Plinth area × net plinth area rate`,x.value,'G10*G27');
+    TL(31,`Attic allowance: ${VCFG.attic}% × (rate as next storey − rate) × attic area`,x.attic,`IF(C12="Yes",${PAR('attic')}/100*(L27-G27)*G12,0)`);
+    sec(sh,33,'H','D.  Services and miscellaneous items');
+    ['S.No','Description','Quantity','Unit','Rate (Rs)','Amount (Rs)','Depreciate','Rate basis'].forEach((h,i)=>sh.set(colL(1+i)+'34',h,S_.th));sh.ht[34]=30;
+    let rr=35;const f0=rr;const lt=i=>String.fromCharCode(97+i)+')';let li=0;
     x.serv.forEach(v=>{sh.set('A'+rr,lt(li++),S_.ctr);sh.set('B'+rr,v.l,S_.txt);sh.ht[rr]=lineH(v.l,44);sh.set('C'+rr,v.q,S_.inNc);sh.set('D'+rr,v.u,S_.ctr);sh.set('E'+rr,v.r,S_.n2,RATE(v.key));sh.set('F'+rr,v.a,S_.n2,`C${rr}*E${rr}`);sh.set('G'+rr,'Yes',S_.inC);sh.set('H'+rr,'Schedule',S_.inC);if(!v.q)sh.hideRows.add(rr);rr++});
     x.misc.forEach(m=>{const ms=String(m.meas||'').trim(),d=(m.name||'Item')+(ms&&!/^[\d.]+$/.test(ms)?'\n'+ms:'');sh.set('A'+rr,lt(li++),S_.ctr);sh.set('B'+rr,d,S_.txt);sh.ht[rr]=lineH(d,44);
       const lit=!m.me.expr||m.me.err||/^[\d.]+$/.test(m.me.expr);sh.set('C'+rr,m.q,lit?S_.inNc:S_.n2,lit?undefined:m.me.expr);
       sh.set('D'+rr,m.unit||'',S_.ctr);sh.set('E'+rr,m.r,m.ref?S_.n2:S_.inN,m.ref?RATE(m.ref):undefined);sh.set('F'+rr,m.a,S_.n2,`C${rr}*E${rr}`);sh.set('G'+rr,m.dep===false?'No':'Yes',S_.inC);sh.set('H'+rr,m.ref?'Schedule':'Market',S_.inC);rr++});
-    const last=Math.max(first,rr-1);sh.dv.push([`G${first}:G${last}`,'Yes,No']);sh.dv.push([`H${first}:H${last}`,'Schedule,Market']);
-    const SI=(dep,b)=>`SUMIFS(F${first}:F${last},G${first}:G${last},"${dep}",H${first}:H${last},"${b}")`;
+    const l0=Math.max(f0,rr-1);sh.dv.push([`G${f0}:G${l0}`,'Yes,No']);sh.dv.push([`H${f0}:H${l0}`,'Schedule,Market']);
+    const SI=(dep,b)=>`SUMIFS(F${f0}:F${l0},G${f0}:G${l0},"${dep}",H${f0}:H${l0},"${b}")`;
     const t=rr+1;sec(sh,t,'H','E.  Depreciation, escalation and net value');const R=k=>t+1+k;
-    TL(R(0),'Cost at schedule rates subject to depreciation (building + services + schedule items)',x.baseS,`F27+F28+${SI('Yes','Schedule')}`);
+    TL(R(0),'Cost at schedule rates subject to depreciation (building + services + schedule items)',x.baseS,`F30+F31+${SI('Yes','Schedule')}`);
     TL(R(1),'Cost of market-rate items subject to depreciation',x.mktD,SI('Yes','Market'));
-    TL(R(2),`Depreciation factor = (1 − ${VCFG.salvage}% salvage) × age ÷ economic life`,x.df,`IFERROR((1-${PAR('salvage')}/100)*MIN(C9,G9)/G9,0)`,S_.tl,S_.fac);
+    TL(R(2),`Depreciation factor = (1 − ${VCFG.salvage}% salvage) × age ÷ economic life`,x.df,`IFERROR((1-${PAR('salvage')}/100)*MIN(C11,G11)/G11,0)`,S_.tl,S_.fac);
     TL(R(3),'Less: depreciation on schedule-rate cost',x.depS,`F${R(0)}*F${R(2)}`);
     TL(R(4),'Add: schedule-rate items not depreciated',x.schN,SI('No','Schedule'));
     TL(R(5),'Net value at schedule rates (base year 2018)',x.netS,`F${R(0)}-F${R(3)}+F${R(4)}`,S_.sl,S_.sv);
-    TL(R(6),'Escalation factor (WPI over base year 2018)',x.esc,ESC,S_.tl,S_.esc);
+    TL(R(6),'Escalation factor (WPI over base year 2018)',x.esc,'G13',S_.tl,S_.esc);
     TL(R(7),'Net value at schedule rates after escalation',x.escS,`F${R(5)}*F${R(6)}`,S_.sl,S_.sv);
     TL(R(8),'Add: market-rate items (not escalated), net of depreciation',x.netM,`F${R(1)}-F${R(1)}*F${R(2)}+${SI('No','Market')}`);
     TL(R(9),'NET VALUE OF STRUCTURE',x.fin,`ROUND(F${R(7)}+F${R(8)},0)`,S_.rl,S_.rv,28);
-    if(s.attic!=='Yes')sh.hideRows.add(28);if(!x.mktD)sh.hideRows.add(R(1));if(!x.schN)sh.hideRows.add(R(4));if(!x.mktD&&!x.mktN)sh.hideRows.add(R(8));
-    const anyItem=x.serv.some(v=>v.q)||x.misc.length;if(!anyItem)for(let k=30;k<=t-1;k++)sh.hideRows.add(k);sh.breaks.push(anyItem?29:t-1);
-    const g=R(13);sh.ht[g-1]=34;sh.set('A'+g,'Junior Engineer'+(c.je?'\n'+c.je:''),S_.sig);sh.merge('A'+g,'C'+g,S_.sig);sh.set('E'+g,'Assistant Executive Engineer'+(c.aee?'\n'+c.aee:''),S_.sig);sh.merge('E'+g,'H'+g,S_.sig);sh.ht[g]=c.je||c.aee?34:18;
-    return{sh,nm,x,s,finRef:`'${nm}'!$F$${R(9)}`}});
-
-  /* ---- Abstract (Annexure D) ---- */
-  const ab=XSheet(AB,{tab:TEAL});ab.cols=[6,36,17,14,12,19];
-  head(ab,'F','ABSTRACT OF COST FOR EVALUATION OF STRUCTURES','Annexure D · Valuation of structures / assessment of rent as per R&B Rent Schedule 2018, PWD (R&B) Kashmir');
-  sec(ab,4,'F','Particulars of the case');
-  const geo=hasGeo(c)?`${+c.lat}, ${+c.lng}`:'';
-  [['Name of applicant / owner',c.applicant],['S/o, D/o, W/o',c.relation],['Situated at',c.location],['Coordinates (Google Maps)',geo],['Purpose of valuation',c.purpose],['Structure no.',c.structNo],['Date of valuation',fmtD(c.date)]].forEach(([l,v],i)=>{const rw=5+i;
-    ab.set('A'+rw,l,S_.lab);ab.merge('A'+rw,'B'+rw,S_.lab);if(rw===8&&geo)ab.set('C'+rw,geo,X.get({b:1,bd:'thin',fill:INP,ind:1,c:'1F5FBF'}),`HYPERLINK("${mapUrl(c)}","${geo}")`);else ab.set('C'+rw,v||'',S_.inT);ab.merge('C'+rw,'F'+rw,S_.inT);ab.ht[rw]=Math.max(20,lineH(v||'',56,20))});
-  ab.set('A13','Escalation factor (WPI over base year 2018)',S_.lab);ab.merge('A13','B13',S_.lab);ab.set('C13',+c.esc||1,X.get({b:1,bd:'thin',fill:INP,h:'center',nf:'0.0000'}));ab.set('D13','Applied to schedule-rate items only',S_.note);ab.merge('D13','F13');ab.ht[13]=20;
-  sec(ab,15,'F','Valuation of structures');
-  ['S.No','Structure','Storeys','Plinth area (sft)','Age (years)','Value (Rs)'].forEach((h,i)=>ab.set(colL(1+i)+'16',h,S_.th));ab.ht[16]=30;
-  let ar=17;structSheets.forEach((t2,i)=>{const q=`'${t2.nm}'!`;ab.set('A'+ar,i+1,S_.ctrM);ab.set('B'+ar,t2.s.name+(t2.s.attic==='Yes'?' (with attic)':'')+(+t2.s.shops?` (${+t2.s.shops} shop${+t2.s.shops>1?'s':''})`:''),S_.tl);ab.set('C'+ar,ST[t2.x.k],S_.ctrM,`${q}C8`);ab.set('D'+ar,t2.x.pa,X.get({bd:'thin',h:'right',nf:IN0}),`${q}G8`);ab.set('E'+ar,+t2.s.age||0,S_.ctrM,`${q}C9`);ab.set('F'+ar,t2.x.fin,S_.tv0,t2.finRef);ab.ht[ar]=20;ar++});
-  const sf=17,sl=ar-1;
-  const AL=(label,v,f,ls=S_.tl,vs=S_.tv,ht=20)=>{ab.set('A'+ar,label,ls);ab.merge('A'+ar,'E'+ar,ls);ab.set('F'+ar,v,vs,f);ab.ht[ar]=ht;return ar++};
-  const rG=AL('TOTAL VALUE OF STRUCTURE(S)',r.grand,`SUM(F${sf}:F${sl})`,S_.rl,S_.rv,28);
-  const RENT=isRent(c);let rM=0;
-  if(RENT){ar++;sec(ab,ar++,'F','Assessment of rent');
-  ab.set('A'+ar,'Rent per annum on total value @',S_.tl);ab.merge('A'+ar,'D'+ar,S_.tl);ab.set('E'+ar,VCFG.rent,X.get({bd:'thin',h:'center',nf:'0.00"%"'}),PAR('rent'));ab.set('F'+ar,r.ry,S_.tv0,`ROUND(F${rG}*E${ar}/100,0)`);ab.ht[ar]=20;const rY=ar++;
-  rM=AL('RENT PER MONTH',r.rm,`ROUND(F${rY}/12,0)`,S_.rl,S_.rv,26);}
-  {const pd=payOf(c);if(pd){ar++;ab.set('A'+ar,`Download fee of Rs ${pd.amount} paid by UPI to ${pd.upi}, ref. ${pd.ref}, UPI transaction ID ${pd.utr}, on ${fmtD(pd.date)}.`,S_.note);ab.merge('A'+ar,'F'+ar);ab.ht[ar]=26;ar++}}
-  ar+=3;const sg=(row,a,b)=>{ab.set('A'+row,a,S_.sig);ab.merge('A'+row,'C'+row,S_.sig);ab.set('D'+row,b,S_.sig);ab.merge('D'+row,'F'+row,S_.sig);ab.ht[row]=34};
-  ab.set('A'+ar,'Prepared by',S_.cap);ab.merge('A'+ar,'C'+ar);ab.set('D'+ar,'Checked by',S_.cap);ab.merge('D'+ar,'F'+ar);ar+=2;ab.ht[ar-1]=30;
-  sg(ar,'Junior Engineer'+(c.je?'\n'+c.je:''),'Assistant Executive Engineer'+(c.aee?'\n'+c.aee:''));ar+=2;
-  ab.set('A'+ar,'Test checked by',S_.cap);ab.merge('A'+ar,'C'+ar);ab.set('D'+ar,'C/S by',S_.cap);ab.merge('D'+ar,'F'+ar);ar+=2;ab.ht[ar-1]=30;
-  sg(ar,'Executive Engineer\nR&B Division'+(c.division?' '+c.division:''),'Superintending Engineer\nPWD (R&B) Circle');
+    if(s.attic!=='Yes')sh.hideRows.add(31);if(!x.mktD)sh.hideRows.add(R(1));if(!x.schN)sh.hideRows.add(R(4));if(!x.mktD&&!x.mktN)sh.hideRows.add(R(8));
+    const anyItem=x.serv.some(v=>v.q)||x.misc.length;if(!anyItem)for(let k=33;k<=t-1;k++)sh.hideRows.add(k);sh.breaks.push(anyItem?32:t-1);
+    return{sh,nm,x,s,R,finRow:R(9),lastS}});
+  /* totals, rent and fee note go at the end of the last structure sheet */
+  const LS=structSheets[nS-1],sh=LS.sh;let row=LS.finRow+2,totRef=`F${LS.finRow}`,rM=null;
+  const TL2=(l,v,f,ls=S_.tl,vs=S_.tv,ht=20)=>{sh.set('A'+row,l,ls);sh.merge('A'+row,'E'+row,ls);sh.set('F'+row,v,vs,f);sh.merge('F'+row,'H'+row,vs);sh.ht[row]=ht;return row++};
+  if(nS>1){sec(sh,row++,'H','F.  Total value of all structures');
+    structSheets.forEach((t2,i)=>TL2(`${i+1}. ${t2.s.name}${t2.s.attic==='Yes'?' (with attic)':''}${+t2.s.shops?` (${+t2.s.shops} shops)`:''}`,t2.x.fin,`'${t2.nm}'!F${t2.finRow}`,S_.tl,S_.tv0));
+    const tr=TL2('TOTAL VALUE OF ALL STRUCTURES',r.grand,`SUM(F${row-nS}:F${row-1})`,S_.rl,S_.rv,28);totRef=`F${tr}`;row++}
+  if(RENT){sec(sh,row++,'H',`${nS>1?'G':'F'}.  Assessment of rent`);
+    sh.set('A'+row,`Rent per annum on ${nS>1?'total value':'net value of structure'} @`,S_.tl);sh.merge('A'+row,'D'+row,S_.tl);sh.set('E'+row,VCFG.rent,X.get({bd:'thin',h:'center',nf:'0.00"%"'}),PAR('rent'));sh.set('F'+row,r.ry,S_.tv0,`ROUND(${totRef}*E${row}/100,0)`);sh.merge('F'+row,'H'+row,S_.tv0);sh.ht[row]=20;const rY=row++;
+    rM=TL2('RENT PER MONTH',r.rm,`ROUND(F${rY}/12,0)`,S_.rl,S_.rv,26);row++}
+  {const pd=payOf(c);if(pd){sh.set('A'+row,`Download fee of Rs ${pd.amount} paid by UPI to ${pd.upi}, ref. ${pd.ref}, UPI transaction ID ${pd.utr}, on ${fmtD(pd.date)}.`,S_.note);sh.merge('A'+row,'H'+row);sh.ht[row]=26;row++}}
+  /* signatures on every structure sheet, below its last block */
+  structSheets.forEach(t2=>{const s2=t2.sh;let g=(t2===LS?row:t2.finRow+1)+3;s2.ht[g-1]=30;
+    s2.set('A'+g,'Junior Engineer'+(c.je?'\n'+c.je:''),S_.sig);s2.merge('A'+g,'C'+g,S_.sig);s2.set('E'+g,'Assistant Executive Engineer'+(c.aee?'\n'+c.aee:''),S_.sig);s2.merge('E'+g,'H'+g,S_.sig);s2.ht[g]=c.je||c.aee?34:18;
+    if(t2===LS){g+=3;s2.ht[g-1]=30;s2.set('A'+g,'Executive Engineer\nR&B Division'+(c.division?' '+c.division:''),S_.sig);s2.merge('A'+g,'C'+g,S_.sig);s2.set('E'+g,'Superintending Engineer\nPWD (R&B) Circle',S_.sig);s2.merge('E'+g,'H'+g,S_.sig);s2.ht[g]=34}});
 
   /* ---- Particulars (Annexure E), only for rent assessment ---- */
   let pt=null;if(RENT){pt=XSheet('Particulars',{tab:'7FB3A8'});pt.cols=[6,60,30];
   head(pt,'C','PARTICULARS FOR ASSESSMENT OF RENT','Annexure E · R&B Rent Schedule 2018, PWD (R&B) Kashmir');
-  const PR=(row,n,l,v,st,f,ht)=>{pt.set('A'+row,n,S_.ctrM);pt.set('B'+row,l,S_.tl);pt.set('C'+row,v,st,f);pt.ht[row]=ht||Math.max(20,lineH(l,60,20),lineH(String(v),30,20))};
+  const PR=(rw,n,l,v,st,f,ht)=>{pt.set('A'+rw,n,S_.ctrM);pt.set('B'+rw,l,S_.tl);pt.set('C'+rw,v,st,f);pt.ht[rw]=ht||Math.max(20,lineH(l,60,20),lineH(String(v),30,20))};
   let p2=4;sec(pt,p2++,'C','Details of building and offices');
-  [['Name of owner',c.applicant,`${QA}C5&""`],['Location of building',c.location||'',`${QA}C7&""`],['Name of the Division concerned to assessment of rent',c.division||''],['Name of Sub-Division concerned',c.subdiv||''],['Name of the concerned A.E.E',c.aee||''],['Name of the concerned J.E',c.je||'']].forEach(([l,v,f],i)=>PR(p2++,i+1,l,v,f?S_.val:S_.inT,f));
+  [['Name of owner',c.applicant+(c.relation?', '+c.relation:''),`${Q1}C5&""`],['Location of building',c.location||'',`${Q1}C6&""`],['Name of the Division concerned to assessment of rent',c.division||''],['Name of Sub-Division concerned',c.subdiv||''],['Name of the concerned A.E.E',c.aee||''],['Name of the concerned J.E',c.je||'']].forEach(([l,v,f],i)=>PR(p2++,i+1,l,v,f?S_.val:S_.inT,f));
   p2++;sec(pt,p2++,'C','Brief particulars of the building');
-  const tPA=r.ss.reduce((a,x)=>a+x.pa,0);
-  [['Number of storeys',structSheets.map(t2=>ST[t2.x.k]).join(', '),structSheets.length===1?`'${structSheets[0].nm}'!C8`:undefined,S_.val],['Plinth area of the building (sft)',tPA,structSheets.map(t2=>`'${t2.nm}'!G8`).join('+'),X.get({b:1,bd:'thin',h:'right',nf:IN0,ind:1})],
-   ['Number of shops',r.ss.reduce((a,x,i)=>a+(+c.structures[i].shops||0),0),structSheets.map(t2=>`'${t2.nm}'!C11`).join('+'),X.get({b:1,bd:'thin',h:'right',nf:IN0,ind:1})],
-   ['Rent assessed (per month)',r.rm,`${QA}F${rM}`,X.get({b:1,bd:'thin',h:'right',nf:RS,c:TEAL})]].forEach(([l,v,f,st],i)=>PR(p2++,i+1,l,v,st,f));
+  const tPA=r.ss.reduce((a,x)=>a+x.pa,0),IB=X.get({b:1,bd:'thin',h:'right',nf:IN0,ind:1});
+  [['Number of storeys',structSheets.map(t2=>ST[t2.x.k]).join(', '),nS===1?`'${structSheets[0].nm}'!C10`:undefined,S_.val],['Plinth area of the building (sft)',tPA,structSheets.map(t2=>`'${t2.nm}'!G10`).join('+'),IB],
+   ['Number of shops',c.structures.reduce((a,s)=>a+(+s.shops||0),0),structSheets.map(t2=>`'${t2.nm}'!C13`).join('+'),IB],
+   ['Rent assessed (per month)',r.rm,`'${LS.nm}'!F${rM}`,X.get({b:1,bd:'thin',h:'right',nf:RS,c:TEAL})]].forEach(([l,v,f,st],i)=>PR(p2++,i+1,l,v,st,f));
   p2++;sec(pt,p2++,'C','Documents enclosed');const d0=p2;
   const D=['Whether the occupant department has certified about the occupation of the building regarding accommodation under occupation','Whether the occupant department has recorded the occupation certificate regarding date of occupation','Whether the house owner has declared an affidavit that the age of building taken into consideration for valuation of rent is correct','Whether the certificate of the house owner that he is not receiving rent of the same structure from any other department is enclosed','Whether the photographs from different angles have been taken and are enclosed duly attested by the occupant department and Executive Engineer concerned','Whether the key plan and site plan identifying location of building authenticated by the Executive Engineer is enclosed'];
   D.forEach((d,i)=>PR(p2++,i+1,d,c.docs&&c.docs[i]?'Yes':'No',S_.inC));pt.dv.push([`C${d0}:C${p2-1}`,'Yes,No']);
   p2+=3;pt.ht[p2-1]=30;pt.set('A'+p2,'Junior Engineer',S_.sig);pt.merge('A'+p2,'B'+p2,S_.sig);pt.set('C'+p2,'Assistant Executive Engineer',S_.sig);pt.ht[p2]=20;
   p2+=3;pt.ht[p2-1]=30;pt.set('A'+p2,'Executive Engineer, R&B Division',S_.sig);pt.merge('A'+p2,'B'+p2,S_.sig);pt.ht[p2]=20;}
 
-  return wbBlob([ab,...structSheets.map(t2=>t2.sh),...(pt?[pt]:[]),sc],X.xml());
+  return wbBlob([...structSheets.map(t2=>t2.sh),...(pt?[pt]:[]),sc],X.xml());
 }
 
 /* ---------- valuation events ---------- */
