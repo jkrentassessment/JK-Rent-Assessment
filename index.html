@@ -116,6 +116,7 @@ h4{font-size:17px;margin:16px 0 6px}
 .vstrip{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;opacity:.95;flex-wrap:wrap}.vstrip b{font-size:17px}
 .spec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px;display:grid;gap:8px}
 .sph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px}.sph span{font-variant-numeric:tabular-nums;font-size:14px}
+.appl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}.appl span:first-child{flex:1}.appl input{width:96px;text-align:right}
 .segs{display:flex;gap:6px}.seg{flex:1;min-height:42px;border:1px solid var(--line);background:var(--soft);border-radius:10px;font-weight:600;cursor:pointer}.seg.on{background:var(--brick);color:#fff;border-color:var(--brick)}
 .srv{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}.srv b{font-weight:600;font-size:15px}.srv .num{grid-column:1/-1;text-align:right;color:var(--mut);font-size:14px}.srv .num:empty{display:none}
 
@@ -238,7 +239,7 @@ function measExpr(t){
   return isFinite(val)?{expr,val}:{err:'Not a number'}}
 function vcalc(s,c){
   const k=Math.min(4,Math.max(0,(+s.storeys||1)-1)),k2=Math.min(4,k+1);
-  const rows=COMP.map((cp,i)=>{const cat=VRATES[(s.specs[i]||{}).cat]?s.specs[i].cat:'Nil',r=VRATES[cat][k],p=cp[1][k],r2=VRATES[cat][k2],p2=cp[1][k2];return{cat,r,p,f:r*p/100,r2,p2,f2:r2*p2/100}});
+  const rows=COMP.map((cp,i)=>{const cat=VRATES[(s.specs[i]||{}).cat]?s.specs[i].cat:'Nil',r=VRATES[cat][k],p=cp[1][k],r2=VRATES[cat][k2],p2=cp[1][k2],sp=s.specs[i]||{},a=sp.pct===''||sp.pct==null||isNaN(+sp.pct)?100:Math.max(0,+sp.pct);return{cat,r,p,a,f:r*p/100*a/100,r2,p2,f2:r2*p2/100*a/100}});
   const rate=rows.reduce((a,x)=>a+x.f,0),rate2=rows.reduce((a,x)=>a+x.f2,0),pa=+s.pa||0,value=pa*rate;
   const atticA=s.attic==='Yes'?(+s.atticArea||pa):0,attic=s.attic==='Yes'?VCFG.attic/100*(rate2-rate)*atticA:0;
   const serv=VSERV.map(([key,l,u])=>{const q=+(s.sv||{})[key]||0;return{key,l,u,q,r:VCFG[key],a:q*VCFG[key]}});
@@ -304,9 +305,11 @@ function vValStruct(c,s){
     <div class="segs"><button type="button" class="seg ${s.attic!=='Yes'?'on':''}" data-vact="attic" data-v="No">No attic</button><button type="button" class="seg ${s.attic==='Yes'?'on':''}" data-vact="attic" data-v="Yes">Has attic</button></div>
     ${s.attic==='Yes'?`<label style="display:flex;flex-direction:column;gap:4px"><span class="mut">Attic area (sft), leave blank to use plinth area ${s.pa||''}</span><input type="number" step="any" inputmode="decimal" data-sf="atticArea" value="${esc(s.atticArea)}"></label><div class="mut" id="atticCalc"></div>`:''}</div>
    <div class="sec"><h2>Specifications</h2><span class="mut">Annexure B</span></div>
+   <p class="note" style="margin-top:0">“Applicable %” takes a share of a component’s schedule value pro rata, e.g. 50% for doors & windows when two sides are blind. Leave blank for 100%.</p>
    <div class="row" style="margin-top:0"><span class="mut" style="align-self:center">Set all to</span>${['A','B','C','D'].map(k=>`<button class="btn ghost sm" data-vact="allCat" data-c="${k}">${k}</button>`).join('')}</div>
    ${COMP.map((cp,i)=>`<div class="spec"><div class="sph"><b>${i+1}. ${cp[0]}</b><span class="mut" id="sp-${i}"></span></div>
-    <div class="segs">${segs(i,s.specs[i].cat)}</div><textarea rows="2" data-sf="specs.${i}.desc" placeholder="Specification as found at site">${esc(s.specs[i].desc)}</textarea></div>`).join('')}
+    <div class="segs">${segs(i,s.specs[i].cat)}</div><textarea rows="2" data-sf="specs.${i}.desc" placeholder="Specification as found at site">${esc(s.specs[i].desc)}</textarea>
+    <div class="appl"><span>Applicable (pro rata)</span><input type="number" step="any" inputmode="decimal" min="0" max="100" placeholder="100" data-sf="specs.${i}.pct" value="${esc(s.specs[i].pct??'')}"><span>%</span></div></div>`).join('')}
    <div class="sec"><h2>Services</h2><span class="mut">Annexure A rates</span></div>
    ${VSERV.map(([k,l,u])=>`<div class="srv"><div><b>${l}</b><div class="mut">@ ${inr(VCFG[k])}/${u==='points'?'point':u}</div></div><input type="number" step="any" inputmode="decimal" placeholder="0" data-sf="sv.${k}" value="${esc((s.sv||{})[k])}"><span class="num" id="sa-${k}"></span></div>`).join('')}
    <div class="sec"><h2>Miscellaneous items</h2></div>
@@ -330,7 +333,7 @@ function vUpd(){
   if(!s)return;const x=vcalc(s,c);
   $('#vr-rate').textContent=fm2(x.rate);$('#vr-fin').textContent=inr(x.fin);
   {const e=$('#atticCalc');if(e)e.textContent=x.k>=4?'No attic allowance over a 5th storey':`${VCFG.attic}% × (${fm2(x.rate2)} − ${fm2(x.rate)}) × ${x.atticA} sft = ${inr(x.attic)}`}
-  x.rows.forEach((w,i)=>{const e=$('#sp-'+i);if(e)e.textContent=w.cat==='Nil'?'nil':`${w.r} × ${w.p}% = ${fm2(w.f)}`});
+  x.rows.forEach((w,i)=>{const e=$('#sp-'+i);if(e)e.textContent=w.cat==='Nil'?'nil':`${w.r} × ${w.p}%${w.a!==100?` × ${w.a}%`:''} = ${fm2(w.f)}`});
   x.serv.forEach(v=>{const e=$('#sa-'+v.key);if(e)e.textContent=v.q?inr(v.a):''});
   x.misc.forEach((m,j)=>{const e=$('#mq-'+j);if(e)e.innerHTML=m.me.err?`<span style="color:var(--bad)">${esc(m.me.err)}</span>`:`${fm2(m.q)} ${esc(m.unit||'')} × ${fm2(m.r)} = <b>${inr(m.a)}</b>`});
   const B=[[`Plinth area ${x.pa} sft × ${fm2(x.rate)}`,x.value],...(s.attic==='Yes'?[[`Attic allowance ${VCFG.attic}% × (${fm2(x.rate2)} − ${fm2(x.rate)}) × ${x.atticA} sft`,x.attic]]:[]),['Services',x.servT],['Schedule-rate misc. items',x.schD],
@@ -457,7 +460,7 @@ function vXlsx(c){
    lab:X.get({bd:'thin',c:'4A5552',wrap:1,ind:1}),val:X.get({b:1,bd:'thin',wrap:1,ind:1,c:INK}),
    inT:X.get({b:1,bd:'thin',fill:INP,wrap:1,ind:1}),inN:X.get({bd:'thin',fill:INP,h:'right',nf:'#,##0.##',ind:1}),inC:X.get({b:1,bd:'thin',fill:INP,h:'center'}),inNc:X.get({bd:'thin',fill:INP,h:'center',nf:'#,##0.##'}),
    txt:X.get({bd:'thin',wrap:1,v:'center'}),ctr:X.get({bd:'thin',h:'center',v:'center'}),ctrM:X.get({bd:'thin',h:'center'}),
-   n2:X.get({bd:'thin',h:'right',nf:IN2,ind:1}),n0:X.get({bd:'thin',h:'right',nf:IN0,ind:1}),pct:X.get({bd:'thin',h:'center',v:'center',nf:'0.00"%"'}),
+   n2:X.get({bd:'thin',h:'right',nf:IN2,ind:1}),n0:X.get({bd:'thin',h:'right',nf:IN0,ind:1}),pct:X.get({bd:'thin',h:'center',v:'center',nf:'0.00"%"'}),inPct:X.get({b:1,bd:'thin',fill:INP,h:'center',nf:'0.##"%"'}),
    tl:X.get({bd:'thin',wrap:1,ind:1}),tv:X.get({bd:'thin',h:'right',nf:IN2,ind:1}),tv0:X.get({bd:'thin',h:'right',nf:IN0,ind:1}),
    sl:X.get({b:1,bd:'thin',fill:SUB,wrap:1,ind:1}),sv:X.get({b:1,bd:'thin',fill:SUB,h:'right',nf:IN2,ind:1}),
    fac:X.get({bd:'thin',h:'right',nf:'0.0000%'}),esc:X.get({b:1,bd:'thin',h:'right',nf:'0.0000'}),
@@ -498,18 +501,18 @@ function vXlsx(c){
     [5,7,8,9,10,11].forEach(rw=>sh.ht[rw]=sh.ht[rw]||20);
     sh.set('J8',x.k+1,0,`MATCH(C8,${Q}$B$5:$F$5,0)`);sh.set('J9',Math.min(5,x.k+2),0,'MIN(J8+1,5)');
     sec(sh,12,'H','B.  Plinth area rate (Annexure A rate × Annexure C share)');
-    ['S.No','Component and specification','Category','Rate (Rs/sft)','Share (%)','Contribution to plinth area rate (Rs/sft)'].forEach((h,i)=>sh.set(colL(1+i)+'13',h,S_.th));sh.merge('F13','H13',S_.th);sh.ht[13]=32;
+    ['S.No','Component and specification','Category','Rate (Rs/sft)','Share (%)','Applicable (%) pro rata','Contribution to plinth area rate (Rs/sft)'].forEach((h,i)=>sh.set(colL(1+i)+'13',h,S_.th));sh.merge('G13','H13',S_.th);sh.ht[13]=32;
     COMP.forEach((cp,i)=>{const rr=14+i,w=x.rows[i],d=`${cp[0]}: ${s.specs[i].desc||''}`;
       sh.set('A'+rr,i+1,S_.ctr);sh.set('B'+rr,d,S_.txt);sh.ht[rr]=lineH(d,44);sh.set('C'+rr,w.cat,S_.inC);
       sh.set('D'+rr,w.r,S_.n0,`IFERROR(INDEX(${RT},MATCH(C${rr},${RC},0),$J$8),0)`);sh.set('E'+rr,w.p,S_.pct,`INDEX(${PC},A${rr},$J$8)`);
-      sh.set('F'+rr,w.f,S_.n2,`D${rr}*E${rr}/100`);sh.merge('F'+rr,'H'+rr,S_.n2);
-      sh.set('J'+rr,w.r2,0,`IFERROR(INDEX(${RT},MATCH(C${rr},${RC},0),$J$9),0)`);sh.set('K'+rr,w.p2,0,`INDEX(${PC},A${rr},$J$9)`);sh.set('L'+rr,w.f2,0,`J${rr}*K${rr}/100`)});
+      sh.set('F'+rr,w.a,S_.inPct);sh.set('G'+rr,w.f,S_.n2,`D${rr}*E${rr}/100*F${rr}/100`);sh.merge('G'+rr,'H'+rr,S_.n2);
+      sh.set('J'+rr,w.r2,0,`IFERROR(INDEX(${RT},MATCH(C${rr},${RC},0),$J$9),0)`);sh.set('K'+rr,w.p2,0,`INDEX(${PC},A${rr},$J$9)`);sh.set('L'+rr,w.f2,0,`J${rr}*K${rr}/100*F${rr}/100`)});
     sh.dv.push(['C14:C23',VCATS.join(',')]);
-    sh.set('A24','Net plinth area rate (Rs/sft)',S_.sl);sh.merge('A24','E24',S_.sl);sh.set('F24',x.rate,S_.sv,'SUM(F14:F23)');sh.merge('F24','H24',S_.sv);sh.set('L24',x.rate2,0,'SUM(L14:L23)');sh.ht[24]=20;
+    sh.set('A24','Net plinth area rate (Rs/sft)',S_.sl);sh.merge('A24','E24',S_.sl);sh.set('F24','',S_.sl);sh.set('G24',x.rate,S_.sv,'SUM(G14:G23)');sh.merge('G24','H24',S_.sv);sh.set('L24',x.rate2,0,'SUM(L14:L23)');sh.ht[24]=20;
     sec(sh,26,'H','C.  Value of the building');
     const TL=(row,l,v,f,ls=S_.tl,vs=S_.tv,ht=20)=>{sh.set('A'+row,l,ls);sh.merge('A'+row,'E'+row,ls);sh.set('F'+row,v,vs,f);sh.merge('F'+row,'H'+row,vs);sh.ht[row]=Math.max(ht,lineH(l,78,ht))};
-    TL(27,`Plinth area × net plinth area rate`,x.value,'G8*F24');
-    TL(28,`Attic allowance: ${VCFG.attic}% × (rate as next storey − rate) × attic area`,x.attic,`IF(C10="Yes",${PAR('attic')}/100*(L24-F24)*G10,0)`);
+    TL(27,`Plinth area × net plinth area rate`,x.value,'G8*G24');
+    TL(28,`Attic allowance: ${VCFG.attic}% × (rate as next storey − rate) × attic area`,x.attic,`IF(C10="Yes",${PAR('attic')}/100*(L24-G24)*G10,0)`);
     sec(sh,30,'H','D.  Services and miscellaneous items');
     ['S.No','Description','Quantity','Unit','Rate (Rs)','Amount (Rs)','Depreciate','Rate basis'].forEach((h,i)=>sh.set(colL(1+i)+'31',h,S_.th));sh.ht[31]=30;
     let rr=32;const first=rr;const lt=i=>String.fromCharCode(97+i)+')';let li=0;
