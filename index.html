@@ -255,7 +255,9 @@ function vcalc(s,c){
   const netS=baseS-depS+schN,esc=+c.esc||1,escS=netS*esc,netM=mktD-depM+mktN,net=base-dep,net2=netS+netM,fin=Math.round(escS+netM);
   return{k,rows,rate,rate2,pa,value,attic,atticA,serv,servT,misc,miscD,miscN,schD,schN,mktD,mktN,df,baseS,depS,depM,netS,escS,netM,base,dep,net,net2,esc,fin,age,life}}
 function vcase(c){const ss=(c.structures||[]).map(s=>vcalc(s,c)),bld=ss.reduce((a,x)=>a+x.fin,0),share=shareOf(c),grand=Math.round(bld*share/100),ry=Math.round(grand*VCFG.rent/100),rm=Math.round(ry/12);
-  return{ss,bld,share,grand,ry,rm}}
+  const ct=measExpr(c.carpetTotalMeas),co=measExpr(c.carpetOccMeas),tot=ct.err?0:(+ct.val||0),occ=co.err?0:(+co.val||0),hasC=isRent(c)&&tot>0&&occ>0;
+  const ryO=hasC?Math.round(grand*VCFG.rent/100*occ/tot):ry,rmO=Math.round(ryO/12);
+  return{ss,bld,share,grand,ry,rm,ct,co,tot,occ,hasC,ryO,rmO}}
 function shareOf(c){const v=c.share;return v===''||v==null||isNaN(+v)?100:Math.min(100,Math.max(0,+v))}
 const isRent=c=>(c.assess||(/rent/i.test(c.purpose||'')?'Valuation and rent assessment':'Valuation only'))==='Valuation and rent assessment';
 const hasGeo=c=>c.lat!==''&&c.lat!=null&&c.lng!==''&&c.lng!=null&&!isNaN(+c.lat)&&!isNaN(+c.lng);
@@ -278,11 +280,12 @@ function vVal(){
    :`<div class="empty">No valuation cases yet. Tap <b>New valuation</b>.</div>`)+
    `<div style="height:64px"></div><button class="btn fab" data-vact="newCase">${ic('plus',20)} New valuation</button>`;
 }
+function vHero(c,r){return `<div class="vhero"><span>${r.share<100?`Value of applicant's share (${r.share}% of ${inr(r.bld)})`:`Total value of ${c.structures.length>1?c.structures.length+' structures':'structure'}`}</span><b>${inr(r.grand)}</b>
+    ${isRent(c)?`<div class="vh2"><div><span>Rent / annum @ ${VCFG.rent}%</span><b>${inr(r.ry)}</b></div><div><span>Rent / month</span><b>${inr(r.rm)}</b></div>${r.hasC?`<div><span>Occupied portion / month (${fm2(r.occ)} of ${fm2(r.tot)} sft)</span><b>${inr(r.rmO)}</b></div>`:''}</div>`:`<div class="vh2"><div><span>${esc(c.purpose||'Valuation')}</span></div></div>`}</div>`}
 function vValCase(c){
-  const r=vcase(c);
+  const r=vcase(c);setTimeout(vUpd,0);
   $('#top').innerHTML=`<div class="hrow"><button class="ib" data-vact="toList" aria-label="Back">${ic('back')}</button><h1>${esc(c.applicant||'Valuation case')}</h1><button class="ib" data-vact="share" aria-label="Share summary">${ic('share')}</button><button class="ib" data-vact="editCase" aria-label="Edit details">${ic('edit')}</button></div>`;
-  $('#app').innerHTML=`<div class="vhero"><span>${r.share<100?`Value of applicant's share (${r.share}% of ${inr(r.bld)})`:`Total value of ${c.structures.length>1?c.structures.length+' structures':'structure'}`}</span><b>${inr(r.grand)}</b>
-    ${isRent(c)?`<div class="vh2"><div><span>Rent / annum @ ${VCFG.rent}%</span><b>${inr(r.ry)}</b></div><div><span>Rent / month</span><b>${inr(r.rm)}</b></div></div>`:`<div class="vh2"><div><span>${esc(c.purpose||'Valuation')}</span></div></div>`}</div>
+  $('#app').innerHTML=`${vHero(c,r)}
    <button class="btn wide" data-vact="xlsx" style="margin-top:12px">${payOf(c)?'Download linked Excel (.xlsx)':'Download linked Excel (.xlsx)'}</button>${!PAY.free&&payOf(c)?`<p class="note" style="text-align:center">Unlocked · thank you for supporting the developer</p>`:''}
    <div class="sec"><h2>Structures</h2><button class="lnk" data-vact="addStruct">+ Add structure</button></div>
    ${c.structures.map((s,i)=>{const x=r.ss[i];return `<button class="item" data-vact="openStruct" data-id="${s.id}"><div class="top"><b>${esc(s.name)}</b><span class="num">${inr(x.fin)}</span></div>
@@ -291,6 +294,10 @@ function vValCase(c){
    <div class="spec"><div class="fg">
     ${[['esc','Escalation factor (WPI over 2018), applied to schedule-rate items']].map(([k,l])=>`<label class="h"><span>${l}</span><input type="number" step="any" inputmode="decimal" data-cf="${k}" value="${esc(c[k])}"></label>`).join('')}
    </div></div>
+   ${isRent(c)?`<div class="sec"><h2>Carpet area (for rent)</h2></div>
+   <div class="spec"><p class="note" style="margin:0">Room-wise measurements, one per line, e.g. <b>12'-0" x 10'-6"</b> or <b>14*12</b>. Rent for the occupied portion = rent × occupied ÷ total carpet area.</p>
+    ${[['carpetTotalMeas','Total carpet area of the building','ct'],['carpetOccMeas','Carpet area under occupation','co']].map(([k,l,id])=>`<label style="display:flex;flex-direction:column;gap:4px"><span class="mut" style="display:flex;justify-content:space-between;gap:8px"><span>${l}</span><span id="${id}-res"></span></span><textarea rows="4" data-cf="${k}" data-txt="1" placeholder="e.g. 14'-0&quot; x 12'-0&quot;">${esc(c[k]||'')}</textarea></label>`).join('')}
+    <div class="note" id="carpetRes" style="margin:0"></div></div>`:''}
    <div class="sec"><h2>Case details</h2><button class="lnk" data-vact="editCase">Edit</button></div>
    <div class="facts">${[['Applicant / owner',(c.applicant||'')+(c.relation?', '+c.relation:'')],['Share of applicant',shareOf(c)+'%'],['Location',c.location],['Coordinates',hasGeo(c)?`${+c.lat}, ${+c.lng}`:''],['Purpose of valuation',c.purpose],['Assessment',isRent(c)?'Valuation and rent assessment':'Valuation only'],['Structure no.',c.structNo],['Division',c.division],['Sub-division',c.subdiv],['AEE',c.aee],['JE',c.je],['Date',fmtD(c.date)]].filter(x=>x[1]).map(([k,v])=>`<div><span>${k}</span><b>${k==='Coordinates'?`<a href="${mapUrl(c)}" target="_blank" rel="noopener" style="color:var(--teal)">${esc(v)}</a>`:esc(v)}</b></div>`).join('')}</div>
    <div class="row"><button class="btn ghost sm" data-vact="dupCase">Duplicate case</button><button class="btn ghost sm danger" data-vact="delCase">Delete case</button></div>`;
@@ -334,7 +341,7 @@ function miscCard(m,j){const sch=m.ref?VEXTRA.find(e=>e[0]===m.ref):null;
    <div class="itf" style="margin-top:6px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-sf="misc.${j}.dep" ${m.dep!==false?'checked':''} style="width:22px;min-height:22px"> Depreciate</label><span class="num" id="mq-${j}"></span><button class="lnk danger" data-vact="rmMisc" data-i="${j}">Remove</button></div></div>`}
 function vUpd(){
   const c=VC();if(!c)return;const s=c.structures.find(x=>x.id===S.vs);const r=vcase(c);
-  if(S.view==='vcase'){const h=$('.vhero');if(h){h.querySelector(':scope>b').textContent=inr(r.grand);const v=h.querySelectorAll('.vh2 b');[r.ry,r.rm].forEach((n,i)=>v[i]&&(v[i].textContent=inr(n)))}return}
+  if(S.view==='vcase'){const h=$('.vhero');if(h)h.outerHTML=vHero(c,r);[['ct',r.ct,r.tot],['co',r.co,r.occ]].forEach(([k,m,v])=>{const e=$('#'+k+'-res');if(e)e.innerHTML=m.err?`<span style="color:var(--bad)">${esc(m.err)}</span>`:v?`<b>${fm2(v)} sft</b>`:''});const rr=$('#carpetRes');if(rr)rr.innerHTML=r.hasC?`Rent for occupied portion = ${inr(r.ry)} × ${fm2(r.occ)} ÷ ${fm2(r.tot)} = <b>${inr(r.ryO)}/annum · ${inr(r.rmO)}/month</b>${r.occ>r.tot?'<br><span style="color:var(--warn)">Occupied area is more than the total carpet area.</span>':''}`:'Enter both areas to work out rent for the occupied portion.';return}
   if(!s)return;const x=vcalc(s,c);
   $('#vr-rate').textContent=fm2(x.rate);$('#vr-fin').textContent=inr(x.fin);
   {const e=$('#atticCalc');if(e)e.textContent=x.k>=4?'No attic allowance over a 5th storey':`${VCFG.attic}% × (${fm2(x.rate2)} − ${fm2(x.rate)}) × ${x.atticA} sft = ${inr(x.attic)}`}
@@ -361,7 +368,7 @@ function vCfgForm(){
   async f=>{const o={};readForm(f,F,o);for(const k in o)VCFG[k]=o[k]===''?VCFG0[k]:+o[k];ls.set('valcfg',VCFG);render();toast('Rates saved')});
 }
 function vSummary(c){const r=vcase(c);return [`*Valuation: ${c.applicant}*`,c.location&&`Location: ${c.location}`,...c.structures.map((s,i)=>{const x=r.ss[i];return `• ${s.name}: ${ST[x.k]}${s.attic==='Yes'?' + attic':''}${+s.shops?`, ${+s.shops} shops`:''}, ${s.pa} sft, ${s.age} yrs → ${inr(x.fin)}`}),
-  r.share<100?`Total value: ${inr(r.bld)}`:'',`*${r.share<100?`Value of applicant's share (${r.share}%)`:'Total value'}: ${inr(r.grand)}*`,isRent(c)?`Rent: ${inr(r.ry)}/annum, ${inr(r.rm)}/month`:'',c.purpose?`Purpose: ${c.purpose}`:'',hasGeo(c)?`Map: ${mapUrl(c)}`:'','As per R&B Rent Schedule 2018, escalation factor '+c.esc].filter(Boolean).join('\n')}
+  r.share<100?`Total value: ${inr(r.bld)}`:'',`*${r.share<100?`Value of applicant's share (${r.share}%)`:'Total value'}: ${inr(r.grand)}*`,isRent(c)?`Rent: ${inr(r.ry)}/annum, ${inr(r.rm)}/month`:'',r.hasC?`Rent for occupied portion (${fm2(r.occ)} of ${fm2(r.tot)} sft carpet): ${inr(r.ryO)}/annum, ${inr(r.rmO)}/month`:'',c.purpose?`Purpose: ${c.purpose}`:'',hasGeo(c)?`Map: ${mapUrl(c)}`:'','As per R&B Rent Schedule 2018, escalation factor '+c.esc].filter(Boolean).join('\n')}
 async function vSeed(){for(const r of S.R.filter(r=>r.sample))await delR(r.id)}
 
 
@@ -567,7 +574,7 @@ function vXlsx(c){
     const anyItem=x.serv.some(v=>v.q)||x.misc.length;if(!anyItem)for(let k=33;k<=t-1;k++)sh.hideRows.add(k);sh.breaks.push(anyItem?32:t-1);
     return{sh,nm,x,s,R,finRow:R(9),lastS}});
   /* totals, rent and fee note go at the end of the last structure sheet */
-  const LS=structSheets[nS-1],sh=LS.sh;let row=LS.finRow+2,totRef=`F${LS.finRow}`,rM=null;
+  const LS=structSheets[nS-1],sh=LS.sh;let row=LS.finRow+2,totRef=`F${LS.finRow}`,rM=null,RC_=null;
   const TL2=(l,v,f,ls=S_.tl,vs=S_.tv,ht=20)=>{sh.set('A'+row,l,ls);sh.merge('A'+row,'E'+row,ls);sh.set('F'+row,v,vs,f);sh.merge('F'+row,'H'+row,vs);sh.ht[row]=ht;return row++};
   if(nS>1){sec(sh,row++,'H','F.  Total value of all structures');
     structSheets.forEach((t2,i)=>TL2(`${i+1}. ${t2.s.name}${t2.s.attic==='Yes'?' (with attic)':''}${+t2.s.shops?` (${+t2.s.shops} shops)`:''}`,t2.x.fin,`'${t2.nm}'!F${t2.finRow}`,S_.tl,S_.tv0));
@@ -577,7 +584,14 @@ function vXlsx(c){
     const sr=TL2(`VALUE OF APPLICANT'S SHARE`,r.grand,`ROUND(${totRef}*F${pr2}/100,0)`,S_.rl,S_.rv,28);totRef=`F${sr}`;row++}
   if(RENT){sec(sh,row++,'H',`${String.fromCharCode(70+(nS>1)+(r.share<100))}.  Assessment of rent`);
     sh.set('A'+row,`Rent per annum on ${r.share<100?"value of applicant's share":nS>1?'total value':'net value of structure'} @`,S_.tl);sh.merge('A'+row,'D'+row,S_.tl);sh.set('E'+row,VCFG.rent,X.get({bd:'thin',h:'center',nf:'0.00"%"'}),PAR('rent'));sh.set('F'+row,r.ry,S_.tv0,`ROUND(${totRef}*E${row}/100,0)`);sh.merge('F'+row,'H'+row,S_.tv0);sh.ht[row]=20;const rY=row++;
-    rM=TL2('RENT PER MONTH',r.rm,`ROUND(F${rY}/12,0)`,S_.rl,S_.rv,26);row++}
+    if(!r.hasC){rM=TL2('RENT PER MONTH',r.rm,`ROUND(F${rY}/12,0)`,S_.rl,S_.rv,26)}
+    else{TL2('Rent per month (whole)',r.rm,`ROUND(F${rY}/12,0)`,S_.sl,S_.sv);
+      const CA=(label,me,val,txt)=>{const t=String(txt||'').trim(),multi=t&&!/^[\d.]+$/.test(t),l=label+(multi?':\n'+t:'');const lit=!me.expr||me.err||/^[\d.]+$/.test(me.expr);
+        sh.set('A'+row,l,S_.tl);sh.merge('A'+row,'E'+row,S_.tl);sh.set('F'+row,val,lit?S_.tv:S_.tv,lit?undefined:me.expr);sh.merge('F'+row,'H'+row,S_.tv);sh.ht[row]=Math.max(20,lineH(l,78,20));return row++};
+      const rT=CA('Total carpet area of the building (sft)',r.ct,r.tot,c.carpetTotalMeas),rO=CA('Carpet area under occupation (sft)',r.co,r.occ,c.carpetOccMeas);
+      const rYO=TL2('Rent per annum for occupied portion = rent per annum × occupied ÷ total carpet area',r.ryO,`ROUND(${totRef}*E${rY}/100*F${rO}/F${rT},0)`,S_.tl,S_.tv0,30);
+      rM=TL2('RENT PER MONTH FOR OCCUPIED PORTION',r.rmO,`ROUND(F${rYO}/12,0)`,S_.rl,S_.rv,26);RC_={rT,rO}}
+    row++}
   {const pd=payOf(c);if(pd){sh.set('A'+row,`Generated with J&K Rent Assessment app · ref. ${pd.ref}`,S_.note);sh.merge('A'+row,'H'+row);sh.ht[row]=26;row++}}
   /* signatures on every structure sheet, below its last block */
   structSheets.forEach(t2=>{const s2=t2.sh;let g=(t2===LS?row:t2.finRow+1)+3;s2.ht[g-1]=30;
@@ -594,7 +608,8 @@ function vXlsx(c){
   const tPA=r.ss.reduce((a,x)=>a+x.pa,0),IB=X.get({b:1,bd:'thin',h:'right',nf:IN0,ind:1});
   [['Number of storeys',structSheets.map(t2=>ST[t2.x.k]).join(', '),nS===1?`'${structSheets[0].nm}'!C10`:undefined,S_.val],['Plinth area of the building (sft)',tPA,structSheets.map(t2=>`'${t2.nm}'!G10`).join('+'),IB],
    ['Number of shops',c.structures.reduce((a,s)=>a+(+s.shops||0),0),structSheets.map(t2=>`'${t2.nm}'!C13`).join('+'),IB],
-   ['Rent assessed (per month)',r.rm,`'${LS.nm}'!F${rM}`,X.get({b:1,bd:'thin',h:'right',nf:RS,c:TEAL})]].forEach(([l,v,f,st],i)=>PR(p2++,i+1,l,v,st,f));
+   ...(RC_?[['Total carpet area of the building (sft)',r.tot,`'${LS.nm}'!F${RC_.rT}`,X.get({b:1,bd:'thin',h:'right',nf:'#,##0.00',ind:1})],['Carpet area under occupation (sft)',r.occ,`'${LS.nm}'!F${RC_.rO}`,X.get({b:1,bd:'thin',h:'right',nf:'#,##0.00',ind:1})]]:[]),
+   [RC_?'Rent assessed for the occupied portion (per month)':'Rent assessed (per month)',RC_?r.rmO:r.rm,`'${LS.nm}'!F${rM}`,X.get({b:1,bd:'thin',h:'right',nf:RS,c:TEAL})]].forEach(([l,v,f,st],i)=>PR(p2++,i+1,l,v,st,f));
   p2++;sec(pt,p2++,'C','Documents enclosed');const d0=p2;
   const D=['Whether the occupant department has certified about the occupation of the building regarding accommodation under occupation','Whether the occupant department has recorded the occupation certificate regarding date of occupation','Whether the house owner has declared an affidavit that the age of building taken into consideration for valuation of rent is correct','Whether the certificate of the house owner that he is not receiving rent of the same structure from any other department is enclosed','Whether the photographs from different angles have been taken and are enclosed duly attested by the occupant department and Executive Engineer concerned','Whether the key plan and site plan identifying location of building authenticated by the Executive Engineer is enclosed'];
   D.forEach((d,i)=>PR(p2++,i+1,d,c.docs&&c.docs[i]?'Yes':'No',S_.inC));pt.dv.push([`C${d0}:C${p2-1}`,'Yes,No']);
@@ -606,7 +621,7 @@ function vXlsx(c){
 
 /* ---------- valuation events ---------- */
 document.addEventListener('input',e=>{const t=e.target;if(t.type==='checkbox')return;const c=VC();if(!c)return;
-  if(t.dataset.cf){c[t.dataset.cf]=t.value===''?'':+t.value;vSave(c);vUpd();return}
+  if(t.dataset.cf){c[t.dataset.cf]=t.dataset.txt?t.value:(t.value===''?'':+t.value);vSave(c);vUpd();return}
   if(t.dataset.sf){const s=c.structures.find(x=>x.id===S.vs);if(!s)return;let v=t.value;if(t.type==='number'||t.dataset.num)v=v===''?'':+v;setP(s,t.dataset.sf,v);vSave(c);vUpd()}});
 document.addEventListener('change',e=>{const t=e.target,c=VC();if(!c)return;
   if(t.type==='checkbox'&&t.dataset.sf){const s=c.structures.find(x=>x.id===S.vs);setP(s,t.dataset.sf,t.checked);vSave(c);vUpd()}
