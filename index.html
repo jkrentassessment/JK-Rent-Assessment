@@ -592,7 +592,6 @@ function vXlsx(c){
       const rYO=TL2('Rent per annum for occupied portion = rent per annum × occupied ÷ total carpet area',r.ryO,`ROUND(${totRef}*E${rY}/100*F${rO}/F${rT},0)`,S_.tl,S_.tv0,30);
       rM=TL2('RENT PER MONTH FOR OCCUPIED PORTION',r.rmO,`ROUND(F${rYO}/12,0)`,S_.rl,S_.rv,26);RC_={rT,rO}}
     row++}
-  {const pd=payOf(c);if(pd){sh.set('A'+row,`Generated with J&K Rent Assessment app · ref. ${pd.ref}`,S_.note);sh.merge('A'+row,'H'+row);sh.ht[row]=26;row++}}
   /* signatures on every structure sheet, below its last block */
   structSheets.forEach(t2=>{const s2=t2.sh;let g=(t2===LS?row:t2.finRow+1)+3;s2.ht[g-1]=30;
     s2.set('A'+g,'Junior Engineer'+(c.je?'\n'+c.je:''),S_.sig);s2.merge('A'+g,'C'+g,S_.sig);s2.set('E'+g,'Assistant Executive Engineer'+(c.aee?'\n'+c.aee:''),S_.sig);s2.merge('E'+g,'H'+g,S_.sig);s2.ht[g]=c.je||c.aee?34:18;
