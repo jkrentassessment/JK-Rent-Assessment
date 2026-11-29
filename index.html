@@ -376,7 +376,7 @@ function rzpSheet(c){
     try{const [o]=await Promise.all([wpost('/order',{ref:payRef(c)}),loadRzp()]);
       await new Promise((resolve,reject)=>{let done=false;
         const rz=new window.Razorpay({key:o.key_id,amount:o.amount,currency:o.currency,order_id:o.order_id,name:'J&K Rent Assessment',description:'Token of appreciation · '+payRef(c),
-          notes:{ref:payRef(c),applicant:(c.applicant||'').slice(0,60)},theme:{color:'#14524c'},webview_intent:true,
+          notes:{ref:payRef(c)},theme:{color:'#14524c'},webview_intent:true,
           handler:async resp=>{done=true;try{msg.textContent='Confirming…';const v=await wpost('/verify',{order_id:resp.razorpay_order_id,payment_id:resp.razorpay_payment_id,signature:resp.razorpay_signature});
               await saveR({id:uid(),type:'pay',via:'razorpay',caseId:c.id,applicant:c.applicant,ref:payRef(c),utr:v.payment_id,order:resp.razorpay_order_id,amount:+PAY.amount,date:today(),time:new Date().toISOString()});resolve()}catch(e){reject(e)}},
           modal:{ondismiss:()=>{if(!done)reject(Error('Cancelled'))}}});
