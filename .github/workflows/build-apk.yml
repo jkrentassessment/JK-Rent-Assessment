@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,6 +44,18 @@ jobs:
         with:
           name: JK-Rent-Assessment-APK
           path: JK-Rent-Assessment.apk
+
+      # Public download link that always points to the newest APK:
+      # https://github.com/<owner>/JK-Rent-Assessment/releases/latest/download/JK-Rent-Assessment.apk
+      - name: Publish APK to Releases
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: J&K Rent Assessment 1.0.${{ github.run_number }}
+          body: Android app. Download JK-Rent-Assessment.apk below and install it.
+          files: JK-Rent-Assessment.apk
+          make_latest: true
 
       # 2) Signed bundle for Google Play (free version, no paywall).
       #    Runs only when the PLAY_KEYSTORE_BASE64 and PLAY_KEYSTORE_PASSWORD secrets are set.
