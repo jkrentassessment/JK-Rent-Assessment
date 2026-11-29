@@ -219,7 +219,7 @@ const SPEC=[
  ['POP / washable distemper / colour wash over cement plaster; wood work painted','POP / distemper over cement plaster; wood work painted','POP / distemper over cement / lime plaster','Mud plaster with distemper']];
 const VSERV=[['san','Sanitary points (W.C., wash basin, bath, tank, septic tank & soakage pit)','points',170000],['sanAdd','Additional sanitary points (common disposal & supply)','points',35000],['water','Extra water points (kitchen: sink, bib cock, stop cock, gully)','points',10000],['light','Lighting points','points',995],['heat','Heating points','points',1900],['fan','Fan points','points',3400]];
 const VEXTRA=[['alm9bb','In-built almirah 9" deep (block board)','sft',398],['alm9bw','In-built almirah 9" deep (Budloo wood)','sft',452],['war24bb','In-built wardrobe 24" deep (block board)','sft',513],['war24bw','In-built wardrobe 24" deep (Budloo wood)','sft',602],['marble','Extra for marble stone flooring','sft',130],['mchips','Extra for marble chips flooring','sft',48],['kota','Extra for Kota stone flooring','sft',87],['vitri','Extra for vitrified tile flooring','sft',108],['ceramic','Extra for ceramic glazed tiles','sft',82],['grill','Extra for mild steel grills for windows','kg',80]];
-const VPAR=[['salvage','Salvage value (not depreciated)','%',15],['rent','Rent per annum on capital cost','%',6.5],['attic','Attic allowance on rate difference','%',30],['life','Default economic life','years',75],['esc','Default escalation factor (WPI, base 2018)','×',1.28]];
+const VPAR=[['salvage','Salvage value (not depreciated)','%',15],['rent','Rent per annum on capital cost','%',6.5],['attic','Attic allowance on rate difference','%',30],['life','Default economic life','years',75],['esc','Default escalation factor (WPI, base 2018)','×',1.2824]];
 const VCFG0=Object.fromEntries([...VPAR,...VSERV,...VEXTRA].map(x=>[x[0],x[3]]));
 let VCFG={...VCFG0,...ls.get('valcfg',{})};
 const fm2=n=>(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -250,9 +250,14 @@ function vcalc(s,c){
   const netS=baseS-depS+schN,esc=+c.esc||1,escS=netS*esc,netM=mktD-depM+mktN,net=base-dep,net2=netS+netM,fin=Math.round(escS+netM);
   return{k,rows,rate,rate2,pa,value,attic,atticA,serv,servT,misc,miscD,miscN,schD,schN,mktD,mktN,df,baseS,depS,depM,netS,escS,netM,base,dep,net,net2,esc,fin,age,life}}
 function vcase(c){const ss=(c.structures||[]).map(s=>vcalc(s,c)),bld=ss.reduce((a,x)=>a+x.fin,0),grand=bld,ry=Math.round(grand*VCFG.rent/100),rm=Math.round(ry/12);
-  const occ=(+c.carpetTotal>0&&+c.carpetOcc>0)?Math.round(rm*c.carpetOcc/c.carpetTotal):rm;return{ss,bld,grand,ry,rm,occ}}
-const newStruct=(n=1)=>({id:uid(),name:n>1?'Structure '+n:'Main building',use:'Residential',storeys:1,pa:'',age:'',life:VCFG.life,condition:'Good',attic:'No',atticArea:'',specs:COMP.map((c,i)=>({cat:'B',desc:SPEC[i][1]})),sv:{},misc:[]});
-const newCase=()=>({id:uid(),pid:'_val',type:'val',date:today(),purpose:'Valuation of structure',applicant:'',relation:'',location:'',occupant:'',structNo:'',division:'',subdiv:'',aee:'',je:'',esc:VCFG.esc,carpetTotal:'',carpetOcc:'',docs:{},structures:[newStruct()]});
+  return{ss,bld,grand,ry,rm}}
+const isRent=c=>(c.assess||(/rent/i.test(c.purpose||'')?'Valuation and rent assessment':'Valuation only'))==='Valuation and rent assessment';
+const hasGeo=c=>c.lat!==''&&c.lat!=null&&c.lng!==''&&c.lng!=null&&!isNaN(+c.lat)&&!isNaN(+c.lng);
+const mapUrl=c=>`https://www.google.com/maps?q=${+c.lat},${+c.lng}`;
+const PURPOSES=['Bank loan / mortgage','Assessment of rent','Compensation / land acquisition','Sale / transfer of property','Insurance','Court case','Government requisition','Income tax / wealth tax'];
+function getGeo(){return new Promise(res=>{if(!navigator.geolocation)return res(null);let done=false;const t=setTimeout(()=>{if(!done){done=true;res(null)}},20000);try{navigator.geolocation.getCurrentPosition(p=>{if(done)return;done=true;clearTimeout(t);res({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy)})},()=>{if(done)return;done=true;clearTimeout(t);res(null)},{enableHighAccuracy:true,timeout:18000,maximumAge:30000})}catch(e){done=true;res(null)}})}
+const newStruct=(n=1)=>({id:uid(),name:n>1?'Structure '+n:'Main building',use:'Residential',shops:'',storeys:1,pa:'',age:'',life:VCFG.life,condition:'Good',attic:'No',atticArea:'',specs:COMP.map((c,i)=>({cat:'B',desc:SPEC[i][1]})),sv:{},misc:[]});
+const newCase=()=>({id:uid(),pid:'_val',type:'val',date:today(),purpose:'',assess:'Valuation only',applicant:'',relation:'',location:'',lat:'',lng:'',structNo:'',division:'',subdiv:'',aee:'',je:'',esc:VCFG.esc,docs:{},structures:[newStruct()]});
 const VC=()=>S.R.find(r=>r.id===S.vc&&r.type==='val');
 let vT;function vSave(c){clearTimeout(vT);vT=setTimeout(()=>saveR(c),400)}
 
@@ -271,17 +276,17 @@ function vValCase(c){
   const r=vcase(c);
   $('#top').innerHTML=`<div class="hrow"><button class="ib" data-vact="toList" aria-label="Back">${ic('back')}</button><h1>${esc(c.applicant||'Valuation case')}</h1><button class="ib" data-vact="share" aria-label="Share summary">${ic('share')}</button><button class="ib" data-vact="editCase" aria-label="Edit details">${ic('edit')}</button></div>`;
   $('#app').innerHTML=`<div class="vhero"><span>Total value of ${c.structures.length>1?c.structures.length+' structures':'structure'}</span><b>${inr(r.grand)}</b>
-    <div class="vh2"><div><span>Rent / annum @ ${VCFG.rent}%</span><b>${inr(r.ry)}</b></div><div><span>Rent / month</span><b>${inr(r.rm)}</b></div>${r.occ!==r.rm?`<div><span>Occupied portion / month</span><b>${inr(r.occ)}</b></div>`:''}</div></div>
+    ${isRent(c)?`<div class="vh2"><div><span>Rent / annum @ ${VCFG.rent}%</span><b>${inr(r.ry)}</b></div><div><span>Rent / month</span><b>${inr(r.rm)}</b></div></div>`:`<div class="vh2"><div><span>${esc(c.purpose||'Valuation')}</span></div></div>`}</div>
    <button class="btn wide" data-vact="xlsx" style="margin-top:12px">${payOf(c)?'Download linked Excel (.xlsx)':`Download linked Excel (.xlsx) · ₹${+PAY.amount}`}</button>${payOf(c)?`<p class="note" style="text-align:center">Fee paid · UPI ref. ${esc(payOf(c).utr)}</p>`:''}
    <div class="sec"><h2>Structures</h2><button class="lnk" data-vact="addStruct">+ Add structure</button></div>
    ${c.structures.map((s,i)=>{const x=r.ss[i];return `<button class="item" data-vact="openStruct" data-id="${s.id}"><div class="top"><b>${esc(s.name)}</b><span class="num">${inr(x.fin)}</span></div>
-    <div class="mut">${ST[x.k]} · ${s.attic==='Yes'?'with attic':'no attic'} · ${s.pa||0} sft · ${s.age||0} yrs old · net rate ${inr(x.rate)}/sft</div><div class="lnk" style="padding:6px 0 0;min-height:0">Edit storeys, attic, specifications & items ›</div></button>`}).join('')}
-   <div class="sec"><h2>Escalation & rent</h2></div>
+    <div class="mut">${ST[x.k]} · ${s.attic==='Yes'?'with attic':'no attic'}${+s.shops?` · ${+s.shops} shop${+s.shops>1?'s':''}`:''} · ${s.pa||0} sft · ${s.age||0} yrs old · net rate ${inr(x.rate)}/sft</div><div class="lnk" style="padding:6px 0 0;min-height:0">Edit storeys, attic, specifications & items ›</div></button>`}).join('')}
+   <div class="sec"><h2>Escalation factor</h2></div>
    <div class="spec"><div class="fg">
-    ${[['esc','Escalation factor (WPI)'],['carpetTotal','Total carpet area (sft)'],['carpetOcc','Carpet area under occupation (sft)']].map(([k,l])=>`<label class="h"><span>${l}</span><input type="number" step="any" inputmode="decimal" data-cf="${k}" value="${esc(c[k])}"></label>`).join('')}
+    ${[['esc','Escalation factor (WPI over 2018), applied to schedule-rate items']].map(([k,l])=>`<label class="h"><span>${l}</span><input type="number" step="any" inputmode="decimal" data-cf="${k}" value="${esc(c[k])}"></label>`).join('')}
    </div></div>
    <div class="sec"><h2>Case details</h2><button class="lnk" data-vact="editCase">Edit</button></div>
-   <div class="facts">${[['Applicant / owner',(c.applicant||'')+(c.relation?', '+c.relation:'')],['Location',c.location],['Purpose',c.purpose],['Occupant department',c.occupant],['Structure no.',c.structNo],['Division',c.division],['Sub-division',c.subdiv],['AEE',c.aee],['JE',c.je],['Date',fmtD(c.date)]].filter(x=>x[1]).map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+   <div class="facts">${[['Applicant / owner',(c.applicant||'')+(c.relation?', '+c.relation:'')],['Location',c.location],['Coordinates',hasGeo(c)?`${+c.lat}, ${+c.lng}`:''],['Purpose of valuation',c.purpose],['Assessment',isRent(c)?'Valuation and rent assessment':'Valuation only'],['Structure no.',c.structNo],['Division',c.division],['Sub-division',c.subdiv],['AEE',c.aee],['JE',c.je],['Date',fmtD(c.date)]].filter(x=>x[1]).map(([k,v])=>`<div><span>${k}</span><b>${k==='Coordinates'?`<a href="${mapUrl(c)}" target="_blank" rel="noopener" style="color:var(--teal)">${esc(v)}</a>`:esc(v)}</b></div>`).join('')}</div>
    <div class="row"><button class="btn ghost sm" data-vact="dupCase">Duplicate case</button><button class="btn ghost sm danger" data-vact="delCase">Delete case</button></div>`;
 }
 const segs=(i,cur)=>VCATS.map(k=>`<button type="button" class="seg ${cur===k?'on':''}" data-vact="cat" data-i="${i}" data-c="${k}">${k}</button>`).join('');
@@ -293,7 +298,7 @@ function vValStruct(c,s){
   $('#app').innerHTML=`<div class="sec" style="margin-top:4px"><h2>Building</h2></div><div class="fg">
     ${inp('name','Structure name',0,1)}${inp('use','Use (residential, shop…)')}
     <label class="h"><span>No. of storeys</span><select data-sf="storeys" data-num="1">${ST.map((n,i)=>`<option value="${i+1}"${+s.storeys===i+1?' selected':''}>${n}</option>`).join('')}</select></label>
-    ${inp('pa','Plinth area (sft)','number')}${inp('age','Age of building (years)','number')}${inp('life','Economic life (years)','number')}${inp('condition','Condition')}
+    ${inp('shops','Number of shops','number')}${inp('pa','Plinth area (sft)','number')}${inp('age','Age of building (years)','number')}${inp('life','Economic life (years)','number')}${inp('condition','Condition')}
 </div>
    <div class="spec" id="atticBox"><div class="sph"><b>Attic floor</b><span class="mut">${+s.storeys>=5?'not allowed over 5th storey':`allowance ${VCFG.attic}% of rate difference`}</span></div>
     <div class="segs"><button type="button" class="seg ${s.attic!=='Yes'?'on':''}" data-vact="attic" data-v="No">No attic</button><button type="button" class="seg ${s.attic==='Yes'?'on':''}" data-vact="attic" data-v="Yes">Has attic</button></div>
@@ -321,7 +326,7 @@ function miscCard(m,j){const sch=m.ref?VEXTRA.find(e=>e[0]===m.ref):null;
    <div class="itf" style="margin-top:6px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-sf="misc.${j}.dep" ${m.dep!==false?'checked':''} style="width:22px;min-height:22px"> Depreciate</label><span class="num" id="mq-${j}"></span><button class="lnk danger" data-vact="rmMisc" data-i="${j}">Remove</button></div></div>`}
 function vUpd(){
   const c=VC();if(!c)return;const s=c.structures.find(x=>x.id===S.vs);const r=vcase(c);
-  if(S.view==='vcase'){const h=$('.vhero');if(h){h.querySelector(':scope>b').textContent=inr(r.grand);const v=h.querySelectorAll('.vh2 b');[r.ry,r.rm,r.occ].forEach((n,i)=>v[i]&&(v[i].textContent=inr(n)))}return}
+  if(S.view==='vcase'){const h=$('.vhero');if(h){h.querySelector(':scope>b').textContent=inr(r.grand);const v=h.querySelectorAll('.vh2 b');[r.ry,r.rm].forEach((n,i)=>v[i]&&(v[i].textContent=inr(n)))}return}
   if(!s)return;const x=vcalc(s,c);
   $('#vr-rate').textContent=fm2(x.rate);$('#vr-fin').textContent=inr(x.fin);
   {const e=$('#atticCalc');if(e)e.textContent=x.k>=4?'No attic allowance over a 5th storey':`${VCFG.attic}% × (${fm2(x.rate2)} − ${fm2(x.rate)}) × ${x.atticA} sft = ${inr(x.attic)}`}
@@ -334,21 +339,23 @@ function vUpd(){
   $('#vbreak').innerHTML=B.map(([l,v,b])=>`<div class="${b===2?'big':''}" style="${b?'font-weight:600':''}"><span>${l}</span><span class="num">${v==null?'':inr(v)}</span></div>`).join('');
 }
 function vCaseForm(c,isNew){
-  const F=[{k:'applicant',l:'Name of applicant / owner',req:1},{k:'relation',l:'S/o, D/o, W/o'},{k:'location',l:'Location of building',t:'textarea'},{k:'purpose',l:'Purpose',t:'select',o:['Valuation of structure','Assessment of rent','Valuation & rent assessment']},
-   {k:'occupant',l:'Occupant department'},{k:'structNo',l:'Structure no.',half:1},{k:'date',l:'Date',t:'date',half:1},{k:'division',l:'Division',half:1},{k:'subdiv',l:'Sub-division',half:1},{k:'aee',l:'Assistant Executive Engineer',half:1},{k:'je',l:'Junior Engineer',half:1}];
+  if(!c.assess)c.assess=isRent(c)?'Valuation and rent assessment':'Valuation only';
+  const F=[{k:'applicant',l:'Name of applicant / owner',req:1},{k:'relation',l:'S/o, D/o, W/o'},{k:'location',l:'Location of building',t:'textarea'},{k:'lat',l:'Latitude',half:1},{k:'lng',l:'Longitude',half:1},
+   {k:'purpose',l:'Purpose of valuation'},{k:'assess',l:'Assessment required',t:'select',o:['Valuation only','Valuation and rent assessment']},{k:'structNo',l:'Structure no.',half:1},{k:'date',l:'Date',t:'date',half:1},{k:'division',l:'Division',half:1},{k:'subdiv',l:'Sub-division',half:1},{k:'aee',l:'Assistant Executive Engineer',half:1},{k:'je',l:'Junior Engineer',half:1}];
   const D=['Occupant department certified occupation of the building','Occupation certificate records date of occupation','Owner’s affidavit that age of building is correct','Owner’s certificate of no rent from any other department','Attested photographs from different angles enclosed','Key plan and site plan authenticated by EE enclosed'];
-  sheet(isNew?'New valuation case':'Case details',fieldsHTML(F,c)+`<h4>Documents enclosed (Annexure E)</h4>`+D.map((d,i)=>`<label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" name="doc${i}" ${c.docs&&c.docs[i]?'checked':''} style="width:22px;min-height:22px"><span>${d}</span></label>`).join(''),
-  async f=>{readForm(f,F,c);c.docs={};D.forEach((d,i)=>c.docs[i]=f.elements['doc'+i].checked);await saveR(c);if(isNew)go('v-'+c.id);else render();toast('Saved')});
+  sheet(isNew?'New valuation case':'Case details',fieldsHTML(F,c)+`<datalist id="purposeList">${PURPOSES.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" data-vact="geo">Use my current location</button></div><p class="note">You can also paste “latitude, longitude” from Google Maps into Latitude.</p><h4>Documents enclosed (Annexure E, for rent assessment)</h4>`+D.map((d,i)=>`<label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" name="doc${i}" ${c.docs&&c.docs[i]?'checked':''} style="width:22px;min-height:22px"><span>${d}</span></label>`).join(''),
+  async f=>{readForm(f,F,c);{const [a,b]=String(c.lat).split(',');if(b!==undefined&&!isNaN(+a)&&!isNaN(+b)){c.lat=+(+a).toFixed(6);c.lng=+(+b).toFixed(6)}else{c.lat=c.lat===''||isNaN(+c.lat)?'':+c.lat;c.lng=c.lng===''||isNaN(+c.lng)?'':+c.lng}}c.docs={};D.forEach((d,i)=>c.docs[i]=f.elements['doc'+i].checked);await saveR(c);if(isNew)go('v-'+c.id);else render();toast('Saved')});
+  const pu=$('#f_purpose');if(pu)pu.setAttribute('list','purposeList');const la=$('#f_lat');if(la)la.inputMode='decimal';const ln=$('#f_lng');if(ln)ln.inputMode='decimal';
 }
 function vCfgForm(){
   const F=[...VPAR,...VSERV,...VEXTRA].map(([k,l,u])=>({k,l:`${l} (${u==='points'?'Rs/point':u==='sft'||u==='kg'?'Rs/'+u:u})`,t:'number',half:1}));
   sheet('Schedule rates & parameters',`<p class="note" style="margin-top:0">From R&B Rent Schedule 2018 (CE PWD (R&B) Kashmir Order No. 328 of 2018-19, from 01-10-2018). Plinth area rates (Annexure A) and component percentages (Annexure C) are built in. Change these only if your office revises them.</p>`+fieldsHTML(F,VCFG)+`<div class="row"><button type="button" class="btn ghost sm" data-vact="cfgReset">Reset to 2018 schedule</button></div>`,
   async f=>{const o={};readForm(f,F,o);for(const k in o)VCFG[k]=o[k]===''?VCFG0[k]:+o[k];ls.set('valcfg',VCFG);render();toast('Rates saved')});
 }
-function vSummary(c){const r=vcase(c);return [`*Valuation: ${c.applicant}*`,c.location&&`Location: ${c.location}`,...c.structures.map((s,i)=>{const x=r.ss[i];return `• ${s.name}: ${ST[x.k]}${s.attic==='Yes'?' + attic':''}, ${s.pa} sft, ${s.age} yrs → ${inr(x.fin)}`}),
-  `*Total value: ${inr(r.grand)}*`,`Rent: ${inr(r.ry)}/annum, ${inr(r.rm)}/month`,r.occ!==r.rm?`Rent for occupied portion: ${inr(r.occ)}/month`:'','As per R&B Rent Schedule 2018, escalation factor '+c.esc].filter(Boolean).join('\n')}
+function vSummary(c){const r=vcase(c);return [`*Valuation: ${c.applicant}*`,c.location&&`Location: ${c.location}`,...c.structures.map((s,i)=>{const x=r.ss[i];return `• ${s.name}: ${ST[x.k]}${s.attic==='Yes'?' + attic':''}${+s.shops?`, ${+s.shops} shops`:''}, ${s.pa} sft, ${s.age} yrs → ${inr(x.fin)}`}),
+  `*Total value: ${inr(r.grand)}*`,isRent(c)?`Rent: ${inr(r.ry)}/annum, ${inr(r.rm)}/month`:'',c.purpose?`Purpose: ${c.purpose}`:'',hasGeo(c)?`Map: ${mapUrl(c)}`:'','As per R&B Rent Schedule 2018, escalation factor '+c.esc].filter(Boolean).join('\n')}
 async function vSeed(){if(ls.get('valSeeded',false)||S.R.some(r=>r.type==='val'))return;ls.set('valSeeded',true);
-  const c=newCase();Object.assign(c,{sample:true,applicant:'Sample Applicant',relation:'W/o Sample Name',location:'Jogigund, Achabal, Anantnag',purpose:'Valuation of structure',esc:1.28});
+  const c=newCase();Object.assign(c,{sample:true,applicant:'Sample Applicant',relation:'W/o Sample Name',location:'Jogigund, Achabal, Anantnag',purpose:'Bank loan',assess:'Valuation only',esc:1.2824});
   const s=c.structures[0];Object.assign(s,{name:'Residential building',storeys:2,pa:1130,age:1,life:75});
   s.specs[8]={cat:'Nil',desc:'Nil'};s.specs[9]={cat:'C',desc:'Cement plaster with wall putty'};s.specs[7].desc='Truss of timber with CGI sheets';s.specs[3].desc='Imported wood used';
   s.sv={san:1,water:2,light:30,heat:13,fan:5};
@@ -453,7 +460,7 @@ function vXlsx(c){
    n2:X.get({bd:'thin',h:'right',nf:IN2,ind:1}),n0:X.get({bd:'thin',h:'right',nf:IN0,ind:1}),pct:X.get({bd:'thin',h:'center',v:'center',nf:'0.00"%"'}),
    tl:X.get({bd:'thin',wrap:1,ind:1}),tv:X.get({bd:'thin',h:'right',nf:IN2,ind:1}),tv0:X.get({bd:'thin',h:'right',nf:IN0,ind:1}),
    sl:X.get({b:1,bd:'thin',fill:SUB,wrap:1,ind:1}),sv:X.get({b:1,bd:'thin',fill:SUB,h:'right',nf:IN2,ind:1}),
-   fac:X.get({bd:'thin',h:'right',nf:'0.0000%'}),esc:X.get({b:1,bd:'thin',h:'right',nf:'0.00'}),
+   fac:X.get({bd:'thin',h:'right',nf:'0.0000%'}),esc:X.get({b:1,bd:'thin',h:'right',nf:'0.0000'}),
    rl:X.get({b:1,sz:12.5,c:TEAL,fill:RES,bd:'thin',bc:'7FB3A8',ind:1,wrap:1}),rv:X.get({b:1,sz:12.5,c:TEAL,fill:RES,bd:'thin',bc:'7FB3A8',h:'right',nf:RS,ind:1}),
    note:X.get({i:1,sz:9,c:'5A6662',wrap:1,v:'center',ind:1}),cap:X.get({b:1,c:INK,h:'center'}),sig:X.get({line:'top',h:'center',sz:10,c:INK,wrap:1,v:'top'}),plain:X.get({h:'center',sz:10,c:'5A6662'})};
   const SN='Schedule 2018',Q=`'${SN}'!`,AB='Abstract',QA=`'${AB}'!`,ESC=`${QA}$C$13`;
@@ -487,7 +494,8 @@ function vXlsx(c){
     P2(8,'Number of storeys',ST[x.k],S_.inC,'Plinth area (sft)',+s.pa||0,S_.inNc);sh.dv.push(['C8',ST.join(',')]);
     P2(9,'Age of building (years)',+s.age||0,S_.inNc,'Economic life (years)',+s.life||0,S_.inNc);
     P2(10,'Attic floor',s.attic==='Yes'?'Yes':'No',S_.inC,'Attic area (sft)',x.atticA||(+s.pa||0),S_.inNc);sh.dv.push(['C10','Yes,No']);
-    [5,7,8,9,10].forEach(rw=>sh.ht[rw]=sh.ht[rw]||20);
+    P2(11,'Number of shops',+s.shops||0,S_.inNc,'Coordinates',hasGeo(c)?`${+c.lat}, ${+c.lng}`:'',S_.val,undefined,`${QA}$C$8&""`);
+    [5,7,8,9,10,11].forEach(rw=>sh.ht[rw]=sh.ht[rw]||20);
     sh.set('J8',x.k+1,0,`MATCH(C8,${Q}$B$5:$F$5,0)`);sh.set('J9',Math.min(5,x.k+2),0,'MIN(J8+1,5)');
     sec(sh,12,'H','B.  Plinth area rate (Annexure A rate × Annexure C share)');
     ['S.No','Component and specification','Category','Rate (Rs/sft)','Share (%)','Contribution to plinth area rate (Rs/sft)'].forEach((h,i)=>sh.set(colL(1+i)+'13',h,S_.th));sh.merge('F13','H13',S_.th);sh.ht[13]=32;
@@ -531,21 +539,20 @@ function vXlsx(c){
   const ab=XSheet(AB,{tab:TEAL});ab.cols=[6,36,17,14,12,19];
   head(ab,'F','ABSTRACT OF COST FOR EVALUATION OF STRUCTURES','Annexure D · Valuation of structures / assessment of rent as per R&B Rent Schedule 2018, PWD (R&B) Kashmir');
   sec(ab,4,'F','Particulars of the case');
-  [['Name of applicant / owner',c.applicant],['S/o, D/o, W/o',c.relation],['Situated at',c.location],['Occupant department',c.occupant],['Purpose',c.purpose],['Structure no.',c.structNo],['Date of valuation',fmtD(c.date)]].forEach(([l,v],i)=>{const rw=5+i;
-    ab.set('A'+rw,l,S_.lab);ab.merge('A'+rw,'B'+rw,S_.lab);ab.set('C'+rw,v||'',S_.inT);ab.merge('C'+rw,'F'+rw,S_.inT);ab.ht[rw]=Math.max(20,lineH(v||'',56,20))});
-  ab.set('A13','Escalation factor (WPI over base year 2018)',S_.lab);ab.merge('A13','B13',S_.lab);ab.set('C13',+c.esc||1,X.get({b:1,bd:'thin',fill:INP,h:'center',nf:'0.00'}));ab.set('D13','Applied to schedule-rate items only',S_.note);ab.merge('D13','F13');ab.ht[13]=20;
+  const geo=hasGeo(c)?`${+c.lat}, ${+c.lng}`:'';
+  [['Name of applicant / owner',c.applicant],['S/o, D/o, W/o',c.relation],['Situated at',c.location],['Coordinates (Google Maps)',geo],['Purpose of valuation',c.purpose],['Structure no.',c.structNo],['Date of valuation',fmtD(c.date)]].forEach(([l,v],i)=>{const rw=5+i;
+    ab.set('A'+rw,l,S_.lab);ab.merge('A'+rw,'B'+rw,S_.lab);if(rw===8&&geo)ab.set('C'+rw,geo,X.get({b:1,bd:'thin',fill:INP,ind:1,c:'1F5FBF'}),`HYPERLINK("${mapUrl(c)}","${geo}")`);else ab.set('C'+rw,v||'',S_.inT);ab.merge('C'+rw,'F'+rw,S_.inT);ab.ht[rw]=Math.max(20,lineH(v||'',56,20))});
+  ab.set('A13','Escalation factor (WPI over base year 2018)',S_.lab);ab.merge('A13','B13',S_.lab);ab.set('C13',+c.esc||1,X.get({b:1,bd:'thin',fill:INP,h:'center',nf:'0.0000'}));ab.set('D13','Applied to schedule-rate items only',S_.note);ab.merge('D13','F13');ab.ht[13]=20;
   sec(ab,15,'F','Valuation of structures');
   ['S.No','Structure','Storeys','Plinth area (sft)','Age (years)','Value (Rs)'].forEach((h,i)=>ab.set(colL(1+i)+'16',h,S_.th));ab.ht[16]=30;
-  let ar=17;structSheets.forEach((t2,i)=>{const q=`'${t2.nm}'!`;ab.set('A'+ar,i+1,S_.ctrM);ab.set('B'+ar,t2.s.name+(t2.s.attic==='Yes'?' (with attic)':''),S_.tl);ab.set('C'+ar,ST[t2.x.k],S_.ctrM,`${q}C8`);ab.set('D'+ar,t2.x.pa,X.get({bd:'thin',h:'right',nf:IN0}),`${q}G8`);ab.set('E'+ar,+t2.s.age||0,S_.ctrM,`${q}C9`);ab.set('F'+ar,t2.x.fin,S_.tv0,t2.finRef);ab.ht[ar]=20;ar++});
+  let ar=17;structSheets.forEach((t2,i)=>{const q=`'${t2.nm}'!`;ab.set('A'+ar,i+1,S_.ctrM);ab.set('B'+ar,t2.s.name+(t2.s.attic==='Yes'?' (with attic)':'')+(+t2.s.shops?` (${+t2.s.shops} shop${+t2.s.shops>1?'s':''})`:''),S_.tl);ab.set('C'+ar,ST[t2.x.k],S_.ctrM,`${q}C8`);ab.set('D'+ar,t2.x.pa,X.get({bd:'thin',h:'right',nf:IN0}),`${q}G8`);ab.set('E'+ar,+t2.s.age||0,S_.ctrM,`${q}C9`);ab.set('F'+ar,t2.x.fin,S_.tv0,t2.finRef);ab.ht[ar]=20;ar++});
   const sf=17,sl=ar-1;
   const AL=(label,v,f,ls=S_.tl,vs=S_.tv,ht=20)=>{ab.set('A'+ar,label,ls);ab.merge('A'+ar,'E'+ar,ls);ab.set('F'+ar,v,vs,f);ab.ht[ar]=ht;return ar++};
   const rG=AL('TOTAL VALUE OF STRUCTURE(S)',r.grand,`SUM(F${sf}:F${sl})`,S_.rl,S_.rv,28);
-  ar++;sec(ab,ar++,'F','Assessment of rent');
+  const RENT=isRent(c);let rM=0;
+  if(RENT){ar++;sec(ab,ar++,'F','Assessment of rent');
   ab.set('A'+ar,'Rent per annum on total value @',S_.tl);ab.merge('A'+ar,'D'+ar,S_.tl);ab.set('E'+ar,VCFG.rent,X.get({bd:'thin',h:'center',nf:'0.00"%"'}),PAR('rent'));ab.set('F'+ar,r.ry,S_.tv0,`ROUND(F${rG}*E${ar}/100,0)`);ab.ht[ar]=20;const rY=ar++;
-  const rM=AL('RENT PER MONTH',r.rm,`ROUND(F${rY}/12,0)`,S_.rl,S_.rv,26);
-  const rT=AL('Total carpet area of the building (sft)',+c.carpetTotal||0,undefined,S_.tl,S_.inN);
-  const rO=AL('Carpet area under occupation (sft)',+c.carpetOcc||0,undefined,S_.tl,S_.inN);
-  const rP=AL('Rent per month for the occupied portion (pro rata on carpet area)',r.occ,`IF(AND(F${rT}>0,F${rO}>0),ROUND(F${rM}*F${rO}/F${rT},0),F${rM})`,S_.sl,X.get({b:1,bd:'thin',fill:SUB,h:'right',nf:RS}));
+  rM=AL('RENT PER MONTH',r.rm,`ROUND(F${rY}/12,0)`,S_.rl,S_.rv,26);}
   {const pd=payOf(c);if(pd){ar++;ab.set('A'+ar,`Download fee of Rs ${pd.amount} paid by UPI to ${pd.upi}, ref. ${pd.ref}, UPI transaction ID ${pd.utr}, on ${fmtD(pd.date)}.`,S_.note);ab.merge('A'+ar,'F'+ar);ab.ht[ar]=26;ar++}}
   ar+=3;const sg=(row,a,b)=>{ab.set('A'+row,a,S_.sig);ab.merge('A'+row,'C'+row,S_.sig);ab.set('D'+row,b,S_.sig);ab.merge('D'+row,'F'+row,S_.sig);ab.ht[row]=34};
   ab.set('A'+ar,'Prepared by',S_.cap);ab.merge('A'+ar,'C'+ar);ab.set('D'+ar,'Checked by',S_.cap);ab.merge('D'+ar,'F'+ar);ar+=2;ab.ht[ar-1]=30;
@@ -553,24 +560,24 @@ function vXlsx(c){
   ab.set('A'+ar,'Test checked by',S_.cap);ab.merge('A'+ar,'C'+ar);ab.set('D'+ar,'C/S by',S_.cap);ab.merge('D'+ar,'F'+ar);ar+=2;ab.ht[ar-1]=30;
   sg(ar,'Executive Engineer\nR&B Division'+(c.division?' '+c.division:''),'Superintending Engineer\nPWD (R&B) Circle');
 
-  /* ---- Particulars (Annexure E) ---- */
-  const pt=XSheet('Particulars',{tab:'7FB3A8'});pt.cols=[6,60,30];
+  /* ---- Particulars (Annexure E), only for rent assessment ---- */
+  let pt=null;if(RENT){pt=XSheet('Particulars',{tab:'7FB3A8'});pt.cols=[6,60,30];
   head(pt,'C','PARTICULARS FOR ASSESSMENT OF RENT','Annexure E · R&B Rent Schedule 2018, PWD (R&B) Kashmir');
   const PR=(row,n,l,v,st,f,ht)=>{pt.set('A'+row,n,S_.ctrM);pt.set('B'+row,l,S_.tl);pt.set('C'+row,v,st,f);pt.ht[row]=ht||Math.max(20,lineH(l,60,20),lineH(String(v),30,20))};
   let p2=4;sec(pt,p2++,'C','Details of building and offices');
-  [['Name of owner',c.applicant,`${QA}C5&""`],['Name of occupant department',c.occupant||'',`${QA}C8&""`],['Location of building',c.location||'',`${QA}C7&""`],['Name of the Division concerned to assessment of rent',c.division||''],['Name of Sub-Division concerned',c.subdiv||''],['Name of the concerned A.E.E',c.aee||''],['Name of the concerned J.E',c.je||'']].forEach(([l,v,f],i)=>PR(p2++,i+1,l,v,f?S_.val:S_.inT,f));
+  [['Name of owner',c.applicant,`${QA}C5&""`],['Location of building',c.location||'',`${QA}C7&""`],['Name of the Division concerned to assessment of rent',c.division||''],['Name of Sub-Division concerned',c.subdiv||''],['Name of the concerned A.E.E',c.aee||''],['Name of the concerned J.E',c.je||'']].forEach(([l,v,f],i)=>PR(p2++,i+1,l,v,f?S_.val:S_.inT,f));
   p2++;sec(pt,p2++,'C','Brief particulars of the building');
   const tPA=r.ss.reduce((a,x)=>a+x.pa,0);
   [['Number of storeys',structSheets.map(t2=>ST[t2.x.k]).join(', '),structSheets.length===1?`'${structSheets[0].nm}'!C8`:undefined,S_.val],['Plinth area of the building (sft)',tPA,structSheets.map(t2=>`'${t2.nm}'!G8`).join('+'),X.get({b:1,bd:'thin',h:'right',nf:IN0,ind:1})],
-   ['Total carpet area of the building (sft)',+c.carpetTotal||0,`${QA}F${rT}`,X.get({b:1,bd:'thin',h:'right',nf:IN0,ind:1})],['Carpet area under occupation (sft)',+c.carpetOcc||0,`${QA}F${rO}`,X.get({b:1,bd:'thin',h:'right',nf:IN0,ind:1})],
-   ['Rent assessed for the occupied portion (per month)',r.occ,`${QA}F${rP}`,X.get({b:1,bd:'thin',h:'right',nf:RS,c:TEAL})]].forEach(([l,v,f,st],i)=>PR(p2++,i+1,l,v,st,f));
+   ['Number of shops',r.ss.reduce((a,x,i)=>a+(+c.structures[i].shops||0),0),structSheets.map(t2=>`'${t2.nm}'!C11`).join('+'),X.get({b:1,bd:'thin',h:'right',nf:IN0,ind:1})],
+   ['Rent assessed (per month)',r.rm,`${QA}F${rM}`,X.get({b:1,bd:'thin',h:'right',nf:RS,c:TEAL})]].forEach(([l,v,f,st],i)=>PR(p2++,i+1,l,v,st,f));
   p2++;sec(pt,p2++,'C','Documents enclosed');const d0=p2;
   const D=['Whether the occupant department has certified about the occupation of the building regarding accommodation under occupation','Whether the occupant department has recorded the occupation certificate regarding date of occupation','Whether the house owner has declared an affidavit that the age of building taken into consideration for valuation of rent is correct','Whether the certificate of the house owner that he is not receiving rent of the same structure from any other department is enclosed','Whether the photographs from different angles have been taken and are enclosed duly attested by the occupant department and Executive Engineer concerned','Whether the key plan and site plan identifying location of building authenticated by the Executive Engineer is enclosed'];
   D.forEach((d,i)=>PR(p2++,i+1,d,c.docs&&c.docs[i]?'Yes':'No',S_.inC));pt.dv.push([`C${d0}:C${p2-1}`,'Yes,No']);
   p2+=3;pt.ht[p2-1]=30;pt.set('A'+p2,'Junior Engineer',S_.sig);pt.merge('A'+p2,'B'+p2,S_.sig);pt.set('C'+p2,'Assistant Executive Engineer',S_.sig);pt.ht[p2]=20;
-  p2+=3;pt.ht[p2-1]=30;pt.set('A'+p2,'Executive Engineer, R&B Division',S_.sig);pt.merge('A'+p2,'B'+p2,S_.sig);pt.ht[p2]=20;
+  p2+=3;pt.ht[p2-1]=30;pt.set('A'+p2,'Executive Engineer, R&B Division',S_.sig);pt.merge('A'+p2,'B'+p2,S_.sig);pt.ht[p2]=20;}
 
-  return wbBlob([ab,...structSheets.map(t2=>t2.sh),pt,sc],X.xml());
+  return wbBlob([ab,...structSheets.map(t2=>t2.sh),...(pt?[pt]:[]),sc],X.xml());
 }
 
 /* ---------- valuation events ---------- */
@@ -592,6 +599,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-vact
    case 'delStruct':if(c.structures.length<2){toast('A case needs at least one structure');break}if(await ask(`Delete “${s.name}”?`)){c.structures=c.structures.filter(x=>x!==s);await saveR(c);go('v-'+c.id)}break;
    case 'cat':{const i=+t.dataset.i,k=t.dataset.c,sp=s.specs[i],defs=SPEC[i];if(!sp.desc||defs.includes(sp.desc)||sp.desc==='Nil')sp.desc=k==='Nil'?'Nil':defs[VCATS.indexOf(k)];sp.cat=k;vSave(c);
      t.parentNode.querySelectorAll('.seg').forEach(b=>b.classList.toggle('on',b===t));const ta=t.parentNode.nextElementSibling;if(ta)ta.value=sp.desc;vUpd();break}
+   case 'geo':{t.textContent='Getting location…';const g=await getGeo();if(g){$('#f_lat').value=g.lat;$('#f_lng').value=g.lng;t.textContent=`Location set (±${g.acc} m)`}else t.textContent='Location unavailable: type it in';break}
    case 'attic':s.attic=t.dataset.v;vSave(c);render();if(s.attic==='Yes')setTimeout(()=>{const b=$('#atticBox');b&&b.scrollIntoView({block:'center'})},50);break;
    case 'allCat':{const k=t.dataset.c;s.specs.forEach((sp,i)=>{if(i===4&&+s.storeys===1)return;if(!sp.desc||SPEC[i].includes(sp.desc)||sp.desc==='Nil')sp.desc=SPEC[i][VCATS.indexOf(k)];sp.cat=k});vSave(c);render();break}
    case 'addCustom':s.misc=s.misc||[];s.misc.push({name:'',meas:'',unit:'sft',rate:'',dep:true});vSave(c);render();setTimeout(()=>{const a2=$$('#misc input[type=text]');a2.length&&a2[a2.length-2].focus()},50);break;

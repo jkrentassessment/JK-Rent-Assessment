@@ -1,5 +1,5 @@
 // node prepare.js web     -> copies index.html into www/
-// node prepare.js android -> sets the app name shown under the icon to "J&K Rent Assessment"
+// node prepare.js android -> sets the app name "J&K Rent Assessment" and adds location permission
 const fs = require('fs'), path = require('path');
 const step = process.argv[2];
 if (step === 'web') {
@@ -13,4 +13,11 @@ if (step === 'android') {
   x = x.replace(/(<string name="(app_name|title_activity_main)">)[^<]*(<\/string>)/g, '$1J&amp;K Rent Assessment$3');
   fs.writeFileSync(f, x);
   console.log('App name set:\n' + x);
+  // location permission for the "Use my current location" button
+  const m = path.join(__dirname, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
+  let mx = fs.readFileSync(m, 'utf8');
+  for (const perm of ['android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION'])
+    if (!mx.includes(perm)) mx = mx.replace('</manifest>', `    <uses-permission android:name="${perm}" />\n</manifest>`);
+  fs.writeFileSync(m, mx);
+  console.log('Location permission added');
 }
