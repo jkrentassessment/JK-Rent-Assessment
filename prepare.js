@@ -1,5 +1,5 @@
 // node prepare.js web     -> copies index.html into www/
-// node prepare.js android -> sets the app name "J&K Rent Assessment" and adds location permission
+// node prepare.js android -> app name "J&K Rent Assessment", location permission, app icon
 const fs = require('fs'), path = require('path');
 const step = process.argv[2];
 if (step === 'web') {
@@ -20,4 +20,10 @@ if (step === 'android') {
     if (!mx.includes(perm)) mx = mx.replace('</manifest>', `    <uses-permission android:name="${perm}" />\n</manifest>`);
   fs.writeFileSync(m, mx);
   console.log('Location permission added');
+  // app icon from icons/res (logo)
+  const copyDir = (a, b) => { for (const e of fs.readdirSync(a, { withFileTypes: true })) { const s1 = path.join(a, e.name), d1 = path.join(b, e.name); if (e.isDirectory()) { fs.mkdirSync(d1, { recursive: true }); copyDir(s1, d1) } else fs.copyFileSync(s1, d1) } };
+  copyDir(path.join(__dirname, 'icons', 'res'), path.join(__dirname, 'android', 'app', 'src', 'main', 'res'));
+  const bg = path.join(__dirname, 'android', 'app', 'src', 'main', 'res', 'values', 'ic_launcher_background.xml');
+  if (fs.existsSync(bg)) fs.writeFileSync(bg, fs.readFileSync(bg, 'utf8').replace(/#[0-9A-Fa-f]{6,8}/, '#FFFFFF'));
+  console.log('App icon set');
 }
