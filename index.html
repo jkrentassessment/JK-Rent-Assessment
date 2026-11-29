@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14524c">
+<title>J&amp;K Rent Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: office register for rent and valuation cases; numbers first, plain words
+   IDEA: the R&B valuation abstract (Annexure D) carried in a pocket
+   PICTURE: the big value and rent card on each case, live as specifications change
+   COLOUR and TYPE: deep chinar-green band, concrete ground, brick accent for money; Barlow
+   LAYOUT: one-column phone app, sticky band, bottom navigation, bottom-sheet forms */
+:root{color-scheme:light dark;--bg:light-dark(#f2f0eb,#121514);--card:light-dark(#fff,#1c201f);--line:light-dark(#e2ded5,#2e3533);--ink:light-dark(#1a1f1d,#eceeea);--mut:light-dark(#5f6864,#9ba59f);--brick:light-dark(#14524c,#3fa596);--band:light-dark(#14524c,#0d2b28);--teal:light-dark(#a3361e,#e07a5f);--warn:light-dark(#a85a06,#f0a35b);--bad:light-dark(#b42318,#ff7d6e);--ok:light-dark(#2f7d32,#72c675);--soft:light-dark(#f7f5f1,#232826)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+h1,h2,h3,h4{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--band);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 16px;position:sticky;top:0;z-index:5}
+header h1{font-size:30px}header .sub{opacity:.8;font-size:14px}
+.hrow{display:flex;align-items:center;gap:10px}.hrow h1{font-size:21px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{background:none;border:0;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;cursor:pointer;color:inherit;flex:none}
+.ib:active{background:#ffffff22}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:860px;margin:0 auto;padding:14px 14px 24px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:640px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile b{display:block;font:700 26px/1.1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}.tile span{color:var(--mut);font-size:14px}
+.tile.bad b{color:var(--bad)}
+.sec{margin:18px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}.sec h2{font-size:20px}
+.alert{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;cursor:pointer;width:100%;text-align:left}
+.alert.w{border-left-color:var(--warn)}.alert small{color:var(--mut);white-space:nowrap}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.fchip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;min-height:38px;cursor:pointer;font-size:15px}
+.fchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;cursor:pointer}
+.card h3{font-size:19px;margin:6px 0 2px}
+.mut{color:var(--mut);font-size:14px}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--soft);border:1px solid var(--line);margin-right:4px;white-space:nowrap}
+.chip.late{background:var(--bad);color:#fff;border-color:transparent}.chip.ok{color:var(--ok)}.chip.prog{color:var(--teal)}.chip.hold{color:var(--warn)}
+.bar{margin-top:8px}.bar .l{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mut)}.bar .l b{color:var(--ink)}
+.bar .t{height:8px;border-radius:9px;background:var(--soft);border:1px solid var(--line);overflow:hidden}.bar .t i{display:block;height:100%;background:var(--brick);border-radius:9px}
+.bar.f .t i{background:var(--teal)}.bar.tm .t i{background:var(--mut)}
+.pcf{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:14px;color:var(--mut);flex-wrap:wrap}.pcf b{color:var(--ink);white-space:nowrap}
+.tabs{display:flex;gap:4px;overflow-x:auto;background:var(--band);padding:0 10px;position:sticky;top:calc(74px + env(safe-area-inset-top));z-index:4;scrollbar-width:none}
+.tabs button{flex:none;background:none;border:0;color:#ffffffbb;padding:10px 12px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer;font-weight:500}
+.tabs button.on{color:#fff;border-bottom-color:#fff}
+.tabs small{opacity:.75;margin-left:3px}
+.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px}
+.ring{position:relative;text-align:center}.ring svg{width:100%;max-width:120px;display:block;margin:0 auto}
+.ring .rt{fill:none;stroke:var(--soft);stroke-width:9}.ring .rv{fill:none;stroke-width:9;stroke-linecap:round;transition:stroke-dasharray .6s}
+.ring b{position:absolute;left:0;right:0;top:calc(50% - 26px);font:700 clamp(18px,5vw,26px)/1 "Barlow Semi Condensed",sans-serif}
+.ring span{display:block;font-size:13.5px;color:var(--mut);margin-top:4px}
+@media(prefers-reduced-motion:reduce){.ring .rv{transition:none}}
+.facts{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}.facts div:first-child{border-top:0}
+.facts span{color:var(--mut)}.facts b{text-align:right;font-weight:600}
+.facts a{color:var(--teal)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;background:var(--brick);color:#fff;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:40px;padding:8px 12px;font-size:15px}.btn.wide{width:100%;justify-content:center}
+.btn.danger,.lnk.danger{color:var(--bad)}.btn:disabled{opacity:.6}
+.lnk{background:none;border:0;color:var(--teal);cursor:pointer;padding:8px 4px;min-height:40px;font-weight:600}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;cursor:pointer;width:100%;text-align:left;display:block}
+.item .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.item .top b{font-size:17px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+.sum div{display:flex;justify-content:space-between;padding:7px 0;border-top:1px dashed var(--line)}.sum div:first-child{border-top:0}
+.sum .big{font-weight:700;font-size:18px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-top:8px}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--soft);cursor:pointer;display:block}
+.log{position:relative;padding-left:20px;margin-top:12px}.log:before{content:"";position:absolute;left:5px;top:6px;bottom:-14px;width:2px;background:var(--line)}
+.log:after{content:"";position:absolute;left:0;top:5px;width:12px;height:12px;border-radius:50%;background:var(--brick)}
+.empty{text-align:center;color:var(--mut);padding:30px 16px;background:var(--card);border:1px dashed var(--line);border-radius:16px;margin-top:12px}
+.doc{display:flex;gap:12px;align-items:center}.doc .ic{width:42px;height:42px;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex:none;font-size:11px;font-weight:700;color:var(--brick)}
+.doc .nm{flex:1;overflow:hidden}.doc .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border:0;padding:8px 0 6px;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;color:var(--mut);cursor:pointer}
+nav button.on{color:var(--brick);font-weight:600}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;border-radius:99px;box-shadow:0 6px 20px #0004;padding:12px 18px}
+.sheet{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.shh{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 6px 16px;border-bottom:1px solid var(--line)}.shh b{font:700 20px "Barlow Semi Condensed",sans-serif}
+#shB{overflow-y:auto;padding:12px 16px 16px;flex:1}
+.shf{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}.shf .btn{flex:1;justify-content:center}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 10px}
+.fg label{grid-column:1/-1;display:flex;flex-direction:column;gap:4px}.fg label.h{grid-column:auto}
+.fg span{font-size:14px;color:var(--mut)}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;min-height:44px}
+textarea{resize:vertical}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h4{font-size:17px;margin:16px 0 6px}
+.it{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:var(--card);display:grid;gap:6px}
+.it3{display:grid;grid-template-columns:1fr .8fr 1.2fr;gap:6px}.itf{display:flex;justify-content:space-between;align-items:center}
+.tot{margin-top:10px}
+.geo{font-size:14px;padding:8px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line);margin:10px 0}
+#map{height:min(58vh,520px);border-radius:16px;border:1px solid var(--line);background:var(--soft);overflow:hidden}
+.note{font-size:13.5px;color:var(--mut);margin-top:8px}
+.banner{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+.viewer img{width:100%;border-radius:12px;display:block}
+.dlg{position:fixed;inset:0;background:#0008;z-index:40;display:grid;place-items:center;padding:20px}.dlg[hidden]{display:none}
+.dlg>div{background:var(--bg);border-radius:16px;padding:18px;max-width:380px;width:100%}.dlg p{margin:0 0 14px}
+.leaflet-container{font:inherit}
+.vhero{background:var(--band);color:#fff;border-radius:18px;padding:16px}.vhero>span{opacity:.85;font-size:14px}.vhero>b{display:block;font:700 clamp(30px,9vw,42px)/1.1 "Barlow Semi Condensed",sans-serif;margin:4px 0 10px;white-space:nowrap}
+.vh2{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;border-top:1px solid #ffffff33;padding-top:10px}.vh2 span{display:block;font-size:13px;opacity:.85}.vh2 b{font-size:18px;white-space:nowrap}
+.vstrip{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;opacity:.95;flex-wrap:wrap}.vstrip b{font-size:17px}
+.spec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px;display:grid;gap:8px}
+.sph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px}.sph span{font-variant-numeric:tabular-nums;font-size:14px}
+.segs{display:flex;gap:6px}.seg{flex:1;min-height:42px;border:1px solid var(--line);background:var(--soft);border-radius:10px;font-weight:600;cursor:pointer}.seg.on{background:var(--brick);color:#fff;border-color:var(--brick)}
+.srv{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}.srv b{font-weight:600;font-size:15px}.srv .num{grid-column:1/-1;text-align:right;color:var(--mut);font-size:14px}.srv .num:empty{display:none}
+
+
+.payamt{text-align:center;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px}.payamt span{display:block;color:var(--mut);font-size:14px}.payamt b{display:block;font:700 40px/1.1 "Barlow Semi Condensed",sans-serif;margin:2px 0}.payamt small{color:var(--mut)}
+.payqr{width:210px;max-width:70%;margin:14px auto 0;background:#fff;border-radius:12px;padding:6px}.payqr svg{display:block;width:100%;height:auto}
+.tbl table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:14.5px}
+.tbl th,.tbl td{padding:8px 10px;border-top:1px solid var(--line);text-align:left;white-space:nowrap}.tbl th{background:var(--soft);font-weight:600}.tbl td.num,.tbl th.num{text-align:right}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.tbl{border-radius:12px}.tbl td:first-child{white-space:normal;min-width:140px}
+
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="app"></main>
+<nav id="nav">
+  <button data-act="nav" data-v="val"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h4"/></svg>Cases</button>
+  <button data-act="nav" data-v="sched"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg>Schedule</button>
+  <button data-act="nav" data-v="settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg>Settings</button>
+</nav>
+<div id="sheet" class="sheet" hidden>
+  <form id="shF" class="panel" novalidate>
+    <div class="shh"><b id="shT"></b><button type="button" class="ib" data-act="close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="shB"></div>
+    <div class="shf" id="shFoot"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="submit" class="btn" id="shS">Save</button></div>
+  </form>
+</div>
+<div id="dlg" class="dlg" hidden><div><p id="dlgM"></p><div class="row" style="justify-content:flex-end"><button class="btn ghost" id="dlgN">Cancel</button><button class="btn" id="dlgY">Delete</button></div></div></div>
+<div id="toast"></div>
+<input type="file" id="impf" accept=".json,application/json" hidden>
+<script>/* qrcode-generator 1.4.4, (c) Kazuhiko Arase, MIT licence */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script>
+{
+/* ======== OWNER SETTINGS: put your own UPI ID and name here ======== */
+const PAY={upi:'ubaimushtaqmir@okhdfcbank',name:'J&K Rent Assessment',amount:10};
+/* =================================================================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const fmtD=s=>s?new Date(s+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
+const inr=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ICON={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>'};
+const ic=(n,s=22)=>`<svg class="i" style="width:${s}px;height:${s}px" viewBox="0 0 24 24">${ICON[n]}</svg>`;
+
+/* ---------- storage: IndexedDB with in-memory fallback ---------- */
+const mem=new Map();let idb=null;
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open('jkrent',1);r.onupgradeneeded=()=>r.result.createObjectStore('recs',{keyPath:'id'});r.onsuccess=()=>{idb=r.result;res()};r.onerror=()=>res();setTimeout(res,3000)}catch(e){res()}})}
+function rq(mode,fn){return new Promise((res,rej)=>{const t=idb.transaction('recs',mode);const q=fn(t.objectStore('recs'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const db={all:async()=>idb?rq('readonly',s=>s.getAll()):[...mem.values()],put:async v=>{if(idb)return rq('readwrite',s=>s.put(v));mem.set(v.id,v)},del:async id=>{if(idb)return rq('readwrite',s=>s.delete(id));mem.delete(id)}};
+const S={R:[],view:'val',vc:null,vs:null};
+async function saveR(r){r.updated=Date.now();await db.put(r);const i=S.R.findIndex(x=>x.id===r.id);i<0?S.R.push(r):S.R[i]=r}
+async function delR(id){await db.del(id);S.R=S.R.filter(x=>x.id!==id)}
+
+/* ---------- ui helpers ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+function ask(msg,yes='Delete'){return new Promise(r=>{$('#dlgM').textContent=msg;$('#dlgY').textContent=yes;$('#dlg').hidden=false;const done=v=>{$('#dlg').hidden=true;r(v)};$('#dlgY').onclick=()=>done(true);$('#dlgN').onclick=()=>done(false)})}
+let onSave=null;
+function sheet(title,body,save,label='Save'){$('#shT').textContent=title;$('#shB').innerHTML=body;$('#shS').textContent=label;$('#shFoot').hidden=!save;onSave=save;$('#sheet').hidden=false;$('#shB').scrollTop=0}
+function closeSheet(){$('#sheet').hidden=true;onSave=null}
+function fieldsHTML(F,o={}){return '<div class="fg">'+F.map(f=>{const v=o[f.k]??f.d??'',id='f_'+f.k;let inp;
+  if(f.t==='select')inp=`<select id="${id}" name="${f.k}">${f.o.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  else if(f.t==='textarea')inp=`<textarea id="${id}" name="${f.k}" rows="2"${f.req?' required':''}>${esc(v)}</textarea>`;
+  else inp=`<input id="${id}" name="${f.k}" type="${f.t||'text'}"${f.t==='number'?' step="any" inputmode="decimal"':''} value="${esc(v)}"${f.req?' required':''}>`;
+  return `<label class="${f.half?'h':''}" for="${id}"><span>${esc(f.l)}${f.req?' *':''}</span>${inp}</label>`}).join('')+'</div>'}
+function readForm(form,F,o){for(const f of F){const el=form.elements[f.k];if(!el)continue;let v=el.value.trim();if(f.t==='number')v=v===''?'':+v;o[f.k]=v}return o}
+const isNative=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(blob)});
+const safe=n=>String(n).replace(/[^\w.\-]+/g,'_').slice(0,80);
+let DLp=null;const getDL=()=>{try{if(!DLp&&window.claude&&window.claude.use)DLp=window.claude.use('downloads').catch(()=>null)}catch(e){}return DLp||Promise.resolve(null)};getDL();
+async function saveFile(name,blob){name=safe(name);
+  if(!isNative()){const dl=await getDL();if(dl){try{await dl.save({filename:name,data:blob});toast('Saved '+name)}catch(e){toast(e&&e.code==='declined'?'Download cancelled':e&&e.code==='host_unavailable'?'This app view cannot save files: open the page in a browser':'Could not save file here')}return}}
+  try{if(isNative()){const {Filesystem,Share}=window.Capacitor.Plugins;const w=await Filesystem.writeFile({path:name,data:await b64(blob),directory:'CACHE'});await Share.share({title:name,files:[w.uri]});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Saved '+name)}
+  catch(e){toast('Could not save file here')}}
+async function shareText(t){try{if(isNative()){await window.Capacitor.Plugins.Share.share({text:t});return}if(navigator.share){await navigator.share({text:t});return}}catch(e){}
+  try{await navigator.clipboard.writeText(t);toast('Summary copied: paste it in WhatsApp or mail')}catch(e){sheet('Summary',`<textarea rows="14" style="width:100%">${esc(t)}</textarea>`)}}
+
+/* ---------- valuation & rent (R&B Rent Schedule 2018, CE PWD (R&B) Kashmir Order 328 of 2018-19) ---------- */
+const ST=['Single Storeyed','Double Storeyed','Three Storeyed','Four Storeyed','Five Storeyed'];
+const VCATS=['A','B','C','D','Nil'];
+const VRATES={A:[1893,2922,4034,4915,5756],B:[1673,2509,3445,4285,5123],C:[1440,2182,2960,3625,4399],D:[1263,1851,2602,3315,4028],Nil:[0,0,0,0,0]};
+const COMP=[
+ ['Foundation & underground work',[10,9,8.75,8.5,8]],['Plinth',[6,4,3,2.5,2]],['Superstructure (brick / stone work)',[15,21,25,27,29]],
+ ['Doors & windows (frames & shutters)',[13,16.75,18,19,20]],['RCC slab',[0,9,13,16,18]],['Flooring',[7,6,5,4,3]],['Ceiling',[10,6.5,4.75,3.5,2]],
+ ['Roofing',[33,21,15,12,10]],['Finishing external',[1.5,1.75,2,2,2.25]],['Finishing internal',[4.5,5,5.5,5.5,5.75]]];
+const SPEC=[
+ ['Mass concrete / random rubble / polygonal stone masonry in cement over RCC strip / cement concrete bed block or RCC footing','Random rubble / polygonal stone masonry in cement / lime mortar over cement / lime concrete bed block','Random rubble stone masonry dry or in mud mortar over stone concrete bed block','Random rubble stone masonry dry or in mud mortar'],
+ ['Mass concrete / 1st class random rubble / polygonal / coursed stone masonry in cement with face dressed stones and DPC','Polygonal / coursed / random rubble stone masonry in cement / lime with face dressed stones and DPC','Random rubble stone masonry in cement or in lime and DPC','Random rubble stone masonry in mud mortar with brick band or deodar wood dassa'],
+ ['1st class brick masonry in cement (machine cut / special 1st class bricks) with RCC / RB lintels / arches, or 1st class polygonal / random rubble stone work in cement with face dressed stones','2nd class brick masonry in cement / lime mortar with RB lintels / arches, or 1st class polygonal stone work in cement / lime with RCC lintels','2nd class brick masonry in mud mortar with RB lintels / arches, or 1st class random rubble stone work in mud mortar with pucca brick jambs, corners and lintels','Brick work in mud mortar partly with pucca and partly sun-dried bricks with timber lintels, or random rubble stone work in mud mortar'],
+ ['A class deodar wood frames, kail wood panelled / glazed and wire gauze shutters, or metallic doors and windows with metal frames','B class deodar wood frames, kail wood panelled / glazed and wire gauze shutters','C class deodar / kail wood frames with panelled / glazed / wire gauze shutters','C class kail wood frames with panelled / glazed / battened / wire gauze shutters'],
+ ['RCC slab','RCC slab','RCC slab','RCC slab'],
+ ['Cement concrete floors over RCC slab / A class deodar wood flooring','Cement concrete floors over RCC slab / deodar wood T&G','Cement concrete floors / deodar T&G / plank floor over kail wood joists','Plank floor over kail wood joists / mud floor / earthen tile / mud puska over wooden flooring'],
+ ['T&G / Khutambandi ceiling over Budloo wood frame work / RCC slab','Rebated wooden ceiling / particle boards over Budloo wood frame work / RCC slab','Overlapped / ply wood / Chufti ceiling','Country type ceiling'],
+ ['CGI sheets over A class Budloo / kail wood or steel trusses with kail wood / steel eaves boarding, or RCC roofing','CGI sheets over timber trusses (Budloo wood) with kail wood eaves boarding','CGI sheets / shingle over trusses of B class Budloo and poplar wood (assorted)','CGI sheets / shingle over ordinary trusses of poplar wood'],
+ ['Cement primer finishing coat over cement plaster / rough cast / pointing on stone work','Cement primer finishing coat over cement plaster / rough cast / pointing on stone work','Cement plaster / cement or lime pointing on stone work','Lime plaster / lime pointing'],
+ ['POP / washable distemper / colour wash over cement plaster; wood work painted','POP / distemper over cement plaster; wood work painted','POP / distemper over cement / lime plaster','Mud plaster with distemper']];
+const VSERV=[['san','Sanitary points (W.C., wash basin, bath, tank, septic tank & soakage pit)','points',170000],['sanAdd','Additional sanitary points (common disposal & supply)','points',35000],['water','Extra water points (kitchen: sink, bib cock, stop cock, gully)','points',10000],['light','Lighting points','points',995],['heat','Heating points','points',1900],['fan','Fan points','points',3400]];
+const VEXTRA=[['alm9bb','In-built almirah 9" deep (block board)','sft',398],['alm9bw','In-built almirah 9" deep (Budloo wood)','sft',452],['war24bb','In-built wardrobe 24" deep (block board)','sft',513],['war24bw','In-built wardrobe 24" deep (Budloo wood)','sft',602],['marble','Extra for marble stone flooring','sft',130],['mchips','Extra for marble chips flooring','sft',48],['kota','Extra for Kota stone flooring','sft',87],['vitri','Extra for vitrified tile flooring','sft',108],['ceramic','Extra for ceramic glazed tiles','sft',82],['grill','Extra for mild steel grills for windows','kg',80]];
+const VPAR=[['salvage','Salvage value (not depreciated)','%',15],['rent','Rent per annum on capital cost','%',6.5],['attic','Attic allowance on rate difference','%',30],['life','Default economic life','years',75],['esc','Default escalation factor (WPI, base 2018)','×',1.28]];
+const VCFG0=Object.fromEntries([...VPAR,...VSERV,...VEXTRA].map(x=>[x[0],x[3]]));
+let VCFG={...VCFG0,...ls.get('valcfg',{})};
+const fm2=n=>(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function setP(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++){a[ks[i]]=a[ks[i]]??(/^\d+$/.test(ks[i+1])?[]:{});a=a[ks[i]]}a[ks[ks.length-1]]=v}
+
+/* measurement text -> arithmetic. Accepts 16'-6" x 2'-0", 2*(14+12)*8, one entry per line; text after "=" ignored */
+function measExpr(t){
+  const lines=String(t||'').split(/\n|;/).map(l=>l.split('=')[0].trim()).filter(Boolean);if(!lines.length)return{expr:'',val:0};
+  const parts=[];
+  for(let l of lines){
+    l=l.replace(/(\d+(?:\.\d+)?)\s*['’]\s*-?\s*(\d+(?:\.\d+)?)\s*["”]/g,'($1+$2/12)').replace(/(\d+(?:\.\d+)?)\s*['’]/g,'$1').replace(/(\d+(?:\.\d+)?)\s*["”]/g,'($1/12)').replace(/[x×X]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'');
+    if(!/^[0-9+\-*/().]+$/.test(l))return{err:'Use only numbers, + − x ÷, brackets and feet-inches like 12\'-6"'};parts.push(l)}
+  const expr=parts.length>1?parts.map(p=>'('+p+')').join('+'):parts[0];let val;
+  try{val=Function('"use strict";return ('+expr+')')()}catch(e){return{err:'Measurement is incomplete'}}
+  return isFinite(val)?{expr,val}:{err:'Not a number'}}
+function vcalc(s,c){
+  const k=Math.min(4,Math.max(0,(+s.storeys||1)-1)),k2=Math.min(4,k+1);
+  const rows=COMP.map((cp,i)=>{const cat=VRATES[(s.specs[i]||{}).cat]?s.specs[i].cat:'Nil',r=VRATES[cat][k],p=cp[1][k],r2=VRATES[cat][k2],p2=cp[1][k2];return{cat,r,p,f:r*p/100,r2,p2,f2:r2*p2/100}});
+  const rate=rows.reduce((a,x)=>a+x.f,0),rate2=rows.reduce((a,x)=>a+x.f2,0),pa=+s.pa||0,value=pa*rate;
+  const atticA=s.attic==='Yes'?(+s.atticArea||pa):0,attic=s.attic==='Yes'?VCFG.attic/100*(rate2-rate)*atticA:0;
+  const serv=VSERV.map(([key,l,u])=>{const q=+(s.sv||{})[key]||0;return{key,l,u,q,r:VCFG[key],a:q*VCFG[key]}});
+  const misc=(s.misc||[]).map(m=>{const me=measExpr(m.meas),q=String(m.meas||'').trim()?(me.err?0:me.val):0,r=m.ref?VCFG[m.ref]:(+m.rate||0);return{...m,q,r,a:q*r,me}});
+  const sum=f=>misc.filter(f).reduce((a,x)=>a+x.a,0),servT=serv.reduce((a,x)=>a+x.a,0);
+  const schD=sum(m=>m.ref&&m.dep!==false),schN=sum(m=>m.ref&&m.dep===false),mktD=sum(m=>!m.ref&&m.dep!==false),mktN=sum(m=>!m.ref&&m.dep===false);
+  const miscD=schD+mktD,miscN=schN+mktN,life=+s.life||0,age=+s.age||0,df=life?(1-VCFG.salvage/100)*Math.min(age,life)/life:0;
+  const baseS=value+attic+servT+schD,depS=baseS*df,depM=mktD*df,base=baseS+mktD,dep=depS+depM;
+  const netS=baseS-depS+schN,esc=+c.esc||1,escS=netS*esc,netM=mktD-depM+mktN,net=base-dep,net2=netS+netM,fin=Math.round(escS+netM);
+  return{k,rows,rate,rate2,pa,value,attic,atticA,serv,servT,misc,miscD,miscN,schD,schN,mktD,mktN,df,baseS,depS,depM,netS,escS,netM,base,dep,net,net2,esc,fin,age,life}}
+function vcase(c){const ss=(c.structures||[]).map(s=>vcalc(s,c)),bld=ss.reduce((a,x)=>a+x.fin,0),grand=bld,ry=Math.round(grand*VCFG.rent/100),rm=Math.round(ry/12);
+  const occ=(+c.carpetTotal>0&&+c.carpetOcc>0)?Math.round(rm*c.carpetOcc/c.carpetTotal):rm;return{ss,bld,grand,ry,rm,occ}}
+const newStruct=(n=1)=>({id:uid(),name:n>1?'Structure '+n:'Main building',use:'Residential',storeys:1,pa:'',age:'',life:VCFG.life,condition:'Good',attic:'No',atticArea:'',specs:COMP.map((c,i)=>({cat:'B',desc:SPEC[i][1]})),sv:{},misc:[]});
+const newCase=()=>({id:uid(),pid:'_val',type:'val',date:today(),purpose:'Valuation of structure',applicant:'',relation:'',location:'',occupant:'',structNo:'',division:'',subdiv:'',aee:'',je:'',esc:VCFG.esc,carpetTotal:'',carpetOcc:'',docs:{},structures:[newStruct()]});
+const VC=()=>S.R.find(r=>r.id===S.vc&&r.type==='val');
+let vT;function vSave(c){clearTimeout(vT);vT=setTimeout(()=>saveR(c),400)}
+
+/* ---------- valuation views ---------- */
+function vVal(){
+  const L=S.R.filter(r=>r.type==='val').sort((a,b)=>(b.updated||0)-(a.updated||0));
+  $('#top').innerHTML=`<h1>J&amp;K Rent Assessment</h1><div class="sub">Valuation of structures · R&amp;B Rent Schedule 2018</div>`;
+  $('#app').innerHTML=``+
+   (L.length?L.map(c=>{const r=vcase(c);return `<button class="card" data-vact="openCase" data-id="${c.id}">${c.sample?'<span class="chip">Sample</span>':''}<span class="mut">${fmtD(c.date)}</span>
+    <h3>${esc(c.applicant||'Unnamed applicant')}</h3><div class="mut">${esc([c.location,c.purpose].filter(Boolean).join(' · '))}</div>
+    <div class="pcf"><span>${c.structures.length} structure${c.structures.length>1?'s':''}</span><span>Value <b>${inr(r.grand)}</b></span><span>Rent <b>${inr(r.rm)}/month</b></span></div></button>`}).join('')
+   :`<div class="empty">No valuation cases yet. Tap <b>New valuation</b>.</div>`)+
+   `<div style="height:64px"></div><button class="btn fab" data-vact="newCase">${ic('plus',20)} New valuation</button>`;
+}
+function vValCase(c){
+  const r=vcase(c);
+  $('#top').innerHTML=`<div class="hrow"><button class="ib" data-vact="toList" aria-label="Back">${ic('back')}</button><h1>${esc(c.applicant||'Valuation case')}</h1><button class="ib" data-vact="share" aria-label="Share summary">${ic('share')}</button><button class="ib" data-vact="editCase" aria-label="Edit details">${ic('edit')}</button></div>`;
+  $('#app').innerHTML=`<div class="vhero"><span>Total value of ${c.structures.length>1?c.structures.length+' structures':'structure'}</span><b>${inr(r.grand)}</b>
+    <div class="vh2"><div><span>Rent / annum @ ${VCFG.rent}%</span><b>${inr(r.ry)}</b></div><div><span>Rent / month</span><b>${inr(r.rm)}</b></div>${r.occ!==r.rm?`<div><span>Occupied portion / month</span><b>${inr(r.occ)}</b></div>`:''}</div></div>
+   <button class="btn wide" data-vact="xlsx" style="margin-top:12px">${payOf(c)?'Download linked Excel (.xlsx)':`Download linked Excel (.xlsx) · ₹${+PAY.amount}`}</button>${payOf(c)?`<p class="note" style="text-align:center">Fee paid · UPI ref. ${esc(payOf(c).utr)}</p>`:''}
+   <div class="sec"><h2>Structures</h2><button class="lnk" data-vact="addStruct">+ Add structure</button></div>
+   ${c.structures.map((s,i)=>{const x=r.ss[i];return `<button class="item" data-vact="openStruct" data-id="${s.id}"><div class="top"><b>${esc(s.name)}</b><span class="num">${inr(x.fin)}</span></div>
+    <div class="mut">${ST[x.k]} · ${s.attic==='Yes'?'with attic':'no attic'} · ${s.pa||0} sft · ${s.age||0} yrs old · net rate ${inr(x.rate)}/sft</div><div class="lnk" style="padding:6px 0 0;min-height:0">Edit storeys, attic, specifications & items ›</div></button>`}).join('')}
+   <div class="sec"><h2>Escalation & rent</h2></div>
+   <div class="spec"><div class="fg">
+    ${[['esc','Escalation factor (WPI)'],['carpetTotal','Total carpet area (sft)'],['carpetOcc','Carpet area under occupation (sft)']].map(([k,l])=>`<label class="h"><span>${l}</span><input type="number" step="any" inputmode="decimal" data-cf="${k}" value="${esc(c[k])}"></label>`).join('')}
+   </div></div>
+   <div class="sec"><h2>Case details</h2><button class="lnk" data-vact="editCase">Edit</button></div>
+   <div class="facts">${[['Applicant / owner',(c.applicant||'')+(c.relation?', '+c.relation:'')],['Location',c.location],['Purpose',c.purpose],['Occupant department',c.occupant],['Structure no.',c.structNo],['Division',c.division],['Sub-division',c.subdiv],['AEE',c.aee],['JE',c.je],['Date',fmtD(c.date)]].filter(x=>x[1]).map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+   <div class="row"><button class="btn ghost sm" data-vact="dupCase">Duplicate case</button><button class="btn ghost sm danger" data-vact="delCase">Delete case</button></div>`;
+}
+const segs=(i,cur)=>VCATS.map(k=>`<button type="button" class="seg ${cur===k?'on':''}" data-vact="cat" data-i="${i}" data-c="${k}">${k}</button>`).join('');
+function vValStruct(c,s){
+  const x=vcalc(s,c);
+  $('#top').innerHTML=`<div class="hrow"><button class="ib" data-vact="toCase" aria-label="Back">${ic('back')}</button><h1>${esc(s.name||'Structure')}</h1></div>
+   <div class="vstrip"><span>Net rate <b id="vr-rate">${fm2(x.rate)}</b>/sft</span><span>Value <b id="vr-fin">${inr(x.fin)}</b></span></div>`;
+  const inp=(p,l,t='text',half=1,extra='')=>`<label class="${half?'h':''}"><span>${l}</span><input ${t==='number'?'type="number" step="any" inputmode="decimal"':'type="text"'} data-sf="${p}" value="${esc(getP(s,p))}" ${extra}></label>`;
+  $('#app').innerHTML=`<div class="sec" style="margin-top:4px"><h2>Building</h2></div><div class="fg">
+    ${inp('name','Structure name',0,1)}${inp('use','Use (residential, shop…)')}
+    <label class="h"><span>No. of storeys</span><select data-sf="storeys" data-num="1">${ST.map((n,i)=>`<option value="${i+1}"${+s.storeys===i+1?' selected':''}>${n}</option>`).join('')}</select></label>
+    ${inp('pa','Plinth area (sft)','number')}${inp('age','Age of building (years)','number')}${inp('life','Economic life (years)','number')}${inp('condition','Condition')}
+</div>
+   <div class="spec" id="atticBox"><div class="sph"><b>Attic floor</b><span class="mut">${+s.storeys>=5?'not allowed over 5th storey':`allowance ${VCFG.attic}% of rate difference`}</span></div>
+    <div class="segs"><button type="button" class="seg ${s.attic!=='Yes'?'on':''}" data-vact="attic" data-v="No">No attic</button><button type="button" class="seg ${s.attic==='Yes'?'on':''}" data-vact="attic" data-v="Yes">Has attic</button></div>
+    ${s.attic==='Yes'?`<label style="display:flex;flex-direction:column;gap:4px"><span class="mut">Attic area (sft), leave blank to use plinth area ${s.pa||''}</span><input type="number" step="any" inputmode="decimal" data-sf="atticArea" value="${esc(s.atticArea)}"></label><div class="mut" id="atticCalc"></div>`:''}</div>
+   <div class="sec"><h2>Specifications</h2><span class="mut">Annexure B</span></div>
+   <div class="row" style="margin-top:0"><span class="mut" style="align-self:center">Set all to</span>${['A','B','C','D'].map(k=>`<button class="btn ghost sm" data-vact="allCat" data-c="${k}">${k}</button>`).join('')}</div>
+   ${COMP.map((cp,i)=>`<div class="spec"><div class="sph"><b>${i+1}. ${cp[0]}</b><span class="mut" id="sp-${i}"></span></div>
+    <div class="segs">${segs(i,s.specs[i].cat)}</div><textarea rows="2" data-sf="specs.${i}.desc" placeholder="Specification as found at site">${esc(s.specs[i].desc)}</textarea></div>`).join('')}
+   <div class="sec"><h2>Services</h2><span class="mut">Annexure A rates</span></div>
+   ${VSERV.map(([k,l,u])=>`<div class="srv"><div><b>${l}</b><div class="mut">@ ${inr(VCFG[k])}/${u==='points'?'point':u}</div></div><input type="number" step="any" inputmode="decimal" placeholder="0" data-sf="sv.${k}" value="${esc((s.sv||{})[k])}"><span class="num" id="sa-${k}"></span></div>`).join('')}
+   <div class="sec"><h2>Miscellaneous items</h2></div>
+   <p class="note" style="margin-top:0">Type measurements like <b>16'-0" x 2'-0"</b> or <b>2*(14+12)*8</b>, one per line. They go into Excel as live formulas. Untick “depreciate” to add an item after depreciation (Annexure D). Custom items at market rate are not escalated.</p>
+   <div id="misc">${(s.misc||[]).map((m,j)=>miscCard(m,j)).join('')}</div>
+   <div class="fg" style="margin-top:8px"><label class="h"><span>Add schedule item</span><select id="addExtra"><option value="">Choose…</option>${VEXTRA.map(([k,l,u])=>`<option value="${k}">${l} (Rs ${VCFG[k]}/${u})</option>`).join('')}</select></label>
+    <label class="h"><span>&nbsp;</span><button class="btn ghost" data-vact="addCustom">+ Custom item (market rate)</button></label></div>
+   <div class="sec"><h2>Calculation</h2></div><div class="sum" id="vbreak"></div>
+   <div class="row"><button class="btn" data-vact="toCase">Done</button><button class="btn ghost sm danger" data-vact="delStruct">Delete structure</button></div>`;
+  vUpd();
+}
+function miscCard(m,j){const sch=m.ref?VEXTRA.find(e=>e[0]===m.ref):null;
+  return `<div class="spec"><div class="fg"><label><span>Item ${j+1}</span><input type="text" data-sf="misc.${j}.name" value="${esc(m.name)}"></label>
+   <label><span>Measurement / quantity</span><textarea rows="2" data-sf="misc.${j}.meas" placeholder="e.g. 16'-0&quot; x 2'-0&quot;">${esc(m.meas)}</textarea></label>
+   <label class="h"><span>Unit</span><input type="text" data-sf="misc.${j}.unit" value="${esc(m.unit)}"></label>
+   ${sch?`<label class="h"><span>Rate (schedule)</span><input type="text" value="Rs ${VCFG[m.ref]}" disabled></label>`:`<label class="h"><span>Market rate (Rs), not escalated</span><input type="number" step="any" inputmode="decimal" data-sf="misc.${j}.rate" value="${esc(m.rate)}"></label>`}</div>
+   <div class="itf" style="margin-top:6px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-sf="misc.${j}.dep" ${m.dep!==false?'checked':''} style="width:22px;min-height:22px"> Depreciate</label><span class="num" id="mq-${j}"></span><button class="lnk danger" data-vact="rmMisc" data-i="${j}">Remove</button></div></div>`}
+function vUpd(){
+  const c=VC();if(!c)return;const s=c.structures.find(x=>x.id===S.vs);const r=vcase(c);
+  if(S.view==='vcase'){const h=$('.vhero');if(h){h.querySelector(':scope>b').textContent=inr(r.grand);const v=h.querySelectorAll('.vh2 b');[r.ry,r.rm,r.occ].forEach((n,i)=>v[i]&&(v[i].textContent=inr(n)))}return}
+  if(!s)return;const x=vcalc(s,c);
+  $('#vr-rate').textContent=fm2(x.rate);$('#vr-fin').textContent=inr(x.fin);
+  {const e=$('#atticCalc');if(e)e.textContent=x.k>=4?'No attic allowance over a 5th storey':`${VCFG.attic}% × (${fm2(x.rate2)} − ${fm2(x.rate)}) × ${x.atticA} sft = ${inr(x.attic)}`}
+  x.rows.forEach((w,i)=>{const e=$('#sp-'+i);if(e)e.textContent=w.cat==='Nil'?'nil':`${w.r} × ${w.p}% = ${fm2(w.f)}`});
+  x.serv.forEach(v=>{const e=$('#sa-'+v.key);if(e)e.textContent=v.q?inr(v.a):''});
+  x.misc.forEach((m,j)=>{const e=$('#mq-'+j);if(e)e.innerHTML=m.me.err?`<span style="color:var(--bad)">${esc(m.me.err)}</span>`:`${fm2(m.q)} ${esc(m.unit||'')} × ${fm2(m.r)} = <b>${inr(m.a)}</b>`});
+  const B=[[`Plinth area ${x.pa} sft × ${fm2(x.rate)}`,x.value],...(s.attic==='Yes'?[[`Attic allowance ${VCFG.attic}% × (${fm2(x.rate2)} − ${fm2(x.rate)}) × ${x.atticA} sft`,x.attic]]:[]),['Services',x.servT],['Schedule-rate misc. items',x.schD],
+   ['Cost at schedule rates (subject to depreciation)',x.baseS,1],[`Less depreciation (1 − ${VCFG.salvage}%) × ${Math.min(x.age,x.life)}/${x.life}`,-x.depS],['Add schedule items not depreciated',x.schN],['Net at schedule rates',x.netS,1],[`× escalation factor ${x.esc}`,x.escS,1],
+   ['Market-rate items (not escalated)',x.mktD+x.mktN],...(x.depM?[['Less depreciation on market-rate items',-x.depM]]:[]),['Net value of structure',x.fin,2]];
+  $('#vbreak').innerHTML=B.map(([l,v,b])=>`<div class="${b===2?'big':''}" style="${b?'font-weight:600':''}"><span>${l}</span><span class="num">${v==null?'':inr(v)}</span></div>`).join('');
+}
+function vCaseForm(c,isNew){
+  const F=[{k:'applicant',l:'Name of applicant / owner',req:1},{k:'relation',l:'S/o, D/o, W/o'},{k:'location',l:'Location of building',t:'textarea'},{k:'purpose',l:'Purpose',t:'select',o:['Valuation of structure','Assessment of rent','Valuation & rent assessment']},
+   {k:'occupant',l:'Occupant department'},{k:'structNo',l:'Structure no.',half:1},{k:'date',l:'Date',t:'date',half:1},{k:'division',l:'Division',half:1},{k:'subdiv',l:'Sub-division',half:1},{k:'aee',l:'Assistant Executive Engineer',half:1},{k:'je',l:'Junior Engineer',half:1}];
+  const D=['Occupant department certified occupation of the building','Occupation certificate records date of occupation','Owner’s affidavit that age of building is correct','Owner’s certificate of no rent from any other department','Attested photographs from different angles enclosed','Key plan and site plan authenticated by EE enclosed'];
+  sheet(isNew?'New valuation case':'Case details',fieldsHTML(F,c)+`<h4>Documents enclosed (Annexure E)</h4>`+D.map((d,i)=>`<label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" name="doc${i}" ${c.docs&&c.docs[i]?'checked':''} style="width:22px;min-height:22px"><span>${d}</span></label>`).join(''),
+  async f=>{readForm(f,F,c);c.docs={};D.forEach((d,i)=>c.docs[i]=f.elements['doc'+i].checked);await saveR(c);if(isNew)go('v-'+c.id);else render();toast('Saved')});
+}
+function vCfgForm(){
+  const F=[...VPAR,...VSERV,...VEXTRA].map(([k,l,u])=>({k,l:`${l} (${u==='points'?'Rs/point':u==='sft'||u==='kg'?'Rs/'+u:u})`,t:'number',half:1}));
+  sheet('Schedule rates & parameters',`<p class="note" style="margin-top:0">From R&B Rent Schedule 2018 (CE PWD (R&B) Kashmir Order No. 328 of 2018-19, from 01-10-2018). Plinth area rates (Annexure A) and component percentages (Annexure C) are built in. Change these only if your office revises them.</p>`+fieldsHTML(F,VCFG)+`<div class="row"><button type="button" class="btn ghost sm" data-vact="cfgReset">Reset to 2018 schedule</button></div>`,
+  async f=>{const o={};readForm(f,F,o);for(const k in o)VCFG[k]=o[k]===''?VCFG0[k]:+o[k];ls.set('valcfg',VCFG);render();toast('Rates saved')});
+}
+function vSummary(c){const r=vcase(c);return [`*Valuation: ${c.applicant}*`,c.location&&`Location: ${c.location}`,...c.structures.map((s,i)=>{const x=r.ss[i];return `• ${s.name}: ${ST[x.k]}${s.attic==='Yes'?' + attic':''}, ${s.pa} sft, ${s.age} yrs → ${inr(x.fin)}`}),
+  `*Total value: ${inr(r.grand)}*`,`Rent: ${inr(r.ry)}/annum, ${inr(r.rm)}/month`,r.occ!==r.rm?`Rent for occupied portion: ${inr(r.occ)}/month`:'','As per R&B Rent Schedule 2018, escalation factor '+c.esc].filter(Boolean).join('\n')}
+async function vSeed(){if(ls.get('valSeeded',false)||S.R.some(r=>r.type==='val'))return;ls.set('valSeeded',true);
+  const c=newCase();Object.assign(c,{sample:true,applicant:'Sample Applicant',relation:'W/o Sample Name',location:'Jogigund, Achabal, Anantnag',purpose:'Valuation of structure',esc:1.28});
+  const s=c.structures[0];Object.assign(s,{name:'Residential building',storeys:2,pa:1130,age:1,life:75});
+  s.specs[8]={cat:'Nil',desc:'Nil'};s.specs[9]={cat:'C',desc:'Cement plaster with wall putty'};s.specs[7].desc='Truss of timber with CGI sheets';s.specs[3].desc='Imported wood used';
+  s.sv={san:1,water:2,light:30,heat:13,fan:5};
+  s.misc=[{name:'Marble work',meas:`16'-0" x 2'-0"\n13'-3" x 6'-0"\n2'-4" x 6'-6"`,unit:'sft',ref:'marble'},{name:'Tile work',meas:`23.5 x 8\n2*2*(8.75+6.25)*8`,unit:'sft',ref:'vitri'},
+   {name:'Wardrobe 24" deep',meas:'6.75*8+5.75*9+3.75*2+5.5*9+4.5*9+9.75*9+7*9+8*6',unit:'sft',ref:'war24bb'},{name:'PVC panelling',meas:'2*(12+10.25)*8+12*10.25-7.75*5-2*2.5*6.5',unit:'sft',rate:100},
+   {name:'Wooden panelling',meas:'2*(14+12)*8+14*12-2*7.75*5',unit:'sft',rate:150},{name:'Plyboard',meas:'120*7+20*30',unit:'sft',rate:60},{name:'Stainless steel railing',meas:'65',unit:'rft',rate:335}];
+  await saveR(c)}
+
+
+/* ---------- download fee (UPI) ---------- */
+const payOf=c=>S.R.find(r=>r.type==='pay'&&r.caseId===c.id);
+const payRef=c=>'JKRA-'+c.id.slice(-6).toUpperCase();
+const upiLink=c=>`upi://pay?pa=${PAY.upi.replace(/[^\w.@-]/g,'')}&pn=${encodeURIComponent(PAY.name)}&am=${(+PAY.amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Excel '+payRef(c))}`;
+function doXlsx(c){try{saveFile(`Valuation_${(c.applicant||'case').replace(/\s+/g,'_')}_${c.date||today()}.xlsx`,vXlsx(c))}catch(err){toast('Excel failed: '+err.message)}}
+function paySheet(c){
+  if(/yourupiid/.test(PAY.upi)){sheet('Payment not set up','<p>The download fee has not been configured in this copy of the app yet. Please contact the app provider.</p>');return}
+  const link=upiLink(c);let qrsvg='';try{const q=qrcode(0,'M');q.addData(link);q.make();qrsvg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
+  sheet('Download fee',`<div class="payamt"><span>Amount payable</span><b>₹${(+PAY.amount).toFixed(2)}</b><small>One-time fee to download the linked Excel of this case (${esc(c.applicant||'')})</small></div>
+   <div class="payqr">${qrsvg}</div><p class="mut" style="text-align:center;margin:6px 0 10px">Scan with any UPI app, or tap below</p>
+   <a class="btn wide" href="${esc(link)}">Pay ₹${+PAY.amount} with UPI app</a>
+   <div class="facts"><div><span>Payee</span><b>${esc(PAY.name)}</b></div><div><span>UPI ID</span><b>${esc(PAY.upi)} <button type="button" class="lnk" data-pact="copyUpi" style="min-height:0;padding:0 0 0 6px">Copy</button></b></div><div><span>Payment reference</span><b>${payRef(c)}</b></div></div>
+   <h4>After paying</h4><div class="fg"><label><span>UPI transaction ID / UTR (12 digits) *</span><input name="utr" id="utr" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="e.g. 433512345678"></label></div>
+   <p class="note">Find it in your UPI app under the payment details (UPI Ref. No. / UTR). It is printed on the Excel as proof of payment. After payment, this case can be downloaded again at no charge.</p><p class="note" id="utrErr" style="color:var(--bad)"></p>`,
+  async f=>{const u=f.elements.utr.value.replace(/\D/g,''),er=$('#utrErr');
+    if(!/^\d{12}$/.test(u)){er.textContent='Enter the 12-digit UPI transaction ID (UTR) of your payment.';return false}
+    if(/^(\d)\1{11}$/.test(u)||u==='123456789012'){er.textContent='This is not a valid UPI transaction ID.';return false}
+    if(S.R.some(r=>r.type==='pay'&&r.utr===u)){er.textContent='This transaction ID has already been used for another download.';return false}
+    const pd={id:uid(),type:'pay',caseId:c.id,applicant:c.applicant,ref:payRef(c),utr:u,amount:+PAY.amount,upi:PAY.upi,date:today(),time:new Date().toISOString()};
+    await saveR(pd);toast('Payment recorded. Preparing Excel…');setTimeout(()=>{render();doXlsx(c)},200)},'Confirm payment & download');
+}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-pact]');if(!t)return;
+  if(t.dataset.pact==='copyUpi'){try{await navigator.clipboard.writeText(PAY.upi);toast('UPI ID copied')}catch(err){toast(PAY.upi)}}});
+
+/* ---------- linked Excel workbook (hand-built .xlsx: formulas with cached values) ---------- */
+function XStyles(){
+  const fonts=['<font><sz val="11"/><name val="Calibri"/><family val="2"/></font>'],fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],
+   borders=['<border><left/><right/><top/><bottom/><diagonal/></border>'],nfs=[],xfs=['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'],map={};
+  const idx=(a,x)=>{let i=a.indexOf(x);if(i<0){a.push(x);i=a.length-1}return i};
+  return{get(o){const k=JSON.stringify(o);if(map[k]!=null)return map[k];
+      const f=`<font>${o.b?'<b/>':''}${o.i?'<i/>':''}<sz val="${o.sz||11}"/>${o.c?`<color rgb="FF${o.c}"/>`:''}<name val="Calibri"/><family val="2"/></font>`;
+      const fi=o.fill?`<fill><patternFill patternType="solid"><fgColor rgb="FF${o.fill}"/><bgColor indexed="64"/></patternFill></fill>`:fills[0];
+      const bc=o.bc||'A6A6A6',sd=(n)=>{const st=o.line?(n===o.line?'thin':''):o.bd;return st?`<${n} style="${st}"><color rgb="FF${o.line?'404040':bc}"/></${n}>`:`<${n}/>`};
+      const B=o.bd||o.line?`<border>${sd('left')}${sd('right')}${sd('top')}${sd('bottom')}<diagonal/></border>`:borders[0];
+      let nf=0;if(o.nf!=null){if(typeof o.nf==='number')nf=o.nf;else nf=164+idx(nfs,o.nf)}
+      const al=`<alignment${o.h?` horizontal="${o.h}"`:''} vertical="${o.v||'center'}"${o.wrap?' wrapText="1"':''}${o.ind?` indent="${o.ind}"`:''}/>`;
+      xfs.push(`<xf numFmtId="${nf}" fontId="${idx(fonts,f)}" fillId="${idx(fills,fi)}" borderId="${idx(borders,B)}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al}</xf>`);
+      return map[k]=xfs.length-1},
+    xml(){return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`+
+      (nfs.length?`<numFmts count="${nfs.length}">${nfs.map((n,i)=>`<numFmt numFmtId="${164+i}" formatCode="${xe(n)}"/>`).join('')}</numFmts>`:'')+
+      `<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders>`+
+      `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`}}}
+const xe=v=>String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colN=c=>c.split('').reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0);
+const colL=n=>{let s='';while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s};
+function XSheet(name,o={}){const sh={name,cells:{},ht:{},hideRows:new Set(),breaks:[],cols:[],hideCols:[],merges:[],dv:[],tab:o.tab||'',hidden:!!o.hidden};
+  sh.set=(ref,v,s=0,f)=>{sh.cells[ref]={v,s,f};return v};
+  sh.box=(a,b,s)=>{const[ca,ra]=[a.match(/[A-Z]+/)[0],+a.match(/\d+/)[0]],[cb,rb]=[b.match(/[A-Z]+/)[0],+b.match(/\d+/)[0]];
+    for(let r=ra;r<=rb;r++)for(let c=colN(ca);c<=colN(cb);c++){const ref=colL(c)+r;if(!sh.cells[ref])sh.cells[ref]={v:'',s};else if(s!=null&&ref!==a)sh.cells[ref].s=s}};
+  sh.merge=(a,b,s)=>{if(a!==b)sh.merges.push(a+':'+b);if(s!=null)sh.box(a,b,s)};
+  return sh}
+function sheetXML(sh){
+  const byRow={};for(const ref in sh.cells){const m=ref.match(/^([A-Z]+)(\d+)$/);(byRow[m[2]]=byRow[m[2]]||[]).push([m[1],ref])}
+  const cell=(ref,{v,s,f})=>{const sa=s?` s="${s}"`:'';
+    if(f!=null){const fx=`<f>${xe(f)}</f>`;return typeof v==='string'?`<c r="${ref}"${sa} t="str">${fx}<v>${xe(v)}</v></c>`:`<c r="${ref}"${sa}>${fx}<v>${isFinite(v)?+v:0}</v></c>`}
+    if(v==null||v==='')return `<c r="${ref}"${sa}/>`;
+    if(typeof v==='number')return `<c r="${ref}"${sa}><v>${isFinite(v)?v:0}</v></c>`;
+    return `<c r="${ref}"${sa} t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`};
+  const rows=Object.keys(byRow).map(Number).sort((a,b)=>a-b).map(r=>`<row r="${r}"${sh.ht[r]?` ht="${sh.ht[r]}" customHeight="1"`:''}${sh.hideRows.has(r)?' hidden="1"':''}>`+byRow[r].sort((a,b)=>colN(a[0])-colN(b[0])).map(([c,ref])=>cell(ref,sh.cells[ref])).join('')+'</row>').join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr>${sh.tab?`<tabColor rgb="FF${sh.tab}"/>`:''}<pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" zoomScale="100" workbookViewId="0"><selection activeCell="A1" sqref="A1"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16.5"/>`+
+   (sh.cols.length?`<cols>${sh.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"${sh.hideCols.includes(i+1)?' hidden="1"':''}/>`).join('')}</cols>`:'')+`<sheetData>${rows}</sheetData>`+
+   (sh.merges.length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:'')+
+   (sh.dv.length?`<dataValidations count="${sh.dv.length}">${sh.dv.map(([ref,list])=>`<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="${ref}"><formula1>"${xe(list)}"</formula1></dataValidation>`).join('')}</dataValidations>`:'')+
+   `<printOptions horizontalCentered="1"/><pageMargins left="0.45" right="0.45" top="0.55" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>`+
+   `<headerFooter><oddFooter>&amp;L&amp;8J&amp;&amp;K Rent Assessment · R&amp;&amp;B Rent Schedule 2018&amp;R&amp;8Page &amp;P of &amp;N</oddFooter></headerFooter>`+(sh.breaks.length?`<rowBreaks count="${sh.breaks.length}" manualBreakCount="${sh.breaks.length}">${sh.breaks.map(b=>`<brk id="${b}" max="16383" man="1"/>`).join('')}</rowBreaks>`:'')+`</worksheet>`}
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(d){let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=crcT[(c^d[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipBlob(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){const nm=enc.encode(f.name),d=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));[[0,0x04034b50,4],[4,20,2],[6,0,2],[8,0,2],[10,0,2],[12,0x21,2],[14,crc,4],[18,d.length,4],[22,d.length,4],[26,nm.length,2],[28,0,2]].forEach(([o,v,n])=>n===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+    const C=new DataView(new ArrayBuffer(46));[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0,2],[10,0,2],[12,0,2],[14,0x21,2],[16,crc,4],[20,d.length,4],[24,d.length,4],[28,nm.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]].forEach(([o,v,n])=>n===4?C.setUint32(o,v,true):C.setUint16(o,v,true));
+    parts.push(new Uint8Array(h.buffer),nm,d);cen.push(new Uint8Array(C.buffer),nm);off+=30+nm.length+d.length}
+  const cs=cen.reduce((a,x)=>a+x.length,0),E=new DataView(new ArrayBuffer(22));E.setUint32(0,0x06054b50,true);E.setUint16(8,files.length,true);E.setUint16(10,files.length,true);E.setUint32(12,cs,true);E.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(E.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function wbBlob(sheets,stylesXML){
+  const n=sheets.length,ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0" firstSheet="0"/></bookViews><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}"${s.hidden?' state="hidden"':''} r:id="rId${i+1}"/>`).join('')}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`;
+  const wrels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${n+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  return zipBlob([{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:rels},{name:'xl/workbook.xml',data:wb},{name:'xl/_rels/workbook.xml.rels',data:wrels},{name:'xl/styles.xml',data:stylesXML},...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sheetXML(s)}))])}
+const lineH=(t,w,base=16.5)=>Math.max(base,String(t).split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/(w*1.1))),0)*15+3);
+
+function vXlsx(c){
+  const r=vcase(c),X=XStyles(),TEAL='14524C',INK='1F2A28',INP='FFF6D5',SUB='F2F4F3',RES='DDEFE9';
+  const IN2='[>=10000000]##\\,##\\,##\\,##0.00;[>=100000]##\\,##\\,##0.00;##,##0.00',IN0='[>=10000000]##\\,##\\,##\\,##0;[>=100000]##\\,##\\,##0;##,##0',RS='[>=10000000]"Rs. "##\\,##\\,##\\,##0;[>=100000]"Rs. "##\\,##\\,##0;"Rs. "##,##0';
+  const S_={
+   title:X.get({b:1,sz:15,c:'FFFFFF',fill:TEAL,h:'center',wrap:1}),sub:X.get({i:1,sz:9.5,c:'5A6662',h:'center',wrap:1}),
+   sec:X.get({b:1,sz:11.5,c:TEAL,fill:'DCEBE7',bd:'thin',bc:'B5D3CC',ind:1}),
+   th:X.get({b:1,sz:10,c:'FFFFFF',fill:'2E6B64',bd:'thin',bc:'2E6B64',h:'center',wrap:1}),
+   lab:X.get({bd:'thin',c:'4A5552',wrap:1,ind:1}),val:X.get({b:1,bd:'thin',wrap:1,ind:1,c:INK}),
+   inT:X.get({b:1,bd:'thin',fill:INP,wrap:1,ind:1}),inN:X.get({bd:'thin',fill:INP,h:'right',nf:'#,##0.##',ind:1}),inC:X.get({b:1,bd:'thin',fill:INP,h:'center'}),inNc:X.get({bd:'thin',fill:INP,h:'center',nf:'#,##0.##'}),
+   txt:X.get({bd:'thin',wrap:1,v:'center'}),ctr:X.get({bd:'thin',h:'center',v:'center'}),ctrM:X.get({bd:'thin',h:'center'}),
+   n2:X.get({bd:'thin',h:'right',nf:IN2,ind:1}),n0:X.get({bd:'thin',h:'right',nf:IN0,ind:1}),pct:X.get({bd:'thin',h:'center',v:'center',nf:'0.00"%"'}),
+   tl:X.get({bd:'thin',wrap:1,ind:1}),tv:X.get({bd:'thin',h:'right',nf:IN2,ind:1}),tv0:X.get({bd:'thin',h:'right',nf:IN0,ind:1}),
+   sl:X.get({b:1,bd:'thin',fill:SUB,wrap:1,ind:1}),sv:X.get({b:1,bd:'thin',fill:SUB,h:'right',nf:IN2,ind:1}),
+   fac:X.get({bd:'thin',h:'right',nf:'0.0000%'}),esc:X.get({b:1,bd:'thin',h:'right',nf:'0.00'}),
+   rl:X.get({b:1,sz:12.5,c:TEAL,fill:RES,bd:'thin',bc:'7FB3A8',ind:1,wrap:1}),rv:X.get({b:1,sz:12.5,c:TEAL,fill:RES,bd:'thin',bc:'7FB3A8',h:'right',nf:RS,ind:1}),
+   note:X.get({i:1,sz:9,c:'5A6662',wrap:1,v:'center',ind:1}),cap:X.get({b:1,c:INK,h:'center'}),sig:X.get({line:'top',h:'center',sz:10,c:INK,wrap:1,v:'top'}),plain:X.get({h:'center',sz:10,c:'5A6662'})};
+  const SN='Schedule 2018',Q=`'${SN}'!`,AB='Abstract',QA=`'${AB}'!`,ESC=`${QA}$C$13`;
+  const head=(sh,last,title,sub)=>{sh.set('A1',title,S_.title);sh.merge('A1',last+'1',S_.title);sh.ht[1]=34;sh.set('A2',sub,S_.sub);sh.merge('A2',last+'2',S_.sub);sh.ht[2]=lineH(sub,90,18)};
+  const sec=(sh,row,last,t)=>{sh.set('A'+row,t,S_.sec);sh.merge('A'+row,last+row,S_.sec);sh.ht[row]=21};
+
+  /* ---- Schedule 2018 (hidden: rates the formulas read) ---- */
+  const sc=XSheet(SN,{hidden:true,tab:'A6A6A6'});sc.cols=[10,44,13,13,13,13,13];
+  head(sc,'G','R&B RENT SCHEDULE 2018','PWD (R&B) Kashmir, Order No. CE PWD (R&B)K-328 of 2018-19, effective 01-10-2018. Values on this sheet feed every structure sheet.');
+  sec(sc,4,'G','Annexure A: plinth area rates (Rs/sft)');sc.set('A5','Category',S_.th);ST.forEach((n,i)=>sc.set(colL(2+i)+'5',n,S_.th));sc.ht[5]=30;
+  VCATS.forEach((k,j)=>{sc.set('A'+(6+j),k,S_.ctrM);VRATES[k].forEach((v,i)=>sc.set(colL(2+i)+(6+j),v,S_.inN))});
+  sec(sc,12,'G','Annexure C: break-up of components (% of total cost)');sc.set('A13','S.No',S_.th);sc.set('B13','Component',S_.th);ST.forEach((n,i)=>sc.set(colL(3+i)+'13',n,S_.th));sc.ht[13]=30;
+  COMP.forEach(([n,p],i)=>{sc.set('A'+(14+i),i+1,S_.ctrM);sc.set('B'+(14+i),n,S_.tl);p.forEach((v,j)=>sc.set(colL(3+j)+(14+i),v,S_.inN))});
+  sec(sc,25,'G','Services and extras');sc.set('A26','Key',S_.th);sc.set('B26','Item',S_.th);sc.set('C26','Unit',S_.th);sc.set('D26','Rate (Rs)',S_.th);
+  const RROW={};[...VSERV,...VEXTRA].forEach(([k,l,u],i)=>{const rr=27+i;RROW[k]=rr;sc.set('A'+rr,k,S_.ctrM);sc.set('B'+rr,l,S_.tl);sc.ht[rr]=lineH(l,44);sc.set('C'+rr,u,S_.ctrM);sc.set('D'+rr,VCFG[k],S_.inN)});
+  const pr=28+VSERV.length+VEXTRA.length;sec(sc,pr,'G','Parameters');const PROW={};
+  VPAR.filter(p=>!['esc','life'].includes(p[0])).forEach(([k,l,u],i)=>{const rr=pr+1+i;PROW[k]=rr;sc.set('A'+rr,k,S_.ctrM);sc.set('B'+rr,l,S_.tl);sc.set('C'+rr,u,S_.ctrM);sc.set('D'+rr,VCFG[k],S_.inN)});
+  const RATE=k=>`${Q}$D$${RROW[k]}`,PAR=k=>`${Q}$D$${PROW[k]}`,RT=`${Q}$B$6:$F$10`,RC=`${Q}$A$6:$A$10`,PC=`${Q}$C$14:$G$23`;
+
+  /* ---- one sheet per structure ---- */
+  const names=new Set([SN,AB,'Particulars']);
+  const structSheets=c.structures.map((s,si)=>{
+    const x=r.ss[si];let nm=(`${si+1}. ${s.name||'Structure'}`).replace(/[\\/?*\[\]:']/g,' ').trim().slice(0,31);while(names.has(nm))nm=nm.slice(0,28)+si;names.add(nm);
+    const sh=XSheet(nm,{tab:'2E6B64'});sh.cols=[6,44,12,12,13,15,11,11,2,10,10,10];sh.hideCols=[9,10,11,12];
+    head(sh,'H',`VALUATION OF STRUCTURE: ${(s.name||'').toUpperCase()}`,`${ST[x.k]}${s.attic==='Yes'?' with attic':''} ${s.use||''} building · As per R&B Rent Schedule 2018, PWD (R&B) Kashmir`);
+    sec(sh,4,'H','A.  Particulars of the building');
+    const P2=(row,l1,v1,st1,l2,v2,st2,f1,f2)=>{sh.set('A'+row,l1,S_.lab);sh.merge('A'+row,'B'+row,S_.lab);sh.set('C'+row,v1,st1,f1);sh.merge('C'+row,'D'+row,st1);sh.set('E'+row,l2,S_.lab);sh.merge('E'+row,'F'+row,S_.lab);sh.set('G'+row,v2,st2,f2);sh.merge('G'+row,'H'+row,st2)};
+    sh.set('A5','Name of applicant / owner',S_.lab);sh.merge('A5','B5',S_.lab);sh.set('C5',c.applicant+(c.relation?', '+c.relation:''),S_.val,`${QA}$C$5&IF(${QA}$C$6<>"",", "&${QA}$C$6,"")`);sh.merge('C5','H5',S_.val);
+    sh.set('A6','Situated at',S_.lab);sh.merge('A6','B6',S_.lab);sh.set('C6',c.location||'',S_.val,`${QA}$C$7&""`);sh.merge('C6','H6',S_.val);sh.ht[6]=lineH(c.location||'',60,18);
+    P2(7,'Use of building',s.use||'',S_.inT,'Condition',s.condition||'',S_.inT);
+    P2(8,'Number of storeys',ST[x.k],S_.inC,'Plinth area (sft)',+s.pa||0,S_.inNc);sh.dv.push(['C8',ST.join(',')]);
+    P2(9,'Age of building (years)',+s.age||0,S_.inNc,'Economic life (years)',+s.life||0,S_.inNc);
+    P2(10,'Attic floor',s.attic==='Yes'?'Yes':'No',S_.inC,'Attic area (sft)',x.atticA||(+s.pa||0),S_.inNc);sh.dv.push(['C10','Yes,No']);
+    [5,7,8,9,10].forEach(rw=>sh.ht[rw]=sh.ht[rw]||20);
+    sh.set('J8',x.k+1,0,`MATCH(C8,${Q}$B$5:$F$5,0)`);sh.set('J9',Math.min(5,x.k+2),0,'MIN(J8+1,5)');
+    sec(sh,12,'H','B.  Plinth area rate (Annexure A rate × Annexure C share)');
+    ['S.No','Component and specification','Category','Rate (Rs/sft)','Share (%)','Contribution to plinth area rate (Rs/sft)'].forEach((h,i)=>sh.set(colL(1+i)+'13',h,S_.th));sh.merge('F13','H13',S_.th);sh.ht[13]=32;
+    COMP.forEach((cp,i)=>{const rr=14+i,w=x.rows[i],d=`${cp[0]}: ${s.specs[i].desc||''}`;
+      sh.set('A'+rr,i+1,S_.ctr);sh.set('B'+rr,d,S_.txt);sh.ht[rr]=lineH(d,44);sh.set('C'+rr,w.cat,S_.inC);
+      sh.set('D'+rr,w.r,S_.n0,`IFERROR(INDEX(${RT},MATCH(C${rr},${RC},0),$J$8),0)`);sh.set('E'+rr,w.p,S_.pct,`INDEX(${PC},A${rr},$J$8)`);
+      sh.set('F'+rr,w.f,S_.n2,`D${rr}*E${rr}/100`);sh.merge('F'+rr,'H'+rr,S_.n2);
+      sh.set('J'+rr,w.r2,0,`IFERROR(INDEX(${RT},MATCH(C${rr},${RC},0),$J$9),0)`);sh.set('K'+rr,w.p2,0,`INDEX(${PC},A${rr},$J$9)`);sh.set('L'+rr,w.f2,0,`J${rr}*K${rr}/100`)});
+    sh.dv.push(['C14:C23',VCATS.join(',')]);
+    sh.set('A24','Net plinth area rate (Rs/sft)',S_.sl);sh.merge('A24','E24',S_.sl);sh.set('F24',x.rate,S_.sv,'SUM(F14:F23)');sh.merge('F24','H24',S_.sv);sh.set('L24',x.rate2,0,'SUM(L14:L23)');sh.ht[24]=20;
+    sec(sh,26,'H','C.  Value of the building');
+    const TL=(row,l,v,f,ls=S_.tl,vs=S_.tv,ht=20)=>{sh.set('A'+row,l,ls);sh.merge('A'+row,'E'+row,ls);sh.set('F'+row,v,vs,f);sh.merge('F'+row,'H'+row,vs);sh.ht[row]=Math.max(ht,lineH(l,78,ht))};
+    TL(27,`Plinth area × net plinth area rate`,x.value,'G8*F24');
+    TL(28,`Attic allowance: ${VCFG.attic}% × (rate as next storey − rate) × attic area`,x.attic,`IF(C10="Yes",${PAR('attic')}/100*(L24-F24)*G10,0)`);
+    sec(sh,30,'H','D.  Services and miscellaneous items');
+    ['S.No','Description','Quantity','Unit','Rate (Rs)','Amount (Rs)','Depreciate','Rate basis'].forEach((h,i)=>sh.set(colL(1+i)+'31',h,S_.th));sh.ht[31]=30;
+    let rr=32;const first=rr;const lt=i=>String.fromCharCode(97+i)+')';let li=0;
+    x.serv.forEach(v=>{sh.set('A'+rr,lt(li++),S_.ctr);sh.set('B'+rr,v.l,S_.txt);sh.ht[rr]=lineH(v.l,44);sh.set('C'+rr,v.q,S_.inNc);sh.set('D'+rr,v.u,S_.ctr);sh.set('E'+rr,v.r,S_.n2,RATE(v.key));sh.set('F'+rr,v.a,S_.n2,`C${rr}*E${rr}`);sh.set('G'+rr,'Yes',S_.inC);sh.set('H'+rr,'Schedule',S_.inC);if(!v.q)sh.hideRows.add(rr);rr++});
+    x.misc.forEach(m=>{const ms=String(m.meas||'').trim(),d=(m.name||'Item')+(ms&&!/^[\d.]+$/.test(ms)?'\n'+ms:'');sh.set('A'+rr,lt(li++),S_.ctr);sh.set('B'+rr,d,S_.txt);sh.ht[rr]=lineH(d,44);
+      const lit=!m.me.expr||m.me.err||/^[\d.]+$/.test(m.me.expr);sh.set('C'+rr,m.q,lit?S_.inNc:S_.n2,lit?undefined:m.me.expr);
+      sh.set('D'+rr,m.unit||'',S_.ctr);sh.set('E'+rr,m.r,m.ref?S_.n2:S_.inN,m.ref?RATE(m.ref):undefined);sh.set('F'+rr,m.a,S_.n2,`C${rr}*E${rr}`);sh.set('G'+rr,m.dep===false?'No':'Yes',S_.inC);sh.set('H'+rr,m.ref?'Schedule':'Market',S_.inC);rr++});
+    const last=Math.max(first,rr-1);sh.dv.push([`G${first}:G${last}`,'Yes,No']);sh.dv.push([`H${first}:H${last}`,'Schedule,Market']);
+    const SI=(dep,b)=>`SUMIFS(F${first}:F${last},G${first}:G${last},"${dep}",H${first}:H${last},"${b}")`;
+    const t=rr+1;sec(sh,t,'H','E.  Depreciation, escalation and net value');const R=k=>t+1+k;
+    TL(R(0),'Cost at schedule rates subject to depreciation (building + services + schedule items)',x.baseS,`F27+F28+${SI('Yes','Schedule')}`);
+    TL(R(1),'Cost of market-rate items subject to depreciation',x.mktD,SI('Yes','Market'));
+    TL(R(2),`Depreciation factor = (1 − ${VCFG.salvage}% salvage) × age ÷ economic life`,x.df,`IFERROR((1-${PAR('salvage')}/100)*MIN(C9,G9)/G9,0)`,S_.tl,S_.fac);
+    TL(R(3),'Less: depreciation on schedule-rate cost',x.depS,`F${R(0)}*F${R(2)}`);
+    TL(R(4),'Add: schedule-rate items not depreciated',x.schN,SI('No','Schedule'));
+    TL(R(5),'Net value at schedule rates (base year 2018)',x.netS,`F${R(0)}-F${R(3)}+F${R(4)}`,S_.sl,S_.sv);
+    TL(R(6),'Escalation factor (WPI over base year 2018)',x.esc,ESC,S_.tl,S_.esc);
+    TL(R(7),'Net value at schedule rates after escalation',x.escS,`F${R(5)}*F${R(6)}`,S_.sl,S_.sv);
+    TL(R(8),'Add: market-rate items (not escalated), net of depreciation',x.netM,`F${R(1)}-F${R(1)}*F${R(2)}+${SI('No','Market')}`);
+    TL(R(9),'NET VALUE OF STRUCTURE',x.fin,`ROUND(F${R(7)}+F${R(8)},0)`,S_.rl,S_.rv,28);
+    if(s.attic!=='Yes')sh.hideRows.add(28);if(!x.mktD)sh.hideRows.add(R(1));if(!x.schN)sh.hideRows.add(R(4));if(!x.mktD&&!x.mktN)sh.hideRows.add(R(8));
+    const anyItem=x.serv.some(v=>v.q)||x.misc.length;if(!anyItem)for(let k=30;k<=t-1;k++)sh.hideRows.add(k);sh.breaks.push(anyItem?29:t-1);
+    const g=R(13);sh.ht[g-1]=34;sh.set('A'+g,'Junior Engineer'+(c.je?'\n'+c.je:''),S_.sig);sh.merge('A'+g,'C'+g,S_.sig);sh.set('E'+g,'Assistant Executive Engineer'+(c.aee?'\n'+c.aee:''),S_.sig);sh.merge('E'+g,'H'+g,S_.sig);sh.ht[g]=c.je||c.aee?34:18;
+    return{sh,nm,x,s,finRef:`'${nm}'!$F$${R(9)}`}});
+
+  /* ---- Abstract (Annexure D) ---- */
+  const ab=XSheet(AB,{tab:TEAL});ab.cols=[6,36,17,14,12,19];
+  head(ab,'F','ABSTRACT OF COST FOR EVALUATION OF STRUCTURES','Annexure D · Valuation of structures / assessment of rent as per R&B Rent Schedule 2018, PWD (R&B) Kashmir');
+  sec(ab,4,'F','Particulars of the case');
+  [['Name of applicant / owner',c.applicant],['S/o, D/o, W/o',c.relation],['Situated at',c.location],['Occupant department',c.occupant],['Purpose',c.purpose],['Structure no.',c.structNo],['Date of valuation',fmtD(c.date)]].forEach(([l,v],i)=>{const rw=5+i;
+    ab.set('A'+rw,l,S_.lab);ab.merge('A'+rw,'B'+rw,S_.lab);ab.set('C'+rw,v||'',S_.inT);ab.merge('C'+rw,'F'+rw,S_.inT);ab.ht[rw]=Math.max(20,lineH(v||'',56,20))});
+  ab.set('A13','Escalation factor (WPI over base year 2018)',S_.lab);ab.merge('A13','B13',S_.lab);ab.set('C13',+c.esc||1,X.get({b:1,bd:'thin',fill:INP,h:'center',nf:'0.00'}));ab.set('D13','Applied to schedule-rate items only',S_.note);ab.merge('D13','F13');ab.ht[13]=20;
+  sec(ab,15,'F','Valuation of structures');
+  ['S.No','Structure','Storeys','Plinth area (sft)','Age (years)','Value (Rs)'].forEach((h,i)=>ab.set(colL(1+i)+'16',h,S_.th));ab.ht[16]=30;
+  let ar=17;structSheets.forEach((t2,i)=>{const q=`'${t2.nm}'!`;ab.set('A'+ar,i+1,S_.ctrM);ab.set('B'+ar,t2.s.name+(t2.s.attic==='Yes'?' (with attic)':''),S_.tl);ab.set('C'+ar,ST[t2.x.k],S_.ctrM,`${q}C8`);ab.set('D'+ar,t2.x.pa,X.get({bd:'thin',h:'right',nf:IN0}),`${q}G8`);ab.set('E'+ar,+t2.s.age||0,S_.ctrM,`${q}C9`);ab.set('F'+ar,t2.x.fin,S_.tv0,t2.finRef);ab.ht[ar]=20;ar++});
+  const sf=17,sl=ar-1;
+  const AL=(label,v,f,ls=S_.tl,vs=S_.tv,ht=20)=>{ab.set('A'+ar,label,ls);ab.merge('A'+ar,'E'+ar,ls);ab.set('F'+ar,v,vs,f);ab.ht[ar]=ht;return ar++};
+  const rG=AL('TOTAL VALUE OF STRUCTURE(S)',r.grand,`SUM(F${sf}:F${sl})`,S_.rl,S_.rv,28);
+  ar++;sec(ab,ar++,'F','Assessment of rent');
+  ab.set('A'+ar,'Rent per annum on total value @',S_.tl);ab.merge('A'+ar,'D'+ar,S_.tl);ab.set('E'+ar,VCFG.rent,X.get({bd:'thin',h:'center',nf:'0.00"%"'}),PAR('rent'));ab.set('F'+ar,r.ry,S_.tv0,`ROUND(F${rG}*E${ar}/100,0)`);ab.ht[ar]=20;const rY=ar++;
+  const rM=AL('RENT PER MONTH',r.rm,`ROUND(F${rY}/12,0)`,S_.rl,S_.rv,26);
+  const rT=AL('Total carpet area of the building (sft)',+c.carpetTotal||0,undefined,S_.tl,S_.inN);
+  const rO=AL('Carpet area under occupation (sft)',+c.carpetOcc||0,undefined,S_.tl,S_.inN);
+  const rP=AL('Rent per month for the occupied portion (pro rata on carpet area)',r.occ,`IF(AND(F${rT}>0,F${rO}>0),ROUND(F${rM}*F${rO}/F${rT},0),F${rM})`,S_.sl,X.get({b:1,bd:'thin',fill:SUB,h:'right',nf:RS}));
+  {const pd=payOf(c);if(pd){ar++;ab.set('A'+ar,`Download fee of Rs ${pd.amount} paid by UPI to ${pd.upi}, ref. ${pd.ref}, UPI transaction ID ${pd.utr}, on ${fmtD(pd.date)}.`,S_.note);ab.merge('A'+ar,'F'+ar);ab.ht[ar]=26;ar++}}
+  ar+=3;const sg=(row,a,b)=>{ab.set('A'+row,a,S_.sig);ab.merge('A'+row,'C'+row,S_.sig);ab.set('D'+row,b,S_.sig);ab.merge('D'+row,'F'+row,S_.sig);ab.ht[row]=34};
+  ab.set('A'+ar,'Prepared by',S_.cap);ab.merge('A'+ar,'C'+ar);ab.set('D'+ar,'Checked by',S_.cap);ab.merge('D'+ar,'F'+ar);ar+=2;ab.ht[ar-1]=30;
+  sg(ar,'Junior Engineer'+(c.je?'\n'+c.je:''),'Assistant Executive Engineer'+(c.aee?'\n'+c.aee:''));ar+=2;
+  ab.set('A'+ar,'Test checked by',S_.cap);ab.merge('A'+ar,'C'+ar);ab.set('D'+ar,'C/S by',S_.cap);ab.merge('D'+ar,'F'+ar);ar+=2;ab.ht[ar-1]=30;
+  sg(ar,'Executive Engineer\nR&B Division'+(c.division?' '+c.division:''),'Superintending Engineer\nPWD (R&B) Circle');
+
+  /* ---- Particulars (Annexure E) ---- */
+  const pt=XSheet('Particulars',{tab:'7FB3A8'});pt.cols=[6,60,30];
+  head(pt,'C','PARTICULARS FOR ASSESSMENT OF RENT','Annexure E · R&B Rent Schedule 2018, PWD (R&B) Kashmir');
+  const PR=(row,n,l,v,st,f,ht)=>{pt.set('A'+row,n,S_.ctrM);pt.set('B'+row,l,S_.tl);pt.set('C'+row,v,st,f);pt.ht[row]=ht||Math.max(20,lineH(l,60,20),lineH(String(v),30,20))};
+  let p2=4;sec(pt,p2++,'C','Details of building and offices');
+  [['Name of owner',c.applicant,`${QA}C5&""`],['Name of occupant department',c.occupant||'',`${QA}C8&""`],['Location of building',c.location||'',`${QA}C7&""`],['Name of the Division concerned to assessment of rent',c.division||''],['Name of Sub-Division concerned',c.subdiv||''],['Name of the concerned A.E.E',c.aee||''],['Name of the concerned J.E',c.je||'']].forEach(([l,v,f],i)=>PR(p2++,i+1,l,v,f?S_.val:S_.inT,f));
+  p2++;sec(pt,p2++,'C','Brief particulars of the building');
+  const tPA=r.ss.reduce((a,x)=>a+x.pa,0);
+  [['Number of storeys',structSheets.map(t2=>ST[t2.x.k]).join(', '),structSheets.length===1?`'${structSheets[0].nm}'!C8`:undefined,S_.val],['Plinth area of the building (sft)',tPA,structSheets.map(t2=>`'${t2.nm}'!G8`).join('+'),X.get({b:1,bd:'thin',h:'right',nf:IN0,ind:1})],
+   ['Total carpet area of the building (sft)',+c.carpetTotal||0,`${QA}F${rT}`,X.get({b:1,bd:'thin',h:'right',nf:IN0,ind:1})],['Carpet area under occupation (sft)',+c.carpetOcc||0,`${QA}F${rO}`,X.get({b:1,bd:'thin',h:'right',nf:IN0,ind:1})],
+   ['Rent assessed for the occupied portion (per month)',r.occ,`${QA}F${rP}`,X.get({b:1,bd:'thin',h:'right',nf:RS,c:TEAL})]].forEach(([l,v,f,st],i)=>PR(p2++,i+1,l,v,st,f));
+  p2++;sec(pt,p2++,'C','Documents enclosed');const d0=p2;
+  const D=['Whether the occupant department has certified about the occupation of the building regarding accommodation under occupation','Whether the occupant department has recorded the occupation certificate regarding date of occupation','Whether the house owner has declared an affidavit that the age of building taken into consideration for valuation of rent is correct','Whether the certificate of the house owner that he is not receiving rent of the same structure from any other department is enclosed','Whether the photographs from different angles have been taken and are enclosed duly attested by the occupant department and Executive Engineer concerned','Whether the key plan and site plan identifying location of building authenticated by the Executive Engineer is enclosed'];
+  D.forEach((d,i)=>PR(p2++,i+1,d,c.docs&&c.docs[i]?'Yes':'No',S_.inC));pt.dv.push([`C${d0}:C${p2-1}`,'Yes,No']);
+  p2+=3;pt.ht[p2-1]=30;pt.set('A'+p2,'Junior Engineer',S_.sig);pt.merge('A'+p2,'B'+p2,S_.sig);pt.set('C'+p2,'Assistant Executive Engineer',S_.sig);pt.ht[p2]=20;
+  p2+=3;pt.ht[p2-1]=30;pt.set('A'+p2,'Executive Engineer, R&B Division',S_.sig);pt.merge('A'+p2,'B'+p2,S_.sig);pt.ht[p2]=20;
+
+  return wbBlob([ab,...structSheets.map(t2=>t2.sh),pt,sc],X.xml());
+}
+
+/* ---------- valuation events ---------- */
+document.addEventListener('input',e=>{const t=e.target;if(t.type==='checkbox')return;const c=VC();if(!c)return;
+  if(t.dataset.cf){c[t.dataset.cf]=t.value===''?'':+t.value;vSave(c);vUpd();return}
+  if(t.dataset.sf){const s=c.structures.find(x=>x.id===S.vs);if(!s)return;let v=t.value;if(t.type==='number'||t.dataset.num)v=v===''?'':+v;setP(s,t.dataset.sf,v);vSave(c);vUpd()}});
+document.addEventListener('change',e=>{const t=e.target,c=VC();if(!c)return;
+  if(t.type==='checkbox'&&t.dataset.sf){const s=c.structures.find(x=>x.id===S.vs);setP(s,t.dataset.sf,t.checked);vSave(c);vUpd()}
+  if(t.id==='addExtra'&&t.value){const s=c.structures.find(x=>x.id===S.vs),e2=VEXTRA.find(x=>x[0]===t.value);s.misc=s.misc||[];s.misc.push({name:e2[1].replace(/^Extra for /,'').replace(/^./,m=>m.toUpperCase()),meas:'',unit:e2[2],ref:e2[0],dep:true});vSave(c);render();setTimeout(()=>{const a=$$('#misc textarea');a.length&&a[a.length-1].focus()},50)}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-vact]');if(!t)return;const a=t.dataset.vact,c=VC(),s=c&&c.structures.find(x=>x.id===S.vs);
+  switch(a){
+   case 'newCase':{const n=newCase();S.vc=n.id;vCaseForm(n,true);break}
+   case 'openCase':go('v-'+t.dataset.id);break;
+   case 'toList':go('val');break;
+   case 'toCase':go('v-'+c.id);break;
+   case 'editCase':vCaseForm(c);break;
+   case 'openStruct':go('v-'+c.id+'-'+t.dataset.id);break;
+   case 'addStruct':{const n=newStruct(c.structures.length+1);c.structures.push(n);await saveR(c);go('v-'+c.id+'-'+n.id);break}
+   case 'delStruct':if(c.structures.length<2){toast('A case needs at least one structure');break}if(await ask(`Delete “${s.name}”?`)){c.structures=c.structures.filter(x=>x!==s);await saveR(c);go('v-'+c.id)}break;
+   case 'cat':{const i=+t.dataset.i,k=t.dataset.c,sp=s.specs[i],defs=SPEC[i];if(!sp.desc||defs.includes(sp.desc)||sp.desc==='Nil')sp.desc=k==='Nil'?'Nil':defs[VCATS.indexOf(k)];sp.cat=k;vSave(c);
+     t.parentNode.querySelectorAll('.seg').forEach(b=>b.classList.toggle('on',b===t));const ta=t.parentNode.nextElementSibling;if(ta)ta.value=sp.desc;vUpd();break}
+   case 'attic':s.attic=t.dataset.v;vSave(c);render();if(s.attic==='Yes')setTimeout(()=>{const b=$('#atticBox');b&&b.scrollIntoView({block:'center'})},50);break;
+   case 'allCat':{const k=t.dataset.c;s.specs.forEach((sp,i)=>{if(i===4&&+s.storeys===1)return;if(!sp.desc||SPEC[i].includes(sp.desc)||sp.desc==='Nil')sp.desc=SPEC[i][VCATS.indexOf(k)];sp.cat=k});vSave(c);render();break}
+   case 'addCustom':s.misc=s.misc||[];s.misc.push({name:'',meas:'',unit:'sft',rate:'',dep:true});vSave(c);render();setTimeout(()=>{const a2=$$('#misc input[type=text]');a2.length&&a2[a2.length-2].focus()},50);break;
+   case 'rmMisc':s.misc.splice(+t.dataset.i,1);vSave(c);render();break;
+   case 'xlsx':{await saveR(c);payOf(c)?doXlsx(c):paySheet(c);break}
+   case 'share':shareText(vSummary(c));break;
+   case 'dupCase':{const n=JSON.parse(JSON.stringify(c));n.id=uid();n.sample=false;n.applicant=(c.applicant||'')+' (copy)';n.date=today();n.structures.forEach(x=>x.id=uid());await saveR(n);go('v-'+n.id);toast('Case duplicated');break}
+   case 'delCase':if(await ask(`Delete valuation case of “${c.applicant}”?`)){await delR(c.id);go('val')}break;
+   case 'cfg':vCfgForm();break;
+   case 'cfgReset':VCFG={...VCFG0};ls.set('valcfg',VCFG);closeSheet();render();toast('Reset to 2018 schedule');break;
+  }});
+window.__val={vcalc,vcase,vXlsx,measExpr,newCase,newStruct,VCFG:()=>VCFG};
+
+/* ---------- schedule reference & settings ---------- */
+function vSched(){
+  $('#top').innerHTML=`<h1>Rent Schedule 2018</h1><div class="sub">PWD (R&B) Kashmir · Order 328 of 2018-19 · from 01-10-2018</div>`;
+  const th=`<tr><th>Cat.</th>${ST.map(n=>`<th class="num">${n.replace(' Storeyed','')}</th>`).join('')}</tr>`;
+  $('#app').innerHTML=`<div class="sec" style="margin-top:4px"><h2>Annexure A: plinth area rates</h2><span class="mut">Rs/sft</span></div>
+   <div class="scroll tbl"><table>${th}${['A','B','C','D'].map(k=>`<tr><td><b>${k}</b></td>${VRATES[k].map(v=>`<td class="num">${v.toLocaleString('en-IN')}</td>`).join('')}</tr>`).join('')}</table></div>
+   <div class="sec"><h2>Annexure C: component break-up</h2><span class="mut">% of cost</span></div>
+   <div class="scroll tbl"><table><tr><th>Component</th>${ST.map(n=>`<th class="num">${n.replace(' Storeyed','')}</th>`).join('')}</tr>${COMP.map(([n,p])=>`<tr><td>${n}</td>${p.map(v=>`<td class="num">${v||'Nil'}</td>`).join('')}</tr>`).join('')}</table></div>
+   <div class="sec"><h2>Services & extras</h2><button class="lnk" data-vact="cfg">Edit rates</button></div>
+   <div class="facts">${[...VSERV,...VEXTRA].map(([k,l,u])=>`<div><span>${l}</span><b class="num">${inr(VCFG[k])}/${u==='points'?'point':u}</b></div>`).join('')}</div>
+   <div class="sec"><h2>Method</h2></div>
+   <div class="facts">${VPAR.map(([k,l,u])=>`<div><span>${l}</span><b class="num">${VCFG[k]} ${u}</b></div>`).join('')}</div>
+   <p class="note">Value = plinth area × Σ(category rate × component %) + attic allowance + services + schedule-rate items, less depreciation (1 − salvage) × age ÷ economic life, × escalation factor; then market-rate (custom) items are added without escalation. Rent per annum = ${VCFG.rent}% of total value of the structures. Attic: ${VCFG.attic}% of (rate as next storey − rate) × attic area; no attic allowance over a 5th storey.</p>`;
+}
+async function vSettings(){
+  $('#top').innerHTML=`<h1>Settings</h1><div class="sub">Backup and data</div>`;
+  let est='';try{const e=await navigator.storage.estimate();est=` Using ${kb(e.usage||0)}.`}catch(e){}
+  const n=S.R.filter(r=>r.type==='val').length;
+  $('#app').innerHTML=`<div class="sec" style="margin-top:4px"><h2>Backup</h2></div><div class="spec">All ${n} cases are stored only on this phone. Export a backup regularly and keep it on Drive or e-mail.${est}${idb?'':'<br><b style="color:var(--warn)">Storage is not available in this view: changes last only until you close it.</b>'}
+   <div class="row" style="margin-top:4px"><button class="btn" data-sact="export">Export backup</button><button class="btn ghost" data-sact="import">Restore from backup</button></div></div>
+   <div class="sec"><h2>Payments</h2></div>${(()=>{const P=S.R.filter(r=>r.type==='pay').sort((x,y)=>(y.time||'').localeCompare(x.time||''));return P.length?`<div class="facts">${P.map(p=>`<div><span>${esc(p.applicant||'Case')}<br><small class="mut">${fmtD(p.date)} · ${esc(p.ref)}</small></span><b class="num">₹${p.amount}<br><small class="mut">UTR ${esc(p.utr)}</small></b></div>`).join('')}</div>`:'<p class="mut">No download fees paid yet.</p>'})()}
+   <div class="sec"><h2>Data</h2></div><div class="row" style="margin-top:0">${S.R.some(r=>r.sample)?'<button class="btn ghost" data-sact="rmSample">Remove sample case</button>':''}<button class="btn ghost danger" data-sact="wipe">Erase all cases</button></div>
+   <p class="note">J&K Rent Assessment · valuation of structures and assessment of rent as per R&B Rent Schedule 2018 (PWD (R&B) Kashmir) · works offline · version 1.0</p>`;
+}
+
+/* ---------- routing ---------- */
+function render(){const nk={vcase:'val',vstruct:'val'}[S.view]||S.view;$$('#nav button').forEach(b=>b.classList.toggle('on',(b.dataset.v||'val')===nk));
+  if(S.view==='vcase'){const c=VC();c?vValCase(c):go('')}else if(S.view==='vstruct'){const c=VC(),st=c&&c.structures.find(x=>x.id===S.vs);st?vValStruct(c,st):go('')}
+  else if(S.view==='sched')vSched();else if(S.view==='settings')vSettings();else vVal()}
+function go(h){if(h==='val')h='';if(location.hash.slice(1)===h)route();else location.hash=h}
+function route(){const h=location.hash.slice(1);if(!$('#sheet').hidden)closeSheet();
+  if(h.startsWith('v-')){const [cid,sid]=h.slice(2).split('-');S.vc=cid;S.vs=sid||null;S.view=sid?'vstruct':'vcase'}
+  else S.view=['sched','settings'].includes(h)?h:'val';render();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+$('#shF').addEventListener('submit',async e=>{e.preventDefault();if(!onSave)return;if(!e.target.reportValidity())return;try{const r=await onSave(e.target);if(r!==false)closeSheet()}catch(err){toast('Could not save: '+err.message)}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-act],[data-sact]');if(!t)return;const a=t.dataset.act||t.dataset.sact;
+  switch(a){
+   case 'nav':go(t.dataset.v);break;
+   case 'close':closeSheet();break;
+   case 'export':saveFile(`jk-rent-backup-${today()}.json`,new Blob([JSON.stringify({app:'jkrent',v:1,date:today(),cfg:VCFG,recs:S.R})],{type:'application/json'}));break;
+   case 'import':$('#impf').click();break;
+   case 'rmSample':for(const r of S.R.filter(r=>r.sample))await delR(r.id);render();break;
+   case 'wipe':if(await ask('Erase ALL valuation cases from this phone? Take a backup first.','Erase all')){for(const r of S.R.filter(r=>r.type!=='pay'))await delR(r.id);render();toast('All cases erased')}break;
+  }});
+$('#impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());
+  const recs=j.app==='jkrent'?j.recs:j.app==='pwdworks'?(j.recs||[]).filter(r=>r.type==='val'):null;if(!recs)throw Error('Not a J&K Rent Assessment backup');
+  for(const r of recs)await saveR(r);if(j.cfg){VCFG={...VCFG0,...j.cfg};ls.set('valcfg',VCFG)}go('');toast(`Restored ${recs.length} cases`)}catch(err){toast('Restore failed: '+err.message)}};
+(async()=>{await openDB();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  S.R=await db.all();await vSeed();route()})();
+
+}
+</script>
+</body>
+</html>

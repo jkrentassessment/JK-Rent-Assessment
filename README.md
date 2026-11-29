@@ -1,1 +1,30 @@
-# JK-Rent-Assessment
+# J&K Rent Assessment
+
+An offline Android app for valuing structures and assessing rent under the **R&B Rent Schedule 2018** (CE PWD (R&B) Kashmir Order No. 328 of 2018-19, effective 01-10-2018). It produces a **linked Excel workbook** with live formulas.
+
+## Inputs
+- Applicant / owner, S/o, D/o or W/o, location, occupant department, structure number, division, sub-division, AEE and JE
+- For each structure: number of storeys (1–5), plinth area, age, economic life, condition, and attic floor with its area
+- Specifications: category A, B, C, D or Nil for each of the 10 components (Annexure B descriptions are filled in automatically and can be edited)
+- Services: sanitary points, additional sanitary points, extra water points, and lighting, heating and fan points
+- Miscellaneous items: almirahs and wardrobes, marble, marble chips, Kota, vitrified and ceramic tiles, MS grills, or any custom item at market rate. Quantities can be typed as measurements, e.g. `16'-0" x 2'-0"` or `2*(14+12)*8`.
+- Escalation factor (applied to schedule-rate items only; custom market-rate items are not escalated), total carpet area and carpet area under occupation
+
+## Outputs
+- Net plinth area rate, value of each structure, and the total value of the structures
+- Rent per annum at 6.5%, rent per month, and rent for the occupied portion
+- An Excel file containing:
+  - **Abstract** (Annexure D)
+  - **One sheet per structure** (component-wise calculation)
+  - **Particulars** (Annexure E)
+  - **Schedule 2018**
+
+  All sheets are linked by formulas. Yellow cells are inputs, with dropdowns for category, storeys and Yes/No.
+
+## Build the APK on GitHub
+1. Create a new repository, e.g. `JK-Rent-Assessment`.
+2. **Add file → Upload files**, upload `index.html`, `package.json`, `capacitor.config.json`, `prepare.js` and `README.md`, then **Commit changes**.
+3. **Add file → Create new file**. Name it `.github/workflows/build-apk.yml`, paste in the contents of that file, then **Commit changes**.
+4. Open the **Actions** tab and wait for the green tick (about 6 minutes). Under **Artifacts**, download **JK-Rent-Assessment-APK**, unzip it, and install `JK-Rent-Assessment.apk` on the phone.
+
+Your data stays on the phone, so use **Settings → Export backup** regularly.
