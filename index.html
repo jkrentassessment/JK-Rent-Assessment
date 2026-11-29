@@ -371,7 +371,7 @@ let rzpLoad=null;
 const loadRzp=()=>rzpLoad||(rzpLoad=new Promise((res,rej)=>{if(window.Razorpay)return res();const sc=document.createElement('script');sc.src='https://checkout.razorpay.com/v1/checkout.js';sc.onload=()=>res();sc.onerror=()=>{rzpLoad=null;rej(Error('Could not load Razorpay. Check the internet connection.'))};document.head.appendChild(sc)}));
 const wpost=async(path,body)=>{const r=await fetch(PAY.worker.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({ok:false,error:'Bad response'}));if(!j.ok)throw Error(j.error||'Request failed');return j};
 function rzpSheet(c){
-  sheet('Support the developer',`<div class="payamt"><span>A small token of appreciation</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. A ₹${+PAY.amount} token of appreciation to the developer unlocks the linked Excel for this case (${esc(c.applicant||'')}).</small></div>
+  sheet('Developer fee',`<div class="payamt"><span>Developer fee</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. The ₹${+PAY.amount} developer fee is used for the platform, Play Store and app hosting costs, and unlocks the linked Excel for this case (${esc(c.applicant||'')}).</small></div>
    <p class="mut" style="text-align:center;margin:14px 0 6px">Pay securely with UPI, cards or netbanking through Razorpay.</p><p class="note" id="rzpMsg" style="text-align:center"></p>`,
   async()=>{const btn=$('#shS'),msg=$('#rzpMsg');btn.disabled=true;btn.textContent='Opening…';msg.style.color='';msg.textContent='';
     try{const [o]=await Promise.all([wpost('/order',{ref:payRef(c)}),loadRzp()]);
@@ -396,7 +396,7 @@ function paySheet(c){
   if(PAY.worker)return rzpSheet(c);
   if(/yourupiid/.test(PAY.upi)){sheet('Not set up','<p>Excel download has not been set up in this copy of the app. Please contact the app developer.</p>');return}
   const link=upiLink(c);let qrsvg='';try{const q=qrcode(0,'M');q.addData(link);q.make();qrsvg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
-  sheet('Support the developer',`<div class="payamt"><span>A small token of appreciation</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. A ₹${+PAY.amount} token of appreciation to the developer unlocks the linked Excel for this case (${esc(c.applicant||'')}).</small></div>
+  sheet('Developer fee',`<div class="payamt"><span>Developer fee</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. The ₹${+PAY.amount} developer fee is used for the platform, Play Store and app hosting costs, and unlocks the linked Excel for this case (${esc(c.applicant||'')}).</small></div>
    <div class="payqr">${qrsvg}</div><p class="mut" style="text-align:center;margin:6px 0 10px">Scan with any UPI app, or tap below</p>
    <a class="btn wide" href="${esc(link)}">Send ₹${+PAY.amount} via UPI app</a>
    <div class="facts"><div><span>To</span><b>${esc(PAY.name)}</b></div><div><span>UPI ID</span><b>${esc(PAY.upi)} <button type="button" class="lnk" data-pact="copyUpi" style="min-height:0;padding:0 0 0 6px">Copy</button></b></div><div><span>Reference</span><b>${payRef(c)}</b></div></div>
