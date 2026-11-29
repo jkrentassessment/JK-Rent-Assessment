@@ -1,11 +1,17 @@
-// node prepare.js web     -> copies index.html into www/
+// node prepare.js web [play] -> copies index.html into www/ (play = free Google Play version)
 // node prepare.js android -> app name "J&K Rent Assessment", location permission, app icon
 const fs = require('fs'), path = require('path');
 const step = process.argv[2];
 if (step === 'web') {
+  // "node prepare.js web play" builds the free Google Play version (no developer-fee paywall)
   fs.mkdirSync(path.join(__dirname, 'www'), { recursive: true });
-  fs.copyFileSync(path.join(__dirname, 'index.html'), path.join(__dirname, 'www', 'index.html'));
-  console.log('index.html copied to www/');
+  let html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  if (process.argv[3] === 'play') {
+    if (!html.includes('const PAY={')) throw new Error('PAY config not found');
+    html = html.replace('const PAY={', 'const PAY={free:true,');
+  }
+  fs.writeFileSync(path.join(__dirname, 'www', 'index.html'), html);
+  console.log('www/index.html written' + (process.argv[3] === 'play' ? ' (free Play version)' : ''));
 }
 if (step === 'android') {
   const f = path.join(__dirname, 'android', 'app', 'src', 'main', 'res', 'values', 'strings.xml');
@@ -26,4 +32,11 @@ if (step === 'android') {
   const bg = path.join(__dirname, 'android', 'app', 'src', 'main', 'res', 'values', 'ic_launcher_background.xml');
   if (fs.existsSync(bg)) fs.writeFileSync(bg, fs.readFileSync(bg, 'utf8').replace(/#[0-9A-Fa-f]{6,8}/, '#FFFFFF'));
   console.log('App icon set');
+  // version from the GitHub build number, so every Play upload gets a higher versionCode
+  const run = parseInt(process.env.GITHUB_RUN_NUMBER || '1', 10);
+  const g = path.join(__dirname, 'android', 'app', 'build.gradle');
+  let gx = fs.readFileSync(g, 'utf8');
+  gx = gx.replace(/versionCode\s+\d+/, `versionCode ${run}`).replace(/versionName\s+"[^"]*"/, `versionName "1.${Math.floor(run / 100)}.${run % 100}"`);
+  fs.writeFileSync(g, gx);
+  console.log(`Version set: code ${run}`);
 }

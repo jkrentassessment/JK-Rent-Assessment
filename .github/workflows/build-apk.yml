@@ -27,6 +27,7 @@ jobs:
           rm -rf android
           npm run android
 
+      # 1) APK for direct sharing (with the Rs 10 developer fee via Razorpay)
       - name: Build APK
         working-directory: android
         run: |
@@ -40,3 +41,29 @@ jobs:
         with:
           name: JK-Rent-Assessment-APK
           path: JK-Rent-Assessment.apk
+
+      # 2) Signed bundle for Google Play (free version, no paywall).
+      #    Runs only when the PLAY_KEYSTORE_BASE64 and PLAY_KEYSTORE_PASSWORD secrets are set.
+      - name: Build Play Store bundle (free version)
+        env:
+          PLAY_KEYSTORE_BASE64: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
+          PLAY_KEYSTORE_PASSWORD: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$PLAY_KEYSTORE_BASE64" ] || [ -z "$PLAY_KEYSTORE_PASSWORD" ]; then
+            echo "Play signing secrets not set - skipping the Play Store bundle."
+            exit 0
+          fi
+          npm run play
+          (cd android && ./gradlew bundleRelease --no-daemon)
+          echo "$PLAY_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          cp android/app/build/outputs/bundle/release/app-release.aab JK-Rent-Assessment-Play.aab
+          jarsigner -keystore "$RUNNER_TEMP/upload.jks" -storepass "$PLAY_KEYSTORE_PASSWORD" -keypass "$PLAY_KEYSTORE_PASSWORD" \
+            -sigalg SHA256withRSA -digestalg SHA-256 JK-Rent-Assessment-Play.aab upload
+          jarsigner -verify JK-Rent-Assessment-Play.aab | tail -1
+          rm -f "$RUNNER_TEMP/upload.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JK-Rent-Assessment-PlayStore-AAB
+          path: JK-Rent-Assessment-Play.aab
+          if-no-files-found: ignore
