@@ -73,7 +73,7 @@ main{max-width:860px;margin:0 auto;padding:14px 14px 24px}
 .item .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.item .top b{font-size:17px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
-.sum div{display:flex;justify-content:space-between;padding:7px 0;border-top:1px dashed var(--line)}.sum div:first-child{border-top:0}
+.sum div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:7px 0;border-top:1px dashed var(--line)}.sum div>span:last-child{flex:none;text-align:right}.sum div:first-child{border-top:0}
 .sum .big{font-weight:700;font-size:18px}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-top:8px}
 .thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--soft);cursor:pointer;display:block}
@@ -164,7 +164,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 const fmtD=s=>s?new Date(s+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
-const inr=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
+const inr=n=>{const v=Math.round(+n||0);return (v<0?'−₹':'₹')+Math.abs(v).toLocaleString('en-IN')};
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ICON={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>'};
