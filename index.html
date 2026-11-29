@@ -155,7 +155,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 {
 /* ======== OWNER SETTINGS: put your own UPI ID and name here ======== */
-const PAY={upi:'ubaimushtaqmir@okhdfcbank',name:'App developer',amount:10};
+const PAY={upi:'ubaimushtaqmir@okhdfcbank',name:'App developer',amount:10,
+  worker:'https://jk-rent-pay.ubaidmushtaqmir.workers.dev'   /* Razorpay helper URL, e.g. https://jk-rent-pay.yourname.workers.dev  (blank = plain UPI with transaction ID) */
+};
 /* =================================================================== */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -362,12 +364,35 @@ function vSummary(c){const r=vcase(c);return [`*Valuation: ${c.applicant}*`,c.lo
 async function vSeed(){for(const r of S.R.filter(r=>r.sample))await delR(r.id)}
 
 
+
+/* ---------- Razorpay checkout (via Cloudflare Worker that holds the secret key) ---------- */
+let rzpLoad=null;
+const loadRzp=()=>rzpLoad||(rzpLoad=new Promise((res,rej)=>{if(window.Razorpay)return res();const sc=document.createElement('script');sc.src='https://checkout.razorpay.com/v1/checkout.js';sc.onload=()=>res();sc.onerror=()=>{rzpLoad=null;rej(Error('Could not load Razorpay. Check the internet connection.'))};document.head.appendChild(sc)}));
+const wpost=async(path,body)=>{const r=await fetch(PAY.worker.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({ok:false,error:'Bad response'}));if(!j.ok)throw Error(j.error||'Request failed');return j};
+function rzpSheet(c){
+  sheet('Support the developer',`<div class="payamt"><span>A small token of appreciation</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. A ₹${+PAY.amount} token of appreciation to the developer unlocks the linked Excel for this case (${esc(c.applicant||'')}).</small></div>
+   <p class="mut" style="text-align:center;margin:14px 0 6px">Pay securely with UPI, cards or netbanking through Razorpay.</p><p class="note" id="rzpMsg" style="text-align:center"></p>`,
+  async()=>{const btn=$('#shS'),msg=$('#rzpMsg');btn.disabled=true;btn.textContent='Opening…';msg.style.color='';msg.textContent='';
+    try{const [o]=await Promise.all([wpost('/order',{ref:payRef(c)}),loadRzp()]);
+      await new Promise((resolve,reject)=>{let done=false;
+        const rz=new window.Razorpay({key:o.key_id,amount:o.amount,currency:o.currency,order_id:o.order_id,name:'J&K Rent Assessment',description:'Token of appreciation · '+payRef(c),
+          notes:{ref:payRef(c),applicant:(c.applicant||'').slice(0,60)},theme:{color:'#14524c'},webview_intent:true,
+          handler:async resp=>{done=true;try{msg.textContent='Confirming…';const v=await wpost('/verify',{order_id:resp.razorpay_order_id,payment_id:resp.razorpay_payment_id,signature:resp.razorpay_signature});
+              await saveR({id:uid(),type:'pay',via:'razorpay',caseId:c.id,applicant:c.applicant,ref:payRef(c),utr:v.payment_id,order:resp.razorpay_order_id,amount:+PAY.amount,date:today(),time:new Date().toISOString()});resolve()}catch(e){reject(e)}},
+          modal:{ondismiss:()=>{if(!done)reject(Error('Cancelled'))}}});
+        rz.on('payment.failed',r=>{done=true;reject(Error((r&&r.error&&r.error.description)||'Payment failed'))});rz.open()});
+      closeSheet();toast('Thank you! Preparing Excel…');setTimeout(()=>{render();doXlsx(c)},200)}
+    catch(e){msg.style.color='var(--bad)';msg.textContent=e.message==='Cancelled'?'Payment cancelled.':e.message;btn.disabled=false;btn.textContent=`Pay ₹${+PAY.amount} & download`}
+    return false},`Pay ₹${+PAY.amount} & download`);
+}
+
 /* ---------- download fee (UPI) ---------- */
 const payOf=c=>S.R.find(r=>r.type==='pay'&&r.caseId===c.id);
 const payRef=c=>'JKRA-'+c.id.slice(-6).toUpperCase();
 const upiLink=c=>`upi://pay?pa=${PAY.upi.replace(/[^\w.@-]/g,'')}&pn=${encodeURIComponent(PAY.name)}&am=${(+PAY.amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Excel '+payRef(c))}`;
 function doXlsx(c){try{saveFile(`Valuation_${(c.applicant||'case').replace(/\s+/g,'_')}_${c.date||today()}.xlsx`,vXlsx(c))}catch(err){toast('Excel failed: '+err.message)}}
 function paySheet(c){
+  if(PAY.worker)return rzpSheet(c);
   if(/yourupiid/.test(PAY.upi)){sheet('Not set up','<p>Excel download has not been set up in this copy of the app. Please contact the app developer.</p>');return}
   const link=upiLink(c);let qrsvg='';try{const q=qrcode(0,'M');q.addData(link);q.make();qrsvg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
   sheet('Support the developer',`<div class="payamt"><span>A small token of appreciation</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. A ₹${+PAY.amount} token of appreciation to the developer unlocks the linked Excel for this case (${esc(c.applicant||'')}).</small></div>
@@ -625,7 +650,7 @@ async function vSettings(){
   const n=S.R.filter(r=>r.type==='val').length;
   $('#app').innerHTML=`<div class="sec" style="margin-top:4px"><h2>Backup</h2></div><div class="spec">All ${n} cases are stored only on this phone. Export a backup regularly and keep it on Drive or e-mail.${est}${idb?'':'<br><b style="color:var(--warn)">Storage is not available in this view: changes last only until you close it.</b>'}
    <div class="row" style="margin-top:4px"><button class="btn" data-sact="export">Export backup</button><button class="btn ghost" data-sact="import">Restore from backup</button></div></div>
-   <div class="sec"><h2>Support given</h2></div>${(()=>{const P=S.R.filter(r=>r.type==='pay').sort((x,y)=>(y.time||'').localeCompare(x.time||''));return P.length?`<div class="facts">${P.map(p=>`<div><span>${esc(p.applicant||'Case')}<br><small class="mut">${fmtD(p.date)} · ${esc(p.ref)}</small></span><b class="num">₹${p.amount}<br><small class="mut">UTR ${esc(p.utr)}</small></b></div>`).join('')}</div>`:'<p class="mut">None yet.</p>'})()}
+   <div class="sec"><h2>Support given</h2></div>${(()=>{const P=S.R.filter(r=>r.type==='pay').sort((x,y)=>(y.time||'').localeCompare(x.time||''));return P.length?`<div class="facts">${P.map(p=>`<div><span>${esc(p.applicant||'Case')}<br><small class="mut">${fmtD(p.date)} · ${esc(p.ref)}</small></span><b class="num">₹${p.amount}<br><small class="mut">${p.via==='razorpay'?'Razorpay':'UTR'} ${esc(p.utr)}</small></b></div>`).join('')}</div>`:'<p class="mut">None yet.</p>'})()}
    <div class="sec"><h2>Data</h2></div><div class="row" style="margin-top:0">${S.R.some(r=>r.sample)?'<button class="btn ghost" data-sact="rmSample">Remove sample case</button>':''}<button class="btn ghost danger" data-sact="wipe">Erase all cases</button></div>
    <p class="note">J&K Rent Assessment · valuation of structures and assessment of rent as per R&B Rent Schedule 2018 (PWD (R&B) Kashmir) · works offline · version 1.0</p>`;
 }
