@@ -28,3 +28,7 @@ An offline Android app for valuing structures and assessing rent under the **R&B
 4. Open the **Actions** tab and wait for the green tick (about 6 minutes). Under **Artifacts**, download **JK-Rent-Assessment-APK**, unzip it, and install `JK-Rent-Assessment.apk` on the phone.
 
 Your data stays on the phone, so use **Settings → Export backup** regularly.
+
+## iPhone web app
+The iPhone version is the same app served from `docs/app/` on GitHub Pages: https://jkrentassessment.github.io/JK-Rent-Assessment/app/
+Whenever `index.html` changes, copy it to `docs/app/index.html` and bump `CACHE` in `docs/app/sw.js` so phones pick up the update.
