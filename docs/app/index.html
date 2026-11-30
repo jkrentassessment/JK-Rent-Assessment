@@ -92,6 +92,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px
 nav button{flex:1;background:none;border:0;padding:8px 0 6px;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;color:var(--mut);cursor:pointer}
 nav button.on{color:var(--brick);font-weight:600}
 .fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;border-radius:99px;box-shadow:0 6px 20px #0004;padding:12px 18px}
+@media(min-width:900px){.fab{right:calc(50% - 416px)}}
 .sheet{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
 .panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
