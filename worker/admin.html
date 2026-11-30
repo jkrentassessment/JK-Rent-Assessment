@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>JK Rent Assessment – Management</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#17211f;--mut:#5b6663;--line:#e4ded2;--brand:#0f4a44;--g:#008a78;--o:#b5731a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--brand);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1;min-width:200px}header small{display:block;font-weight:400;color:#cfe3dd;font-size:12px}
+header button{background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:8px;font:inherit;font-size:13px;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--brand);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.k .v{font-size:28px;font-weight:700;letter-spacing:-.5px}.k .l{font-size:13px;color:var(--mut);margin-top:2px}.k .d{font-size:12px;color:var(--mut);margin-top:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.card h2{font-size:15px;margin:0 0 2px}.card p.s{font-size:12px;color:var(--mut);margin:0 0 10px}
+.chart{position:relative}.chart svg{display:block;width:100%;height:200px;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#17211f;color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600;font-size:12px}
+.tw{overflow-x:auto}
+.bar{height:10px;border-radius:0 4px 4px 0;background:var(--g)}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+.ok{color:#11683b;border-color:#bfe3cc;background:#eefaf2}.warn{color:#8a4b00;border-color:#f0d9b5;background:#fff7ea}
+.links a{display:inline-block;margin:0 8px 8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--brand);text-decoration:none;font-size:13px;font-weight:600}
+#login{max-width:360px;margin:80px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+#login h2{margin:0 0 6px}#login p{color:var(--mut);font-size:14px;margin:0 0 14px}
+#login input{width:100%;padding:11px 12px;border:1px solid #cfc8ba;border-radius:10px;font:inherit;font-size:16px}
+#login button{margin-top:10px;width:100%;padding:11px;border:0;border-radius:10px;background:var(--brand);color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.err{color:#a3261b;font-size:13px;margin-top:8px;min-height:16px}
+.muted{color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>JK Rent Assessment<small>Management dashboard</small></h1><button id="refresh" hidden>Refresh</button><button id="logout" hidden>Log out</button></header>
+<div id="login"><h2>Sign in</h2><p>Enter your dashboard password (STATS_KEY).</p><form id="lf"><label for="pw" class="muted">Password</label><input id="pw" type="password" autocomplete="current-password" required><button type="submit">Open dashboard</button><div class="err" id="lerr"></div></form></div>
+<main id="app" hidden>
+<div class="row"><div class="seg" id="range"><button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button></div><span class="muted" id="upd"></span></div>
+<div class="kpis" id="kpis"></div>
+<div class="grid2">
+<div class="card"><h2>Excel reports per day</h2><p class="s" id="s-x"></p><div class="chart" id="c-x"></div></div>
+<div class="card"><h2>Website visits per day</h2><p class="s" id="s-v"></p><div class="chart" id="c-v"></div></div>
+<div class="card"><h2>Valuations created per day</h2><p class="s" id="s-c"></p><div class="chart" id="c-c"></div></div>
+<div class="card"><h2>Payments received per day (₹)</h2><p class="s" id="s-p"></p><div class="chart" id="c-p"></div></div>
+</div>
+<div class="grid2">
+<div class="card"><h2>Users by device</h2><p class="s">All time · active = used in the period</p><div class="tw"><table id="dev"></table></div></div>
+<div class="card"><h2>App status</h2><p class="s">Live settings</p><div id="status"></div></div>
+</div>
+<div class="card" style="margin-top:12px"><h2>Recent payments</h2><p class="s">From Razorpay · latest 20</p><div class="tw"><table id="pay"></table></div></div>
+<div class="card" style="margin-top:12px"><h2>Daily table</h2><p class="s">Every count, per day</p><div class="tw"><table id="daily"></table></div></div>
+<div class="card" style="margin-top:12px"><h2>Quick links</h2><div class="links" style="margin-top:8px">
+<a href="https://jkrentassessment.github.io/JK-Rent-Assessment/" target="_blank" rel="noopener">Website</a>
+<a href="https://jkrentassessment.github.io/JK-Rent-Assessment/app/" target="_blank" rel="noopener">Web app</a>
+<a href="https://github.com/jkrentassessment/JK-Rent-Assessment/releases" target="_blank" rel="noopener">APK releases</a>
+<a href="https://github.com/jkrentassessment/JK-Rent-Assessment/actions" target="_blank" rel="noopener">GitHub builds</a>
+<a href="https://dashboard.razorpay.com/app/payments" target="_blank" rel="noopener">Razorpay payments</a>
+<a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a>
+</div></div>
+</main>
+<script>
+(function(){
+var KEY='',DAYS=30,DATA=null;var $=function(id){return document.getElementById(id)};
+var fmt=function(n){return Number(n||0).toLocaleString('en-IN')};
+var esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+try{KEY=sessionStorage.getItem('jkAdm')||''}catch(e){}
+function load(){$('upd').textContent='Loading…';return fetch('api/stats?days='+DAYS,{headers:{'X-Key':KEY},cache:'no-store'}).then(function(r){if(r.status===403)throw new Error('Wrong password');if(!r.ok)throw new Error('Server error '+r.status);return r.json()}).then(function(d){DATA=d;show();render()})}
+function show(){$('login').hidden=true;$('app').hidden=false;$('refresh').hidden=false;$('logout').hidden=false}
+$('lf').onsubmit=function(e){e.preventDefault();KEY=$('pw').value.trim();$('lerr').textContent='';load().then(function(){try{sessionStorage.setItem('jkAdm',KEY)}catch(e){}}).catch(function(err){$('lerr').textContent=err.message})};
+$('logout').onclick=function(){try{sessionStorage.removeItem('jkAdm')}catch(e){}location.reload()};
+$('refresh').onclick=function(){load().catch(function(e){$('upd').textContent=e.message})};
+[].forEach.call(document.querySelectorAll('#range button'),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll('#range button'),function(x){x.classList.toggle('on',x===b)});DAYS=+b.dataset.d;load().catch(function(e){$('upd').textContent=e.message})}});
+function sum(a){return a.reduce(function(s,x){return s+x},0)}
+function bars(el,days,vals,color,unit){
+  var W=600,H=200,L=34,B=22,T=10,n=vals.length,max=Math.max(1,Math.max.apply(null,vals));
+  var nice=Math.pow(10,Math.floor(Math.log10(max)));var step=[1,2,5,10].map(function(m){return m*nice}).find(function(s){return max/s<=4})||nice*10;max=Math.ceil(max/step)*step;
+  var bw=(W-L)/n,g=Math.min(2,bw*0.2),s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(el.parentNode.querySelector('h2').textContent)+'">';
+  for(var y=0;y<=max;y+=step){var py=T+(H-B-T)*(1-y/max);s+='<line x1="'+L+'" x2="'+W+'" y1="'+py+'" y2="'+py+'" stroke="#e9e4da" stroke-width="1"/><text x="'+(L-6)+'" y="'+(py+4)+'" text-anchor="end" font-size="11" fill="#5b6663">'+fmt(y)+'</text>'}
+  vals.forEach(function(v,i){var x=L+i*bw+g/2,w=Math.max(1,bw-g),h=(H-B-T)*v/max,y=H-B-h;
+    if(v>0){var r=Math.min(4,w/2,h);s+='<path d="M'+x+' '+(H-B)+'V'+(y+r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'H'+(x+w-r)+'Q'+(x+w)+' '+y+' '+(x+w)+' '+(y+r)+'V'+(H-B)+'Z" fill="'+color+'"/>'}
+    s+='<rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+(H-B-T)+'" fill="transparent" data-i="'+i+'"/>'});
+  var lab=[0,Math.floor((n-1)/2),n-1];lab.forEach(function(i){s+='<text x="'+(L+i*bw+bw/2)+'" y="'+(H-6)+'" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'" font-size="11" fill="#5b6663">'+days[i].slice(5).split('-').reverse().join('/')+'</text>'});
+  s+='<line x1="'+L+'" x2="'+W+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="#c9c2b4"/></svg><div class="tip"></div>';el.innerHTML=s;
+  var tip=el.querySelector('.tip'),svg=el.querySelector('svg');
+  svg.addEventListener('mousemove',function(e){var t=e.target;if(!t.dataset||t.dataset.i==null){tip.style.display='none';return}var i=+t.dataset.i,rb=svg.getBoundingClientRect();tip.style.display='block';tip.style.left=((L+i*bw+bw/2)/W*rb.width)+'px';tip.style.top=(T/H*rb.height+10)+'px';tip.textContent=days[i].split('-').reverse().join('/')+' · '+(unit||'')+fmt(vals[i])});
+  svg.addEventListener('mouseleave',function(){tip.style.display='none'});
+}
+function render(){
+  var d=DATA,days=d.days,S=function(ev){return days.map(function(x){return (d.daily[x]&&d.daily[x][ev])||0})};
+  var pay=days.map(function(x){return (d.payDaily[x]||0)/100});
+  var k=[[d.users.site,'Website visitors','all time'],[sum(S('visit')),'Website page views','last '+DAYS+' days'],[sum(S('apk')),'Android download clicks','last '+DAYS+' days'],[d.users.app,'App users','all devices, all time'],[d.active,'Active app users','last '+DAYS+' days'],[sum(S('case')),'Valuations created','last '+DAYS+' days'],[sum(S('xlsx')),'Excel reports','last '+DAYS+' days'],[d.payCount,'Paid reports','Razorpay, last '+DAYS+' days'],['₹'+fmt(d.payTotal/100),'Payments received','Razorpay, last '+DAYS+' days']];
+  $('kpis').innerHTML=k.map(function(x){return '<div class="k"><div class="v">'+(typeof x[0]==='number'?fmt(x[0]):esc(x[0]))+'</div><div class="l">'+esc(x[1])+'</div><div class="d">'+esc(x[2])+'</div></div>'}).join('');
+  bars($('c-x'),days,S('xlsx'),'#008a78');$('s-x').textContent='Total '+fmt(sum(S('xlsx')))+' · today '+fmt(S('xlsx')[days.length-1]);
+  bars($('c-v'),days,S('visit'),'#008a78');$('s-v').textContent='Total '+fmt(sum(S('visit')))+' · today '+fmt(S('visit')[days.length-1]);
+  bars($('c-c'),days,S('case'),'#008a78');$('s-c').textContent='Total '+fmt(sum(S('case')))+' · today '+fmt(S('case')[days.length-1]);
+  bars($('c-p'),days,pay,'#b5731a','₹');$('s-p').textContent='Total ₹'+fmt(sum(pay))+' · '+fmt(d.payCount)+' payments';
+  var mx=Math.max(1,Math.max.apply(null,d.devices.map(function(x){return x.users})));
+  $('dev').innerHTML='<tr><th>Device</th><th style="text-align:left;width:40%">Users</th><th>Active</th><th>Opens</th><th>Valuations</th><th>Excel</th></tr>'+d.devices.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td style="text-align:left"><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="width:'+Math.round(x.users/mx*100)+'%;min-width:'+(x.users?2:0)+'px"></div><span>'+fmt(x.users)+'</span></div></td><td>'+fmt(x.active)+'</td><td>'+fmt(x.open)+'</td><td>'+fmt(x.case)+'</td><td>'+fmt(x.xlsx)+'</td></tr>'}).join('');
+  var st=d.status;$('status').innerHTML='<table><tr><td>Payments</td><td><span class="pill '+(st.mode==='live'?'ok':'warn')+'">'+esc(st.mode==='live'?'Live mode':st.mode==='test'?'Test mode':'Not set up')+'</span></td></tr><tr><td>Price per Excel report</td><td>₹'+fmt(st.amount/100)+'</td></tr><tr><td>Launch offer (free Excel)</td><td><span class="pill '+(st.offerOn?'ok':'warn')+'">'+(st.offerOn?'On till 7 Dec 2026':'Ended 7 Dec 2026')+'</span></td></tr><tr><td>Counting since</td><td>'+esc(st.since||'—')+'</td></tr><tr><td>Today (India)</td><td>'+esc(st.today)+'</td></tr></table>';
+  $('pay').innerHTML='<tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th><th>Case ref</th><th>Payment ID</th></tr>'+(d.payments.length?d.payments.map(function(p){return '<tr><td>'+esc(p.date)+'</td><td>₹'+fmt(p.amount/100)+'</td><td>'+esc(p.method)+'</td><td><span class="pill '+(p.status==='captured'?'ok':'warn')+'">'+esc(p.status)+'</span></td><td>'+esc(p.ref)+'</td><td class="muted">'+esc(p.id)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="muted">'+esc(d.payError||'No payments in this period')+'</td></tr>');
+  var ev=[['visit','Page views'],['apk','APK clicks'],['open','App opens'],['case','Valuations'],['xlsx','Excel'],['paid','Paid']];
+  $('daily').innerHTML='<tr><th>Date</th>'+ev.map(function(e){return '<th>'+e[1]+'</th>'}).join('')+'<th>₹ received</th></tr>'+days.slice().reverse().map(function(x,i){var j=days.length-1-i;return '<tr><td>'+x.split('-').reverse().join('/')+'</td>'+ev.map(function(e){return '<td>'+fmt((d.daily[x]&&d.daily[x][e[0]])||0)+'</td>'}).join('')+'<td>'+fmt(pay[j])+'</td></tr>'}).join('');
+  $('upd').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+if(KEY)load().catch(function(){try{sessionStorage.removeItem('jkAdm')}catch(e){}KEY=''});
+})();
+</script></body></html>

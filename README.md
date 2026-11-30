@@ -36,4 +36,4 @@ Whenever `index.html` changes, copy it to `docs/app/index.html` and bump `CACHE`
 ## Usage counter
 The website and the app send anonymous counts to the Cloudflare Worker (`POST /hit`).
 Cloudflare setup: create a D1 database, bind it to the Worker as `DB`, add a secret `STATS_KEY`.
-View the numbers at `https://jk-rent-pay.ubaidmushtaqmir.workers.dev/stats?key=<STATS_KEY>`.
+Management dashboard: `https://jk-rent-pay.ubaidmushtaqmir.workers.dev/admin` (sign in with STATS_KEY). Source of the page: worker/admin.html (embedded in worker.js as ADMIN_HTML).
