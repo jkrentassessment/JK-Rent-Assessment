@@ -165,6 +165,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 const PAY={free:true,upi:'yourupiid',name:'JK Rent Assessment',amount:10,freeUntil:'2026-12-07T23:59:59+05:30', /* launch offer: Excel free till this time */
   worker:'https://jk-rent-pay.ubaidmushtaqmir.workers.dev'   /* Razorpay helper URL, e.g. https://jk-rent-pay.yourname.workers.dev  (blank = plain UPI with transaction ID) */
 };
+/* ======== Android in-app updates: the installed app loads the newest copy from the website (docs/android) ======== */
+const APP_BUILD=2026120101; /* bump on every release, together with docs/android/version.json */
+const OTA_URL='https://jkrentassessment.github.io/JK-Rent-Assessment/android/';
+const OTA_ON=!PAY.free&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+if(OTA_ON){let oc=null;try{oc=JSON.parse(localStorage.getItem('jkOta')||'null')}catch(e){}
+  if(oc&&oc.build>APP_BUILD&&String(localStorage.getItem('jkOtaTry'))===String(oc.build)){localStorage.removeItem('jkOta');localStorage.removeItem('jkOtaTry');oc=null} /* last update failed to start: fall back to the built-in version */
+  if(oc&&oc.build>APP_BUILD&&oc.html&&window.__otaFrom!==oc.build){window.__otaFrom=oc.build;localStorage.setItem('jkOtaTry',oc.build);setTimeout(()=>{document.open();document.write(oc.html);document.close()},0);throw new Error('Loading updated app '+oc.build)}}
+async function otaCheck(){if(!OTA_ON||!navigator.onLine)return;try{
+  const j=await (await fetch(OTA_URL+'version.json?t='+Date.now(),{cache:'no-store'})).json();if(!(+j.build>APP_BUILD))return;
+  let oc=null;try{oc=JSON.parse(localStorage.getItem('jkOta')||'null')}catch(e){}if(oc&&oc.build>=+j.build)return;
+  const h=await (await fetch(OTA_URL+'index.html?t='+Date.now(),{cache:'no-store'})).text();if(!h.includes('const APP_BUILD='+(+j.build)+';')||!/<\/html>\s*$/.test(h))return;
+  localStorage.setItem('jkOta',JSON.stringify({build:+j.build,html:h}));
+  sheet('App updated','<p>A new version of J&amp;K Rent Assessment has been downloaded'+(j.note?':</p><p class="mut">'+esc(j.note)+'</p>':'.</p>')+'<p class="mut">Your cases are kept. Restart now to use it, or it will open next time.</p>',()=>{location.reload();return false},'Restart now')}catch(e){}}
+
 /* =================================================================== */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -389,7 +403,7 @@ function rzpSheet(c,fmt){const out=()=>fmt==='pdf'?doPdf(c):doXlsx(c);
   sheet('Developer fee',`<div class="payamt"><span>Developer fee</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. The ₹${+PAY.amount} token amount is intended only for publishing the app on the Play Store / App Store, not for generating revenue, and unlocks the Excel and PDF reports for this case (${esc(c.applicant||'')}).</small></div>
    <p class="mut" style="text-align:center;margin:14px 0 6px">Pay securely with UPI, cards or netbanking through Razorpay.</p><p class="note" id="rzpMsg" style="text-align:center"></p>`,
   async()=>{const btn=$('#shS'),msg=$('#rzpMsg');btn.disabled=true;btn.textContent='Opening…';msg.style.color='';msg.textContent='';
-    try{const [o]=await Promise.all([wpost('/order',{ref:payRef(c)}),loadRzp()]);
+    try{const [o]=await Promise.all([wpost('/order',{ref:payRef(c),v:APP_BUILD}),loadRzp()]);
       await new Promise((resolve,reject)=>{let done=false;
         const rz=new window.Razorpay({key:o.key_id,amount:o.amount,currency:o.currency,order_id:o.order_id,name:'J&K Rent Assessment',description:'Token of appreciation · '+payRef(c),
           notes:{ref:payRef(c)},theme:{color:'#14524c'},webview_intent:true,
@@ -839,7 +853,7 @@ $('#impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   for(const r of recs)await saveR(r);if(j.cfg){VCFG={...VCFG0,...j.cfg};ls.set('valcfg',VCFG)}go('');toast(`Restored ${recs.length} cases`)}catch(err){toast('Restore failed: '+err.message)}};
 if(!isNative()&&'serviceWorker' in navigator&&location.protocol==='https:'&&/\/app\/?/.test(location.pathname)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
 (async()=>{await openDB();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  S.R=await db.all();await vSeed();route();track('open')})();
+  S.R=await db.all();await vSeed();route();track('open');try{localStorage.removeItem('jkOtaTry')}catch(e){}setTimeout(otaCheck,4000)})();
 
 }
 </script>

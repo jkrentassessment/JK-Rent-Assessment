@@ -167,6 +167,8 @@ export default {
     try { body = await req.json(); } catch (e) { return json({ ok: false, error: 'Bad request' }, 400); }
 
     if (req.method === 'POST' && url.pathname === '/order') {
+      // apps older than the self-updating version send no "v": ask them to update once
+      if (!body.v && env.REQUIRE_UPDATE !== 'off') return json({ ok: false, error: 'A new version of the app is available. Please download it from jkrentassessment.github.io/JK-Rent-Assessment and try again.' }, 426);
       const amount = parseInt(env.AMOUNT_PAISE || '1000', 10);
       const ref = String(body.ref || '').replace(/[^\w\-]/g, '').slice(0, 30) || 'JKRA';
       const r = await rzp(env, '/orders', { method: 'POST', body: JSON.stringify({ amount, currency: 'INR', receipt: ref, notes: { app: 'J&K Rent Assessment', ref } }) });

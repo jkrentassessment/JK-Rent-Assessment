@@ -37,3 +37,10 @@ Whenever `index.html` changes, copy it to `docs/app/index.html` and bump `CACHE`
 The website and the app send anonymous counts to the Cloudflare Worker (`POST /hit`).
 Cloudflare setup: create a D1 database, bind it to the Worker as `DB`, add a secret `STATS_KEY`.
 Management dashboard: `https://jk-rent-pay.ubaidmushtaqmir.workers.dev/admin` (sign in with STATS_KEY). Source of the page: worker/admin.html (embedded in worker.js as ADMIN_HTML).
+
+## Android in-app updates
+Installed Android apps (from v2026120101 on) update themselves from `docs/android/`.
+On every release: bump `APP_BUILD` in index.html, copy index.html to `docs/android/index.html`,
+and set the same number in `docs/android/version.json` (optional `note` is shown to users).
+The Play Store build (free) never self-updates. Apps older than this send no version on payment;
+the Worker asks them to download the new APK once (set `REQUIRE_UPDATE=off` on the Worker to disable).
