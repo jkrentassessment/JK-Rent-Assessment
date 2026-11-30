@@ -32,3 +32,8 @@ Your data stays on the phone, so use **Settings → Export backup** regularly.
 ## iPhone web app
 The iPhone version is the same app served from `docs/app/` on GitHub Pages: https://jkrentassessment.github.io/JK-Rent-Assessment/app/
 Whenever `index.html` changes, copy it to `docs/app/index.html` and bump `CACHE` in `docs/app/sw.js` so phones pick up the update.
+
+## Usage counter
+The website and the app send anonymous counts to the Cloudflare Worker (`POST /hit`).
+Cloudflare setup: create a D1 database, bind it to the Worker as `DB`, add a secret `STATS_KEY`.
+View the numbers at `https://jk-rent-pay.ubaidmushtaqmir.workers.dev/stats?key=<STATS_KEY>`.

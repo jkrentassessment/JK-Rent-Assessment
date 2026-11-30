@@ -183,7 +183,7 @@ function openDB(){return new Promise(res=>{try{const r=indexedDB.open('jkrent',1
 function rq(mode,fn){return new Promise((res,rej)=>{const t=idb.transaction('recs',mode);const q=fn(t.objectStore('recs'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
 const db={all:async()=>idb?rq('readonly',s=>s.getAll()):[...mem.values()],put:async v=>{if(idb)return rq('readwrite',s=>s.put(v));mem.set(v.id,v)},del:async id=>{if(idb)return rq('readwrite',s=>s.delete(id));mem.delete(id)}};
 const S={R:[],view:'val',vc:null,vs:null};
-async function saveR(r){r.updated=Date.now();await db.put(r);const i=S.R.findIndex(x=>x.id===r.id);i<0?S.R.push(r):S.R[i]=r}
+async function saveR(r){r.updated=Date.now();await db.put(r);const i=S.R.findIndex(x=>x.id===r.id);i<0?S.R.push(r):S.R[i]=r;if(i<0&&r.structures)track('case')}
 async function delR(id){await db.del(id);S.R=S.R.filter(x=>x.id!==id)}
 
 /* ---------- ui helpers ---------- */
@@ -394,7 +394,7 @@ function rzpSheet(c){
         const rz=new window.Razorpay({key:o.key_id,amount:o.amount,currency:o.currency,order_id:o.order_id,name:'J&K Rent Assessment',description:'Token of appreciation · '+payRef(c),
           notes:{ref:payRef(c)},theme:{color:'#14524c'},webview_intent:true,
           handler:async resp=>{done=true;try{msg.textContent='Confirming…';const v=await wpost('/verify',{order_id:resp.razorpay_order_id,payment_id:resp.razorpay_payment_id,signature:resp.razorpay_signature});
-              await saveR({id:uid(),type:'pay',via:'razorpay',caseId:c.id,applicant:c.applicant,ref:payRef(c),utr:v.payment_id,order:resp.razorpay_order_id,amount:+PAY.amount,date:today(),time:new Date().toISOString()});resolve()}catch(e){reject(e)}},
+              await saveR({id:uid(),type:'pay',via:'razorpay',caseId:c.id,applicant:c.applicant,ref:payRef(c),utr:v.payment_id,order:resp.razorpay_order_id,amount:+PAY.amount,date:today(),time:new Date().toISOString()});track('paid');resolve()}catch(e){reject(e)}},
           modal:{ondismiss:()=>{if(!done)reject(Error('Cancelled'))}}});
         rz.on('payment.failed',r=>{done=true;reject(Error((r&&r.error&&r.error.description)||'Payment failed'))});rz.open()});
       closeSheet();toast('Thank you! Preparing Excel…');setTimeout(()=>{render();doXlsx(c)},200)}
@@ -404,10 +404,15 @@ function rzpSheet(c){
 
 /* ---------- download fee (UPI) ---------- */
 const payOf=c=>S.R.find(r=>r.type==='pay'&&r.caseId===c.id);
+/* anonymous usage counter: sends only an event name, device type and a random id (no names or case data) */
+const TRK=PAY.worker?PAY.worker.replace(/\/$/,'')+'/hit':'';
+function trkId(){try{let v=localStorage.getItem('jkUid');if(!v){v=(Date.now().toString(36)+Math.random().toString(36).slice(2,10)).slice(0,20);localStorage.setItem('jkUid',v)}return v}catch(e){return 'anon0000'}}
+function trkP(){if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return 'android';const u=navigator.userAgent||'';if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return 'ios';if(/Android|Mobile/.test(u))return 'mobileweb';return 'desktop'}
+function track(ev){if(!TRK)return;try{const b=JSON.stringify({ev,p:trkP(),id:trkId()});if(navigator.sendBeacon&&navigator.sendBeacon(TRK,new Blob([b],{type:'text/plain'})))return;fetch(TRK,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(e){}}
 const payRef=c=>'JKRA-'+c.id.slice(-6).toUpperCase();
 const launchFree=()=>!!PAY.freeUntil&&Date.now()<Date.parse(PAY.freeUntil);
 const upiLink=c=>`upi://pay?pa=${PAY.upi.replace(/[^\w.@-]/g,'')}&pn=${encodeURIComponent(PAY.name)}&am=${(+PAY.amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Excel '+payRef(c))}`;
-function doXlsx(c){try{saveFile(`Valuation_${(c.applicant||'case').replace(/\s+/g,'_')}_${c.date||today()}.xlsx`,vXlsx(c))}catch(err){toast('Excel failed: '+err.message)}}
+function doXlsx(c){track('xlsx');try{saveFile(`Valuation_${(c.applicant||'case').replace(/\s+/g,'_')}_${c.date||today()}.xlsx`,vXlsx(c))}catch(err){toast('Excel failed: '+err.message)}}
 function paySheet(c){
   if(PAY.worker)return rzpSheet(c);
   if(/yourupiid/.test(PAY.upi)){sheet('Not set up','<p>Excel download has not been set up in this copy of the app. Please contact the app developer.</p>');return}
@@ -706,7 +711,7 @@ $('#impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   for(const r of recs)await saveR(r);if(j.cfg){VCFG={...VCFG0,...j.cfg};ls.set('valcfg',VCFG)}go('');toast(`Restored ${recs.length} cases`)}catch(err){toast('Restore failed: '+err.message)}};
 if(!isNative()&&'serviceWorker' in navigator&&location.protocol==='https:'&&/\/app\/?/.test(location.pathname)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
 (async()=>{await openDB();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  S.R=await db.all();await vSeed();route()})();
+  S.R=await db.all();await vSeed();route();track('open')})();
 
 }
 </script>
