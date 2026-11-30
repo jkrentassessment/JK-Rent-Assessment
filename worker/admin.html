@@ -1,56 +1,135 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>JK Rent Assessment – Management</title>
+<meta name="theme-color" content="#0f4a44"><title>JK Rent Assessment – Management</title>
 <style>
-:root{--bg:#f4f1ea;--card:#fff;--ink:#17211f;--mut:#5b6663;--line:#e4ded2;--brand:#0f4a44;--g:#008a78;--o:#b5731a}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--brand);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{font-size:18px;margin:0;flex:1;min-width:200px}header small{display:block;font-weight:400;color:#cfe3dd;font-size:12px}
-header button{background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
-main{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}
-.seg button{border:0;background:none;padding:7px 12px;border-radius:8px;font:inherit;font-size:13px;color:var(--mut);cursor:pointer}
+:root{--bg:#f3f1ec;--card:#fff;--ink:#16201e;--mut:#5d6866;--line:#e6e1d6;--soft:#f7f5f0;--brand:#0f4a44;--g:#008a78;--o:#b5731a;--up:#11683b;--dn:#a3261b}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button{font:inherit;cursor:pointer}a{color:var(--brand)}
+.top{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 18px;flex-wrap:wrap}
+.logo{width:34px;height:34px;border-radius:10px;background:#f2b53c;color:#1b1b1b;display:grid;place-items:center;font-weight:800;font-size:13px}
+.ttl{flex:1;min-width:160px;line-height:1.2}.ttl b{font-size:16px;display:block}.ttl small{color:#bfe0d9;font-size:12px}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#d7ece7;background:#ffffff14;border:1px solid #ffffff2a;padding:6px 10px;border-radius:99px}
+.dot{width:8px;height:8px;border-radius:50%;background:#7fd8c4;box-shadow:0 0 0 3px #7fd8c433}.dot.off{background:#c9c9c9;box-shadow:none}
+.tbtn{background:#ffffff18;color:#fff;border:1px solid #ffffff38;border-radius:9px;padding:7px 11px;font-size:13px;min-height:36px}.tbtn:hover{background:#ffffff28}
+.wrap{display:flex;max-width:1320px;margin:0 auto}
+nav.side{width:210px;flex:none;padding:18px 10px;position:sticky;top:56px;align-self:flex-start}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;color:var(--mut);font-weight:600;min-height:44px}
+nav.side button svg{width:18px;height:18px;flex:none}
+nav.side button.on{background:var(--card);color:var(--brand);box-shadow:0 0 0 1px var(--line)}
+nav.side button:hover:not(.on){background:#ffffff90}
+main{flex:1;min-width:0;padding:18px 18px 60px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar h1{font-size:20px;margin:0;flex:1;min-width:140px}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:11px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:8px;font-size:13px;color:var(--mut);min-height:34px}
 .seg button.on{background:var(--brand);color:#fff}
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.k .v{font-size:28px;font-weight:700;letter-spacing:-.5px}.k .l{font-size:13px;color:var(--mut);margin-top:2px}.k .d{font-size:12px;color:var(--mut);margin-top:6px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px;margin-top:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
-.card h2{font-size:15px;margin:0 0 2px}.card p.s{font-size:12px;color:var(--mut);margin:0 0 10px}
-.chart{position:relative}.chart svg{display:block;width:100%;height:200px;overflow:visible}
-.tip{position:absolute;pointer-events:none;background:#17211f;color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
-table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600;font-size:12px}
-.tw{overflow-x:auto}
-.bar{height:10px;border-radius:0 4px 4px 0;background:var(--g)}
-.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
-.ok{color:#11683b;border-color:#bfe3cc;background:#eefaf2}.warn{color:#8a4b00;border-color:#f0d9b5;background:#fff7ea}
-.links a{display:inline-block;margin:0 8px 8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--brand);text-decoration:none;font-size:13px;font-weight:600}
-#login{max-width:360px;margin:80px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
-#login h2{margin:0 0 6px}#login p{color:var(--mut);font-size:14px;margin:0 0 14px}
-#login input{width:100%;padding:11px 12px;border:1px solid #cfc8ba;border-radius:10px;font:inherit;font-size:16px}
-#login button{margin-top:10px;width:100%;padding:11px;border:0;border-radius:10px;background:var(--brand);color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
-.err{color:#a3261b;font-size:13px;margin-top:8px;min-height:16px}
-.muted{color:var(--mut);font-size:12px}
+.grid{display:grid;gap:12px}.g4{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.card h2{font-size:15px;margin:0}.card .s{font-size:12px;color:var(--mut);margin:3px 0 12px}
+.ch{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}.ch>div:first-child{flex:1;min-width:150px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.k .l{font-size:12.5px;color:var(--mut);font-weight:600}.k .v{font-size:28px;font-weight:750;letter-spacing:-.6px;line-height:1.15}
+.k .f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;min-height:24px}.k .n{font-size:12px;color:var(--mut)}
+.chip{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.chip.up{color:var(--up);background:#e9f7ef}.chip.dn{color:var(--dn);background:#fdeceb}.chip.eq{color:var(--mut);background:var(--soft)}
+.spark{width:84px;height:24px;flex:none}
+.today{background:var(--brand);color:#fff;border:0}.today h2{color:#fff}.today .s{color:#bfe0d9;margin:3px 0 0}
+.today .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-top:12px}
+.today .t b{display:block;font-size:24px;font-weight:750}.today .t span{font-size:12px;color:#bfe0d9}
+.chart{position:relative}.chart svg{display:block;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#16201e;color:#fff;font-size:12px;line-height:1.35;padding:6px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-100%);display:none;z-index:3}
+.funnel .st{display:grid;grid-template-columns:130px 1fr 64px;align-items:center;gap:10px;margin:9px 0}
+.funnel .lab{font-size:13px;font-weight:600}.funnel .lab small{display:block;color:var(--mut);font-weight:500;font-size:11.5px}
+.funnel .tr{height:26px;background:var(--soft);border-radius:0 6px 6px 0}.funnel .fill{height:100%;background:var(--g);border-radius:0 6px 6px 0;min-width:2px}
+.funnel .val{text-align:right;font-weight:700}
+.heat{display:grid;grid-template-columns:34px repeat(24,minmax(0,1fr));gap:2px;font-size:11px;color:var(--mut)}
+.heat .c{aspect-ratio:1/1;border-radius:3px;min-height:9px}.heat .hl{text-align:center;font-size:10px}
+.legend{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mut);margin-top:10px;flex-wrap:wrap}.legend i{display:inline-block;width:16px;height:10px;border-radius:2px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600;font-size:12px;background:var(--soft);position:sticky;top:0}
+.tw{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:12px}
+.hb{display:flex;align-items:center;gap:8px}.hb .b{height:12px;background:var(--g);border-radius:0 4px 4px 0;min-width:2px}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);font-weight:600}
+.ok{color:#11683b;border-color:#bfe3cc;background:#eefaf2}.warn{color:#8a4b00;border-color:#f0d9b5;background:#fff7ea}.bad{color:#a3261b;border-color:#f3c8c4;background:#fdeceb}
+.kv{display:grid;grid-template-columns:1fr auto;font-size:13.5px}.kv>div{padding:9px 0;border-bottom:1px solid var(--line)}.kv>div:nth-child(even){text-align:right}
+.links{display:flex;flex-wrap:wrap;gap:8px}.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;text-decoration:none;font-size:13px;font-weight:600}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:600;min-height:44px}
+.empty{color:var(--mut);font-size:13px;padding:30px 8px;text-align:center}.note{font-size:12px;color:var(--mut)}
+#login{max-width:380px;margin:9vh auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px}
+#login h2{margin:0 0 6px;font-size:20px}#login p{color:var(--mut);margin:0 0 16px}
+#login input{width:100%;padding:12px;border:1px solid #cfc8ba;border-radius:11px;font:inherit;font-size:16px;margin-top:6px}
+#login .btn{width:100%;margin-top:12px;font-size:15px}.err{color:var(--dn);font-size:13px;margin-top:8px;min-height:16px}
+@media(max-width:860px){.wrap{display:block}nav.side{top:0;position:sticky;z-index:4;width:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.side button{width:auto;white-space:nowrap;padding:8px 12px}main{padding:14px 12px 50px}.funnel .st{grid-template-columns:96px 1fr 54px}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.k{padding:12px}.k .f{flex-direction:column;align-items:flex-start}.spark{width:100%}.k .v{font-size:24px}.top{padding:10px 12px;position:static}.ttl small{display:none}}
 </style></head><body>
-<header><h1>JK Rent Assessment<small>Management dashboard</small></h1><button id="refresh" hidden>Refresh</button><button id="logout" hidden>Log out</button></header>
-<div id="login"><h2>Sign in</h2><p>Enter your dashboard password (STATS_KEY).</p><form id="lf"><label for="pw" class="muted">Password</label><input id="pw" type="password" autocomplete="current-password" required><button type="submit">Open dashboard</button><div class="err" id="lerr"></div></form></div>
-<main id="app" hidden>
-<div class="row"><div class="seg" id="range"><button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button></div><span class="muted" id="upd"></span></div>
-<div class="kpis" id="kpis"></div>
-<div class="grid2">
-<div class="card"><h2>Excel reports per day</h2><p class="s" id="s-x"></p><div class="chart" id="c-x"></div></div>
-<div class="card"><h2>Website visits per day</h2><p class="s" id="s-v"></p><div class="chart" id="c-v"></div></div>
-<div class="card"><h2>Valuations created per day</h2><p class="s" id="s-c"></p><div class="chart" id="c-c"></div></div>
-<div class="card"><h2>Payments received per day (₹)</h2><p class="s" id="s-p"></p><div class="chart" id="c-p"></div></div>
+<header class="top"><div class="logo" aria-hidden="true">JK</div><div class="ttl"><b>JK Rent Assessment</b><small>Management dashboard</small></div>
+<span class="live" id="live" hidden><span class="dot" id="ldot"></span><span id="ltxt">—</span></span>
+<button class="tbtn" id="auto" hidden aria-pressed="true">Auto-refresh: On</button><button class="tbtn" id="refresh" hidden>Refresh</button><button class="tbtn" id="logout" hidden>Log out</button></header>
+
+<div id="login"><h2>Sign in</h2><p>Enter your dashboard password (STATS_KEY).</p><form id="lf"><label for="pw" class="note">Password</label><input id="pw" type="password" autocomplete="current-password" required><button class="btn" type="submit">Open dashboard</button><div class="err" id="lerr" role="alert"></div></form></div>
+
+<div class="wrap" id="app" hidden>
+<nav class="side" id="nav" aria-label="Sections">
+<button data-p="ov" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
+<button data-p="us"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Usage</button>
+<button data-p="pa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Payments</button>
+<button data-p="ur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.6c1.9.7 3.1 2.6 3.5 5.4"/></svg>Users</button>
+<button data-p="da"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Data</button>
+<button data-p="se"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>App status</button>
+</nav>
+<main>
+<div class="bar"><h1 id="ptitle">Overview</h1><div class="seg" id="range" role="group" aria-label="Period"><button data-d="1">Today</button><button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button></div></div>
+
+<section class="pg" id="pg-ov">
+<div class="card today"><h2>Today so far</h2><p class="s" id="tnow"></p><div class="row" id="trow"></div></div>
+<div class="grid g4" id="kpis" style="margin-top:12px"></div>
+<div class="grid g2" style="margin-top:12px">
+<div class="card"><div class="ch"><div><h2>Today by hour</h2><p class="s">India time · tap a bar for details</p></div><div class="seg" id="hsel" role="group" aria-label="Hourly measure"><button data-e="all" class="on">All</button><button data-e="visit">Visits</button><button data-e="open">Opens</button><button data-e="xlsx">Excel</button></div></div><div class="chart" id="c-hr"></div></div>
+<div class="card"><h2>Busiest hours</h2><p class="s">All activity · last 7 days × hour of day</p><div id="heat"></div></div>
 </div>
-<div class="grid2">
-<div class="card"><h2>Users by device</h2><p class="s">All time · active = used in the period</p><div class="tw"><table id="dev"></table></div></div>
-<div class="card"><h2>App status</h2><p class="s">Live settings</p><div id="status"></div></div>
+<div class="grid g2" style="margin-top:12px">
+<div class="card funnel"><h2>From visit to report</h2><p class="s">Selected period · % of new website visitors</p><div id="fun"></div></div>
+<div class="card"><h2>Excel reports per day</h2><p class="s" id="s-ox"></p><div class="chart" id="c-ox"></div></div>
 </div>
-<div class="card" style="margin-top:12px"><h2>Recent payments</h2><p class="s">From Razorpay · latest 20</p><div class="tw"><table id="pay"></table></div></div>
-<div class="card" style="margin-top:12px"><h2>Daily table</h2><p class="s">Every count, per day</p><div class="tw"><table id="daily"></table></div></div>
-<div class="card" style="margin-top:12px"><h2>Quick links</h2><div class="links" style="margin-top:8px">
+</section>
+
+<section class="pg" id="pg-us" hidden>
+<div class="grid g2">
+<div class="card"><h2>Website page views</h2><p class="s" id="s-v"></p><div class="chart" id="c-v"></div></div>
+<div class="card"><h2>Android download clicks</h2><p class="s" id="s-a"></p><div class="chart" id="c-a"></div></div>
+<div class="card"><h2>App opens</h2><p class="s" id="s-o"></p><div class="chart" id="c-o"></div></div>
+<div class="card"><h2>Valuations created</h2><p class="s" id="s-c"></p><div class="chart" id="c-c"></div></div>
+<div class="card"><h2>Excel reports</h2><p class="s" id="s-x"></p><div class="chart" id="c-x"></div></div>
+<div class="card"><h2>Engagement</h2><p class="s">Selected period</p><div id="ratio"></div></div>
+</div>
+</section>
+
+<section class="pg" id="pg-pa" hidden>
+<div class="grid g4" id="pk"></div>
+<div class="grid g2" style="margin-top:12px">
+<div class="card"><h2>Money received per day</h2><p class="s" id="s-p"></p><div class="chart" id="c-p"></div></div>
+<div class="card"><h2>Payment methods</h2><p class="s">Successful payments · selected period</p><div id="meth"></div></div>
+</div>
+<div class="card" style="margin-top:12px"><h2>Recent payments</h2><p class="s">From Razorpay · latest 25 in period</p><div class="tw"><table id="pay"></table></div></div>
+</section>
+
+<section class="pg" id="pg-ur" hidden>
+<div class="grid g4" id="uk"></div>
+<div class="grid g2" style="margin-top:12px">
+<div class="card"><h2>New app users per day</h2><p class="s" id="s-nu"></p><div class="chart" id="c-nu"></div></div>
+<div class="card"><h2>New website visitors per day</h2><p class="s" id="s-ns"></p><div class="chart" id="c-ns"></div></div>
+</div>
+<div class="card" style="margin-top:12px"><h2>By device</h2><p class="s">Users all time · active = used in selected period · other counts all time</p><div class="tw"><table id="dev"></table></div></div>
+</section>
+
+<section class="pg" id="pg-da" hidden>
+<div class="card"><div class="ch"><div><h2>Daily figures</h2><p class="s">Every count per day for the selected period</p></div><button class="btn" id="csv">Download CSV</button></div><div class="tw"><table id="daily"></table></div></div>
+</section>
+
+<section class="pg" id="pg-se" hidden>
+<div class="grid g2">
+<div class="card"><h2>App status</h2><p class="s">Live settings on the payment server</p><div class="kv" id="status"></div></div>
+<div class="card"><h2>Quick links</h2><p class="s">Open in a new tab</p><div class="links">
 <a href="https://jkrentassessment.github.io/JK-Rent-Assessment/" target="_blank" rel="noopener">Website</a>
 <a href="https://jkrentassessment.github.io/JK-Rent-Assessment/app/" target="_blank" rel="noopener">Web app</a>
 <a href="https://github.com/jkrentassessment/JK-Rent-Assessment/releases" target="_blank" rel="noopener">APK releases</a>
@@ -58,51 +137,135 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 6px;b
 <a href="https://dashboard.razorpay.com/app/payments" target="_blank" rel="noopener">Razorpay payments</a>
 <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a>
 </div></div>
+</div>
+</section>
 </main>
+</div>
 <script>
 (function(){
-var KEY='',DAYS=30,DATA=null;var $=function(id){return document.getElementById(id)};
-var fmt=function(n){return Number(n||0).toLocaleString('en-IN')};
+var PER='',KEY='',DAYS=30,D=null,PAGE='ov',HSEL='all',timer=null,AUTO=true;
+var $=function(id){return document.getElementById(id)};
+var fmt=function(n){return Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:1})};
 var esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var sum=function(a){return a.reduce(function(s,x){return s+x},0)};
+var dmy=function(s){return String(s).split('-').reverse().join('/')};
+var G='#008a78',O='#b5731a';
+var TITLES={ov:'Overview',us:'Usage',pa:'Payments',ur:'Users',da:'Data',se:'App status'};
+var EVN={visit:'Page views',apk:'APK clicks',open:'App opens',case:'Valuations',xlsx:'Excel reports',paid:'Paid reports'};
+var hr12=function(x){return (x%12||12)+(x<12?' am':' pm')};
+var hrS=function(i){return i===0?'12a':i<12?i+'a':i===12?'12p':(i-12)+'p'};
 try{KEY=sessionStorage.getItem('jkAdm')||''}catch(e){}
-function load(){$('upd').textContent='Loading…';return fetch('api/stats?days='+DAYS,{headers:{'X-Key':KEY},cache:'no-store'}).then(function(r){if(r.status===403)throw new Error('Wrong password');if(!r.ok)throw new Error('Server error '+r.status);return r.json()}).then(function(d){DATA=d;show();render()})}
-function show(){$('login').hidden=true;$('app').hidden=false;$('refresh').hidden=false;$('logout').hidden=false}
-$('lf').onsubmit=function(e){e.preventDefault();KEY=$('pw').value.trim();$('lerr').textContent='';load().then(function(){try{sessionStorage.setItem('jkAdm',KEY)}catch(e){}}).catch(function(err){$('lerr').textContent=err.message})};
+try{var p0=location.hash.slice(1);if(TITLES[p0])PAGE=p0}catch(e){}
+
+function load(){return fetch('api/stats?days='+DAYS,{headers:{'X-Key':KEY},cache:'no-store'}).then(function(r){if(r.status===403)throw new Error('Wrong password');if(!r.ok)throw new Error('Server error '+r.status);return r.json()}).then(function(d){D=d;show();render()})}
+function show(){$('login').hidden=true;$('app').hidden=false;['refresh','logout','auto','live'].forEach(function(i){$(i).hidden=false})}
+function schedule(){clearInterval(timer);if(AUTO)timer=setInterval(function(){if(!document.hidden)load().catch(function(){})},60000)}
+$('lf').onsubmit=function(e){e.preventDefault();KEY=$('pw').value.trim();$('lerr').textContent='';load().then(function(){try{sessionStorage.setItem('jkAdm',KEY)}catch(e){}schedule()}).catch(function(err){$('lerr').textContent=err.message})};
 $('logout').onclick=function(){try{sessionStorage.removeItem('jkAdm')}catch(e){}location.reload()};
-$('refresh').onclick=function(){load().catch(function(e){$('upd').textContent=e.message})};
-[].forEach.call(document.querySelectorAll('#range button'),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll('#range button'),function(x){x.classList.toggle('on',x===b)});DAYS=+b.dataset.d;load().catch(function(e){$('upd').textContent=e.message})}});
-function sum(a){return a.reduce(function(s,x){return s+x},0)}
-function bars(el,days,vals,color,unit){
-  var W=600,H=200,L=34,B=22,T=10,n=vals.length,max=Math.max(1,Math.max.apply(null,vals));
-  var nice=Math.pow(10,Math.floor(Math.log10(max)));var step=[1,2,5,10].map(function(m){return m*nice}).find(function(s){return max/s<=4})||nice*10;max=Math.ceil(max/step)*step;
-  var bw=(W-L)/n,g=Math.min(2,bw*0.2),s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(el.parentNode.querySelector('h2').textContent)+'">';
-  for(var y=0;y<=max;y+=step){var py=T+(H-B-T)*(1-y/max);s+='<line x1="'+L+'" x2="'+W+'" y1="'+py+'" y2="'+py+'" stroke="#e9e4da" stroke-width="1"/><text x="'+(L-6)+'" y="'+(py+4)+'" text-anchor="end" font-size="11" fill="#5b6663">'+fmt(y)+'</text>'}
-  vals.forEach(function(v,i){var x=L+i*bw+g/2,w=Math.max(1,bw-g),h=(H-B-T)*v/max,y=H-B-h;
-    if(v>0){var r=Math.min(4,w/2,h);s+='<path d="M'+x+' '+(H-B)+'V'+(y+r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'H'+(x+w-r)+'Q'+(x+w)+' '+y+' '+(x+w)+' '+(y+r)+'V'+(H-B)+'Z" fill="'+color+'"/>'}
+$('refresh').onclick=function(){$('ltxt').textContent='Refreshing…';load().catch(function(e){$('ltxt').textContent=e.message})};
+$('auto').onclick=function(){AUTO=!AUTO;this.textContent='Auto-refresh: '+(AUTO?'On':'Off');this.setAttribute('aria-pressed',AUTO);schedule()};
+function seg(id,cb){[].forEach.call($(id).querySelectorAll('button'),function(b){b.onclick=function(){[].forEach.call($(id).querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});cb(b)}})}
+seg('range',function(b){DAYS=+b.dataset.d;$('ltxt').textContent='Loading…';load().catch(function(e){$('ltxt').textContent=e.message})});
+seg('hsel',function(b){HSEL=b.dataset.e;if(D)hourly()});
+function go(p){PAGE=p;[].forEach.call($('nav').querySelectorAll('button'),function(x){x.classList.toggle('on',x.dataset.p===p);x.setAttribute('aria-current',x.dataset.p===p?'page':'false')});Object.keys(TITLES).forEach(function(k){$('pg-'+k).hidden=k!==p});$('ptitle').textContent=TITLES[p];try{history.replaceState(null,'','#'+p)}catch(e){}if(D)render()}
+[].forEach.call($('nav').querySelectorAll('button'),function(b){b.onclick=function(){go(b.dataset.p);window.scrollTo(0,0)}});
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(D)render()},150)});
+
+function S(ev){return D.days.map(function(x){return (D.daily[x]&&D.daily[x][ev])||0})}
+function delta(cur,prev){if(prev==null)return '';if(!prev&&!cur)return '<span class="chip eq">no change</span>';if(!prev)return '<span class="chip up">new</span>';var p=Math.round((cur-prev)/prev*100);return '<span class="chip '+(p>0?'up':p<0?'dn':'eq')+'" title="vs previous period: '+fmt(prev)+'">'+(p>0?'▲ ':p<0?'▼ ':'')+Math.abs(p)+'%</span>'}
+function spark(vals,color){if(!vals||vals.length<2||!Math.max.apply(null,vals))return '';var w=84,h=24,mx=Math.max.apply(null,vals);var pts=vals.map(function(v,i){return (i/(vals.length-1)*w).toFixed(1)+','+(h-2-(v/mx)*(h-4)).toFixed(1)}).join(' ');return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>'}
+function kpi(label,val,note,dl,sp){if(!dl&&/^vs /.test(note||''))note=PER;return '<div class="k"><div class="l">'+esc(label)+'</div><div class="v">'+val+'</div><div class="f"><span class="n">'+(dl?dl+' ':'')+'<span>'+esc(note||'')+'</span></span>'+(sp||'')+'</div></div>'}
+
+function bars(el,labels,vals,color,o){
+  o=o||{};var W=Math.max(260,el.clientWidth||600),H=o.h||210,L=42,R=8,B=24,T=12,n=vals.length,max=Math.max(1,Math.max.apply(null,vals));
+  var nice=Math.pow(10,Math.floor(Math.log10(max)));var step=[1,2,5,10].map(function(m){return m*nice}).filter(function(s){return max/s<=4})[0]||nice*10;if(step<1)step=1;max=Math.ceil(max/step)*step;
+  var bw=(W-L-R)/n,g=Math.max(1,Math.min(2,bw*0.18)),s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="'+esc(o.title||'chart')+'">';
+  for(var y=0;y<=max+1e-9;y+=step){var py=T+(H-B-T)*(1-y/max);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py+'" y2="'+py+'" stroke="#ece8df"/><text x="'+(L-7)+'" y="'+(py+4)+'" text-anchor="end" font-size="11" fill="#5d6866">'+(o.unit||'')+fmt(y)+'</text>'}
+  vals.forEach(function(v,i){var x=L+i*bw+g/2,w=Math.max(1,bw-g),h=(H-B-T)*v/max,yy=H-B-h;
+    if(v>0){var r=Math.min(4,w/2,h);s+='<path d="M'+x+' '+(H-B)+'V'+(yy+r)+'Q'+x+' '+yy+' '+(x+r)+' '+yy+'H'+(x+w-r)+'Q'+(x+w)+' '+yy+' '+(x+w)+' '+(yy+r)+'V'+(H-B)+'Z" fill="'+color+'"/>'}
     s+='<rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+(H-B-T)+'" fill="transparent" data-i="'+i+'"/>'});
-  var lab=[0,Math.floor((n-1)/2),n-1];lab.forEach(function(i){s+='<text x="'+(L+i*bw+bw/2)+'" y="'+(H-6)+'" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'" font-size="11" fill="#5b6663">'+days[i].slice(5).split('-').reverse().join('/')+'</text>'});
-  s+='<line x1="'+L+'" x2="'+W+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="#c9c2b4"/></svg><div class="tip"></div>';el.innerHTML=s;
+  var every=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-L)/56))));
+  for(var i=0;i<n;i+=every){var t=o.short?o.short(labels[i]):labels[i];if(t!=='')s+='<text x="'+(L+i*bw+bw/2)+'" y="'+(H-7)+'" text-anchor="middle" font-size="11" fill="#5d6866">'+esc(t)+'</text>'}
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="#cfc8ba"/></svg><div class="tip"></div>';el.innerHTML=s;
   var tip=el.querySelector('.tip'),svg=el.querySelector('svg');
-  svg.addEventListener('mousemove',function(e){var t=e.target;if(!t.dataset||t.dataset.i==null){tip.style.display='none';return}var i=+t.dataset.i,rb=svg.getBoundingClientRect();tip.style.display='block';tip.style.left=((L+i*bw+bw/2)/W*rb.width)+'px';tip.style.top=(T/H*rb.height+10)+'px';tip.textContent=days[i].split('-').reverse().join('/')+' · '+(unit||'')+fmt(vals[i])});
-  svg.addEventListener('mouseleave',function(){tip.style.display='none'});
+  function at(t){if(!t||!t.dataset||t.dataset.i==null){tip.style.display='none';return}var i=+t.dataset.i;tip.style.display='block';tip.style.left=Math.min(W-60,Math.max(60,L+i*bw+bw/2))+'px';tip.style.top=Math.max(30,T+(H-B-T)*(1-vals[i]/max)-6)+'px';tip.innerHTML='<b>'+esc(o.long?o.long(labels[i]):labels[i])+'</b><br>'+(o.unit||'')+fmt(vals[i])+(o.what?' '+esc(o.what):'')}
+  svg.addEventListener('mousemove',function(e){at(e.target)});svg.addEventListener('click',function(e){at(e.target)});svg.addEventListener('mouseleave',function(){tip.style.display='none'});
 }
+function daily(id,ev,color,what){var v=ev==='pay'?D.days.map(function(x){return (D.payDaily[x]||0)/100}):Array.isArray(ev)?ev:S(ev);
+  if(DAYS===1){$(id).innerHTML='<div class="empty">Pick 7, 30 or 90 days for a daily chart. Today’s detail is in Overview → Today by hour.</div>';return v}
+  bars($(id),D.days,v,color,{unit:ev==='pay'?'₹':'',what:what,short:function(s){return s.slice(8)+'/'+s.slice(5,7)},long:dmy,title:what});return v}
+
 function render(){
-  var d=DATA,days=d.days,S=function(ev){return days.map(function(x){return (d.daily[x]&&d.daily[x][ev])||0})};
-  var pay=days.map(function(x){return (d.payDaily[x]||0)/100});
-  var k=[[d.users.site,'Website visitors','all time'],[sum(S('visit')),'Website page views','last '+DAYS+' days'],[sum(S('apk')),'Android download clicks','last '+DAYS+' days'],[d.users.app,'App users','all devices, all time'],[d.active,'Active app users','last '+DAYS+' days'],[sum(S('case')),'Valuations created','last '+DAYS+' days'],[sum(S('xlsx')),'Excel reports','last '+DAYS+' days'],[d.payCount,'Paid reports','Razorpay, last '+DAYS+' days'],['₹'+fmt(d.payTotal/100),'Payments received','Razorpay, last '+DAYS+' days']];
-  $('kpis').innerHTML=k.map(function(x){return '<div class="k"><div class="v">'+(typeof x[0]==='number'?fmt(x[0]):esc(x[0]))+'</div><div class="l">'+esc(x[1])+'</div><div class="d">'+esc(x[2])+'</div></div>'}).join('');
-  bars($('c-x'),days,S('xlsx'),'#008a78');$('s-x').textContent='Total '+fmt(sum(S('xlsx')))+' · today '+fmt(S('xlsx')[days.length-1]);
-  bars($('c-v'),days,S('visit'),'#008a78');$('s-v').textContent='Total '+fmt(sum(S('visit')))+' · today '+fmt(S('visit')[days.length-1]);
-  bars($('c-c'),days,S('case'),'#008a78');$('s-c').textContent='Total '+fmt(sum(S('case')))+' · today '+fmt(S('case')[days.length-1]);
-  bars($('c-p'),days,pay,'#b5731a','₹');$('s-p').textContent='Total ₹'+fmt(sum(pay))+' · '+fmt(d.payCount)+' payments';
-  var mx=Math.max(1,Math.max.apply(null,d.devices.map(function(x){return x.users})));
-  $('dev').innerHTML='<tr><th>Device</th><th style="text-align:left;width:40%">Users</th><th>Active</th><th>Opens</th><th>Valuations</th><th>Excel</th></tr>'+d.devices.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td style="text-align:left"><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="width:'+Math.round(x.users/mx*100)+'%;min-width:'+(x.users?2:0)+'px"></div><span>'+fmt(x.users)+'</span></div></td><td>'+fmt(x.active)+'</td><td>'+fmt(x.open)+'</td><td>'+fmt(x.case)+'</td><td>'+fmt(x.xlsx)+'</td></tr>'}).join('');
-  var st=d.status;$('status').innerHTML='<table><tr><td>Payments</td><td><span class="pill '+(st.mode==='live'?'ok':'warn')+'">'+esc(st.mode==='live'?'Live mode':st.mode==='test'?'Test mode':'Not set up')+'</span></td></tr><tr><td>Price per Excel report</td><td>₹'+fmt(st.amount/100)+'</td></tr><tr><td>Launch offer (free Excel)</td><td><span class="pill '+(st.offerOn?'ok':'warn')+'">'+(st.offerOn?'On till 7 Dec 2026':'Ended 7 Dec 2026')+'</span></td></tr><tr><td>Counting since</td><td>'+esc(st.since||'—')+'</td></tr><tr><td>Today (India)</td><td>'+esc(st.today)+'</td></tr></table>';
-  $('pay').innerHTML='<tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th><th>Case ref</th><th>Payment ID</th></tr>'+(d.payments.length?d.payments.map(function(p){return '<tr><td>'+esc(p.date)+'</td><td>₹'+fmt(p.amount/100)+'</td><td>'+esc(p.method)+'</td><td><span class="pill '+(p.status==='captured'?'ok':'warn')+'">'+esc(p.status)+'</span></td><td>'+esc(p.ref)+'</td><td class="muted">'+esc(p.id)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="muted">'+esc(d.payError||'No payments in this period')+'</td></tr>');
-  var ev=[['visit','Page views'],['apk','APK clicks'],['open','App opens'],['case','Valuations'],['xlsx','Excel'],['paid','Paid']];
-  $('daily').innerHTML='<tr><th>Date</th>'+ev.map(function(e){return '<th>'+e[1]+'</th>'}).join('')+'<th>₹ received</th></tr>'+days.slice().reverse().map(function(x,i){var j=days.length-1-i;return '<tr><td>'+x.split('-').reverse().join('/')+'</td>'+ev.map(function(e){return '<td>'+fmt((d.daily[x]&&d.daily[x][e[0]])||0)+'</td>'}).join('')+'<td>'+fmt(pay[j])+'</td></tr>'}).join('');
-  $('upd').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  var d=D,P=d.prev||{};PER=DAYS===1?'today':'last '+DAYS+' days';var per=DAYS===1?'today':'last '+DAYS+' days',pv=DAYS===1?'vs yesterday':'vs prev. '+DAYS+'d';
+  var lt=d.last?Math.round((Date.now()-d.last)/60000):null;
+  $('ldot').className='dot'+(lt!=null&&lt<60?'':' off');
+  $('ltxt').textContent=lt==null?'No activity yet':lt<1?'Active just now':lt<60?'Last activity '+lt+' min ago':lt<1440?'Last activity '+Math.round(lt/60)+' h ago':'Last activity '+Math.round(lt/1440)+' d ago';
+  var nsite=D.days.map(function(x){return d.newSite[x]||0}),nuser=D.days.map(function(x){return d.newUsers[x]||0});
+  if(PAGE==='ov'){
+    var th=d.hours||[],tsum=function(e){return sum(th.map(function(h){return h[e]||0}))},tp=d.payDaily[d.status.today]||0;
+    $('tnow').textContent='As of '+d.now.slice(11)+' India time · '+dmy(d.status.today);
+    $('trow').innerHTML=[[tsum('visit'),'Website visits'],[tsum('open'),'App opens'],[tsum('case'),'Valuations'],[tsum('xlsx'),'Excel reports'],['₹'+fmt(tp/100),'Received']].map(function(x){return '<div class="t"><b>'+(typeof x[0]==='number'?fmt(x[0]):x[0])+'</b><span>'+x[1]+'</span></div>'}).join('');
+    $('kpis').innerHTML=
+      kpi('New website visitors',fmt(sum(nsite)),per,null,spark(nsite,G))+
+      kpi('Page views',fmt(sum(S('visit'))),pv,delta(sum(S('visit')),P.visit),spark(S('visit'),G))+
+      kpi('Active app users',fmt(d.active),pv,delta(d.active,d.activePrev))+
+      kpi('Valuations created',fmt(sum(S('case'))),pv,delta(sum(S('case')),P.case),spark(S('case'),G))+
+      kpi('Excel reports',fmt(sum(S('xlsx'))),pv,delta(sum(S('xlsx')),P.xlsx),spark(S('xlsx'),G))+
+      kpi('Money received','₹'+fmt(d.payTotal/100),fmt(d.payCount)+' payments, '+per,null,spark(D.days.map(function(x){return d.payDaily[x]||0}),O));
+    hourly();heat();
+    var vis=sum(nsite),steps=[['Website visitors','new',vis],['Android download clicks','',sum(S('apk'))],['Active app users','',d.active],['Valuations created','',sum(S('case'))],['Excel reports','',sum(S('xlsx'))],['Paid reports','Razorpay',d.payCount]],mx=Math.max(1,Math.max.apply(null,steps.map(function(s){return s[2]})));
+    $('fun').innerHTML=steps.map(function(s){return '<div class="st"><div class="lab">'+s[0]+(s[1]?'<small>'+s[1]+'</small>':'')+'</div><div class="tr"><div class="fill" style="width:'+(s[2]/mx*100)+'%"></div></div><div class="val">'+fmt(s[2])+(vis?'<div class="note">'+Math.round(s[2]/vis*100)+'%</div>':'')+'</div></div>'}).join('')+'<p class="note" style="margin:8px 0 0">Each step is counted on its own, so a later step can be bigger (people who use the app without visiting the website).</p>';
+    var xv=daily('c-ox','xlsx',G,'Excel reports');$('s-ox').textContent='Total '+fmt(sum(xv))+' · '+per;
+  }
+  if(PAGE==='us'){
+    [['c-v','s-v','visit','page views'],['c-a','s-a','apk','download clicks'],['c-o','s-o','open','app opens'],['c-c','s-c','case','valuations'],['c-x','s-x','xlsx','Excel reports']].forEach(function(c){var v=daily(c[0],c[2],G,c[3]);$(c[1]).innerHTML='Total <b>'+fmt(sum(v))+'</b> · '+per+' '+delta(sum(v),P[c[2]])});
+    var x=sum(S('xlsx')),c=sum(S('case')),o=sum(S('open')),r=function(a,b){return b?fmt(a/b):'—'};
+    $('ratio').innerHTML='<div class="kv"><div>Excel reports per active user</div><div><b>'+r(x,d.active)+'</b></div><div>Valuations per active user</div><div><b>'+r(c,d.active)+'</b></div><div>Excel reports per valuation</div><div><b>'+r(x,c)+'</b></div><div>App opens per active user</div><div><b>'+r(o,d.active)+'</b></div><div>Paid share of Excel reports</div><div><b>'+(x?Math.round(d.payCount/x*100)+'%':'—')+'</b></div></div>';
+  }
+  if(PAGE==='pa'){
+    var att=d.payCount+d.payFailed;
+    $('pk').innerHTML=kpi('Money received','₹'+fmt(d.payTotal/100),per,null,spark(D.days.map(function(x){return d.payDaily[x]||0}),O))+kpi('Successful payments',fmt(d.payCount),per)+kpi('Failed attempts',fmt(d.payFailed),per)+kpi('Success rate',att?Math.round(d.payCount/att*100)+'%':'—','of '+fmt(att)+' attempts')+kpi('Average per day','₹'+fmt(d.payTotal/100/DAYS),per);
+    var pv2=daily('c-p','pay',O,'received');$('s-p').textContent='Total ₹'+fmt(sum(pv2))+' · '+fmt(d.payCount)+' payments';
+    var m=d.payMethods||{},mk=Object.keys(m).sort(function(a,b){return m[b]-m[a]}),mm=Math.max.apply(null,mk.map(function(k){return m[k]}).concat([1]));
+    var MN={upi:'UPI',card:'Card',netbanking:'Netbanking',wallet:'Wallet',emi:'EMI',other:'Other'};
+    $('meth').innerHTML=mk.length?'<table><tbody>'+mk.map(function(k){return '<tr><td>'+esc(MN[k]||k)+'</td><td style="width:60%"><div class="hb"><div class="b" style="width:'+(m[k]/mm*100)+'%;background:'+O+'"></div><span>'+fmt(m[k])+'</span></div></td><td>'+Math.round(m[k]/d.payCount*100)+'%</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No successful payments in this period</div>';
+    $('pay').innerHTML='<thead><tr><th>Date &amp; time</th><th>Amount</th><th>Method</th><th>Status</th><th>Case ref</th><th>Payment ID</th></tr></thead><tbody>'+(d.payments.length?d.payments.map(function(p){var c=p.status==='captured'?'ok':p.status==='failed'?'bad':'warn';return '<tr><td>'+esc(dmy(p.date.slice(0,10))+' '+p.date.slice(11))+'</td><td>₹'+fmt(p.amount/100)+'</td><td>'+esc(MN[p.method]||p.method)+'</td><td><span class="pill '+c+'">'+esc(p.status)+'</span></td><td>'+esc(p.ref)+'</td><td class="note">'+esc(p.id)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">'+esc(d.payError||'No payments in this period')+'</td></tr>')+'</tbody>';
+  }
+  if(PAGE==='ur'){
+    $('uk').innerHTML=kpi('App users',fmt(d.users.app),'all devices, all time')+kpi('Active app users',fmt(d.active),pv,delta(d.active,d.activePrev))+kpi('New app users',fmt(sum(nuser)),per,null,spark(nuser,G))+kpi('Website visitors',fmt(d.users.site),'all time',null,spark(nsite,G));
+    daily('c-nu',nuser,G,'new app users');$('s-nu').textContent='Total '+fmt(sum(nuser))+' · '+per;
+    daily('c-ns',nsite,G,'new visitors');$('s-ns').textContent='Total '+fmt(sum(nsite))+' · '+per;
+    var mx2=Math.max(1,Math.max.apply(null,d.devices.map(function(x){return x.users})));
+    $('dev').innerHTML='<thead><tr><th>Device</th><th style="text-align:left;min-width:160px">Users</th><th>Active</th><th>Opens</th><th>Valuations</th><th>Excel</th><th>Paid</th></tr></thead><tbody>'+d.devices.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td style="text-align:left"><div class="hb"><div class="b" style="width:'+Math.round(x.users/mx2*100)+'%"></div><span>'+fmt(x.users)+'</span></div></td><td>'+fmt(x.active)+'</td><td>'+fmt(x.open)+'</td><td>'+fmt(x.case)+'</td><td>'+fmt(x.xlsx)+'</td><td>'+fmt(x.paid)+'</td></tr>'}).join('')+'</tbody>';
+  }
+  if(PAGE==='da'){
+    var ev=Object.keys(EVN);
+    $('daily').innerHTML='<thead><tr><th>Date</th>'+ev.map(function(e){return '<th>'+EVN[e]+'</th>'}).join('')+'<th>New users</th><th>₹ received</th></tr></thead><tbody>'+D.days.slice().reverse().map(function(x){return '<tr><td>'+dmy(x)+'</td>'+ev.map(function(e){return '<td>'+fmt((d.daily[x]&&d.daily[x][e])||0)+'</td>'}).join('')+'<td>'+fmt(d.newUsers[x]||0)+'</td><td>'+fmt((d.payDaily[x]||0)/100)+'</td></tr>'}).join('')+'</tbody>';
+  }
+  if(PAGE==='se'){
+    var st=d.status;
+    $('status').innerHTML='<div>Payments</div><div><span class="pill '+(st.mode==='live'?'ok':'warn')+'">'+(st.mode==='live'?'Live mode':st.mode==='test'?'Test mode':'Not set up')+'</span></div>'+
+      '<div>Price per Excel report</div><div><b>₹'+fmt(st.amount/100)+'</b></div>'+
+      '<div>Launch offer (free Excel)</div><div><span class="pill '+(st.offerOn?'ok':'warn')+'">'+(st.offerOn?'On till 7 Dec 2026':'Ended 7 Dec 2026')+'</span></div>'+
+      '<div>Usage counter</div><div><span class="pill '+(st.db?'ok':'bad')+'">'+(st.db?'Connected':'Not connected')+'</span></div>'+
+      '<div>Counting since</div><div>'+esc(st.since?dmy(st.since):'—')+'</div><div>Today (India)</div><div>'+esc(dmy(st.today))+'</div>';
+  }
 }
-if(KEY)load().catch(function(){try{sessionStorage.removeItem('jkAdm')}catch(e){}KEY=''});
+function hourly(){var h=D.hours||[],v=h.map(function(o){return HSEL==='all'?sum(Object.keys(o).map(function(k){return o[k]})):(o[HSEL]||0)});
+  var lab=v.map(function(_,i){return i});
+  bars($('c-hr'),lab,v,G,{h:200,what:HSEL==='all'?'events':({visit:'visits',open:'app opens',xlsx:'Excel reports'})[HSEL],short:function(i){return i%3===0?hrS(i):''},long:function(i){return hr12(i)+' – '+hr12((i+1)%24)},title:'Today by hour'})}
+function heat(){var days=[],now=Date.parse(D.status.today+'T00:00:00Z');for(var i=6;i>=0;i--)days.push(new Date(now-i*864e5).toISOString().slice(0,10));
+  var all=[];days.forEach(function(x){(D.heat[x]||[]).forEach(function(v){all.push(v)})});
+  if(!all.length||!Math.max.apply(null,all)){$('heat').innerHTML='<div class="empty">Hourly data is collected from now on — check back after some activity.</div>';return}
+  var mx=Math.max.apply(null,all);
+  var col=function(v){if(!v)return '#f1eee7';var t=Math.sqrt(v/mx),a=[214,236,231],b=[0,89,78];return 'rgb('+a.map(function(c,j){return Math.round(c+(b[j]-c)*t)}).join(',')+')'};
+  var W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],h='<div class="heat" role="img" aria-label="Activity by hour, last 7 days">';
+  days.forEach(function(x){var wd=W[new Date(x+'T00:00:00Z').getUTCDay()];h+='<div style="align-self:center">'+wd+'</div>';for(var k=0;k<24;k++){var v=(D.heat[x]||[])[k]||0;h+='<div class="c" style="background:'+col(v)+'" title="'+wd+' '+dmy(x)+', '+hr12(k)+': '+v+' events"></div>'}});
+  h+='<div></div>';for(var k=0;k<24;k++)h+='<div class="hl">'+(k%6===0?hrS(k):'')+'</div>';
+  h+='</div><div class="legend">Less <i style="background:#f1eee7"></i><i style="background:'+col(mx*.1)+'"></i><i style="background:'+col(mx*.35)+'"></i><i style="background:'+col(mx*.7)+'"></i><i style="background:'+col(mx)+'"></i> More · busiest hour: '+fmt(mx)+' events</div>';
+  $('heat').innerHTML=h}
+$('csv').onclick=function(){if(!D)return;var ev=Object.keys(EVN),rows=[['Date'].concat(ev.map(function(e){return EVN[e]}),['New users','Rs received'])];D.days.forEach(function(x){rows.push([x].concat(ev.map(function(e){return (D.daily[x]&&D.daily[x][e])||0}),[D.newUsers[x]||0,(D.payDaily[x]||0)/100]))});var b=new Blob([rows.map(function(r){return r.join(',')}).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='jk-rent-usage-'+D.status.today+'.csv';document.body.appendChild(a);a.click();a.remove()};
+go(PAGE);
+if(KEY)load().then(schedule).catch(function(){try{sessionStorage.removeItem('jkAdm')}catch(e){}KEY=''});
 })();
 </script></body></html>
