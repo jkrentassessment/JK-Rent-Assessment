@@ -32,10 +32,3 @@ Your data stays on the phone, so use **Settings → Export backup** regularly.
 ## iPhone web app
 The iPhone version is the same app served from `docs/app/` on GitHub Pages: https://jkrentassessment.github.io/JK-Rent-Assessment/app/
 Whenever `index.html` changes, copy it to `docs/app/index.html` and bump `CACHE` in `docs/app/sw.js` so phones pick up the update.
-
-## Free periods (remote on/off switch)
-In Cloudflare → Workers → jk-rent-pay → Settings → Variables, set `FREE_UNTIL`:
-- `2026-12-07` → Excel free till the end of that day (India time), then ₹10 turns back on by itself
-- `on` → free until you change it
-- `off` → ₹10 payment on
-It applies to all installed apps (and the website banner) within seconds, no new APK needed.
