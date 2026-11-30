@@ -38,6 +38,7 @@ main{flex:1;min-width:0;padding:18px 18px 60px}
 .today .t b{display:block;font-size:24px;font-weight:750}.today .t span{font-size:12px;color:#bfe0d9}
 .chart{position:relative}.chart svg{display:block;overflow:visible}
 .tip{position:absolute;pointer-events:none;background:#16201e;color:#fff;font-size:12px;line-height:1.35;padding:6px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-100%);display:none;z-index:3}
+.arow{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}.arow b{display:block;font-size:22px;font-weight:750;letter-spacing:-.4px}.arow span{font-size:12px;color:var(--mut)}
 .funnel .st{display:grid;grid-template-columns:130px 1fr 64px;align-items:center;gap:10px;margin:9px 0}
 .funnel .lab{font-size:13px;font-weight:600}.funnel .lab small{display:block;color:var(--mut);font-weight:500;font-size:11.5px}
 .funnel .tr{height:26px;background:var(--soft);border-radius:0 6px 6px 0}.funnel .fill{height:100%;background:var(--g);border-radius:0 6px 6px 0;min-width:2px}
@@ -78,10 +79,11 @@ nav.side button{width:auto;white-space:nowrap;padding:8px 12px}main{padding:14px
 <button data-p="se"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>App status</button>
 </nav>
 <main>
-<div class="bar"><h1 id="ptitle">Overview</h1><div class="seg" id="range" role="group" aria-label="Period"><button data-d="1">Today</button><button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button></div></div>
+<div class="bar"><h1 id="ptitle">Overview</h1><div class="seg" id="range" role="group" aria-label="Period"><button data-d="1">Today</button><button data-d="7">7 days</button><button data-d="30" class="on">30 days</button><button data-d="90">90 days</button><button data-d="all">All time</button></div><div class="seg" id="gran" role="group" aria-label="Chart grouping"><button data-g="hour">Hourly</button><button data-g="day" class="on">Daily</button><button data-g="week">Weekly</button></div></div>
 
 <section class="pg" id="pg-ov">
 <div class="card today"><h2>Today so far</h2><p class="s" id="tnow"></p><div class="row" id="trow"></div></div>
+<div class="card" style="margin-top:12px"><h2>Since inception</h2><p class="s" id="at-s"></p><div class="arow" id="arow"></div></div>
 <div class="grid g4" id="kpis" style="margin-top:12px"></div>
 <div class="grid g2" style="margin-top:12px">
 <div class="card"><div class="ch"><div><h2>Today by hour</h2><p class="s">India time · tap a bar for details</p></div><div class="seg" id="hsel" role="group" aria-label="Hourly measure"><button data-e="all" class="on">All</button><button data-e="visit">Visits</button><button data-e="open">Opens</button><button data-e="xlsx">Excel</button></div></div><div class="chart" id="c-hr"></div></div>
@@ -89,17 +91,17 @@ nav.side button{width:auto;white-space:nowrap;padding:8px 12px}main{padding:14px
 </div>
 <div class="grid g2" style="margin-top:12px">
 <div class="card funnel"><h2>From visit to report</h2><p class="s">Selected period · % of new website visitors</p><div id="fun"></div></div>
-<div class="card"><h2>Excel reports per day</h2><p class="s" id="s-ox"></p><div class="chart" id="c-ox"></div></div>
+<div class="card"><h2>Excel reports <span class="gw">per day</span></h2><p class="s" id="s-ox"></p><div class="chart" id="c-ox"></div></div>
 </div>
 </section>
 
 <section class="pg" id="pg-us" hidden>
 <div class="grid g2">
-<div class="card"><h2>Website page views</h2><p class="s" id="s-v"></p><div class="chart" id="c-v"></div></div>
-<div class="card"><h2>Android download clicks</h2><p class="s" id="s-a"></p><div class="chart" id="c-a"></div></div>
-<div class="card"><h2>App opens</h2><p class="s" id="s-o"></p><div class="chart" id="c-o"></div></div>
-<div class="card"><h2>Valuations created</h2><p class="s" id="s-c"></p><div class="chart" id="c-c"></div></div>
-<div class="card"><h2>Excel reports</h2><p class="s" id="s-x"></p><div class="chart" id="c-x"></div></div>
+<div class="card"><h2>Website page views <span class="gw">per day</span></h2><p class="s" id="s-v"></p><div class="chart" id="c-v"></div></div>
+<div class="card"><h2>Android download clicks <span class="gw">per day</span></h2><p class="s" id="s-a"></p><div class="chart" id="c-a"></div></div>
+<div class="card"><h2>App opens <span class="gw">per day</span></h2><p class="s" id="s-o"></p><div class="chart" id="c-o"></div></div>
+<div class="card"><h2>Valuations created <span class="gw">per day</span></h2><p class="s" id="s-c"></p><div class="chart" id="c-c"></div></div>
+<div class="card"><h2>Excel reports <span class="gw">per day</span></h2><p class="s" id="s-x"></p><div class="chart" id="c-x"></div></div>
 <div class="card"><h2>Engagement</h2><p class="s">Selected period</p><div id="ratio"></div></div>
 </div>
 </section>
@@ -107,7 +109,7 @@ nav.side button{width:auto;white-space:nowrap;padding:8px 12px}main{padding:14px
 <section class="pg" id="pg-pa" hidden>
 <div class="grid g4" id="pk"></div>
 <div class="grid g2" style="margin-top:12px">
-<div class="card"><h2>Money received per day</h2><p class="s" id="s-p"></p><div class="chart" id="c-p"></div></div>
+<div class="card"><h2>Money received <span class="gw">per day</span></h2><p class="s" id="s-p"></p><div class="chart" id="c-p"></div></div>
 <div class="card"><h2>Payment methods</h2><p class="s">Successful payments · selected period</p><div id="meth"></div></div>
 </div>
 <div class="card" style="margin-top:12px"><h2>Recent payments</h2><p class="s">From Razorpay · latest 25 in period</p><div class="tw"><table id="pay"></table></div></div>
@@ -116,8 +118,8 @@ nav.side button{width:auto;white-space:nowrap;padding:8px 12px}main{padding:14px
 <section class="pg" id="pg-ur" hidden>
 <div class="grid g4" id="uk"></div>
 <div class="grid g2" style="margin-top:12px">
-<div class="card"><h2>New app users per day</h2><p class="s" id="s-nu"></p><div class="chart" id="c-nu"></div></div>
-<div class="card"><h2>New website visitors per day</h2><p class="s" id="s-ns"></p><div class="chart" id="c-ns"></div></div>
+<div class="card"><h2>New app users <span class="gw">per day</span></h2><p class="s" id="s-nu"></p><div class="chart" id="c-nu"></div></div>
+<div class="card"><h2>New website visitors <span class="gw">per day</span></h2><p class="s" id="s-ns"></p><div class="chart" id="c-ns"></div></div>
 </div>
 <div class="card" style="margin-top:12px"><h2>By device</h2><p class="s">Users all time · active = used in selected period · other counts all time</p><div class="tw"><table id="dev"></table></div></div>
 </section>
@@ -143,7 +145,7 @@ nav.side button{width:auto;white-space:nowrap;padding:8px 12px}main{padding:14px
 </div>
 <script>
 (function(){
-var PER='',KEY='',DAYS=30,D=null,PAGE='ov',HSEL='all',timer=null,AUTO=true;
+var PER='',GRAN='day',KEY='',DAYS=30,D=null,PAGE='ov',HSEL='all',timer=null,AUTO=true;
 var $=function(id){return document.getElementById(id)};
 var fmt=function(n){return Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:1})};
 var esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -165,7 +167,8 @@ $('logout').onclick=function(){try{sessionStorage.removeItem('jkAdm')}catch(e){}
 $('refresh').onclick=function(){$('ltxt').textContent='Refreshing…';load().catch(function(e){$('ltxt').textContent=e.message})};
 $('auto').onclick=function(){AUTO=!AUTO;this.textContent='Auto-refresh: '+(AUTO?'On':'Off');this.setAttribute('aria-pressed',AUTO);schedule()};
 function seg(id,cb){[].forEach.call($(id).querySelectorAll('button'),function(b){b.onclick=function(){[].forEach.call($(id).querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});cb(b)}})}
-seg('range',function(b){DAYS=+b.dataset.d;$('ltxt').textContent='Loading…';load().catch(function(e){$('ltxt').textContent=e.message})});
+seg('range',function(b){DAYS=b.dataset.d==='all'?'all':+b.dataset.d;$('ltxt').textContent='Loading…';load().catch(function(e){$('ltxt').textContent=e.message})});
+seg('gran',function(b){GRAN=b.dataset.g;if(D)render()});
 seg('hsel',function(b){HSEL=b.dataset.e;if(D)hourly()});
 function go(p){PAGE=p;[].forEach.call($('nav').querySelectorAll('button'),function(x){x.classList.toggle('on',x.dataset.p===p);x.setAttribute('aria-current',x.dataset.p===p?'page':'false')});Object.keys(TITLES).forEach(function(k){$('pg-'+k).hidden=k!==p});$('ptitle').textContent=TITLES[p];try{history.replaceState(null,'','#'+p)}catch(e){}if(D)render()}
 [].forEach.call($('nav').querySelectorAll('button'),function(b){b.onclick=function(){go(b.dataset.p);window.scrollTo(0,0)}});
@@ -184,19 +187,32 @@ function bars(el,labels,vals,color,o){
   vals.forEach(function(v,i){var x=L+i*bw+g/2,w=Math.max(1,bw-g),h=(H-B-T)*v/max,yy=H-B-h;
     if(v>0){var r=Math.min(4,w/2,h);s+='<path d="M'+x+' '+(H-B)+'V'+(yy+r)+'Q'+x+' '+yy+' '+(x+r)+' '+yy+'H'+(x+w-r)+'Q'+(x+w)+' '+yy+' '+(x+w)+' '+(yy+r)+'V'+(H-B)+'Z" fill="'+color+'"/>'}
     s+='<rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+(H-B-T)+'" fill="transparent" data-i="'+i+'"/>'});
-  var every=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-L)/56))));
-  for(var i=0;i<n;i+=every){var t=o.short?o.short(labels[i]):labels[i];if(t!=='')s+='<text x="'+(L+i*bw+bw/2)+'" y="'+(H-7)+'" text-anchor="middle" font-size="11" fill="#5d6866">'+esc(t)+'</text>'}
+  var lastX=-99;for(var i=0;i<n;i++){var t=o.short?o.short(labels[i]):labels[i],cx=L+i*bw+bw/2;if(t===''||cx-lastX<52)continue;lastX=cx;s+='<text x="'+Math.min(W-R-14,Math.max(L+14,cx))+'" y="'+(H-7)+'" text-anchor="middle" font-size="11" fill="#5d6866">'+esc(t)+'</text>'}
   s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="#cfc8ba"/></svg><div class="tip"></div>';el.innerHTML=s;
   var tip=el.querySelector('.tip'),svg=el.querySelector('svg');
   function at(t){if(!t||!t.dataset||t.dataset.i==null){tip.style.display='none';return}var i=+t.dataset.i;tip.style.display='block';tip.style.left=Math.min(W-60,Math.max(60,L+i*bw+bw/2))+'px';tip.style.top=Math.max(30,T+(H-B-T)*(1-vals[i]/max)-6)+'px';tip.innerHTML='<b>'+esc(o.long?o.long(labels[i]):labels[i])+'</b><br>'+(o.unit||'')+fmt(vals[i])+(o.what?' '+esc(o.what):'')}
   svg.addEventListener('mousemove',function(e){at(e.target)});svg.addEventListener('click',function(e){at(e.target)});svg.addEventListener('mouseleave',function(){tip.style.display='none'});
 }
-function daily(id,ev,color,what){var v=ev==='pay'?D.days.map(function(x){return (D.payDaily[x]||0)/100}):Array.isArray(ev)?ev:S(ev);
-  if(DAYS===1){$(id).innerHTML='<div class="empty">Pick 7, 30 or 90 days for a daily chart. Today’s detail is in Overview → Today by hour.</div>';return v}
-  bars($(id),D.days,v,color,{unit:ev==='pay'?'₹':'',what:what,short:function(s){return s.slice(8)+'/'+s.slice(5,7)},long:dmy,title:what});return v}
-
+function series(kind){var d=D;
+  if(GRAN==='hour'){var nd=Math.min(D.days.length,7),keys=[],nowH=+d.now.slice(11,13),td=d.status.today;
+    D.days.slice(-nd).forEach(function(x){for(var h=0;h<24;h++){if(x===td&&h>nowH)break;keys.push(x+' '+(h<10?'0':'')+h)}});
+    if(kind==='newUsers'||kind==='newSite')return null;
+    var get=kind==='pay'?function(k){return (d.payHourly[k]||0)/100}:function(k){return (d.hourly[k]&&d.hourly[k][kind])||0};
+    return {labels:keys,vals:keys.map(get),short:function(k){var h=+k.slice(11);return h===0?k.slice(8,10)+'/'+k.slice(5,7):(nd<=2&&h%6===0?hrS(h):'')},long:function(k){var h=+k.slice(11);return dmy(k.slice(0,10))+', '+hr12(h)+' – '+hr12((h+1)%24)},note:D.days.length>7?'Hourly view shows the last 7 days.':''}}
+  var dv=function(x){return kind==='pay'?(d.payDaily[x]||0)/100:kind==='newUsers'?(d.newUsers[x]||0):kind==='newSite'?(d.newSite[x]||0):((d.daily[x]&&d.daily[x][kind])||0)};
+  if(GRAN==='week'){var wk={},order=[];D.days.forEach(function(x){var dt=Date.parse(x+'T00:00:00Z'),wd=(new Date(dt).getUTCDay()+6)%7,m=new Date(dt-wd*864e5).toISOString().slice(0,10);if(!(m in wk)){wk[m]=0;order.push(m)}wk[m]+=dv(x)});
+    return {labels:order,vals:order.map(function(m){return wk[m]}),short:function(m){return m.slice(8)+'/'+m.slice(5,7)},long:function(m){return 'Week of '+dmy(m)+' – '+dmy(new Date(Date.parse(m)+6*864e5).toISOString().slice(0,10))}}}
+  return {labels:D.days,vals:D.days.map(dv),short:function(x){return x.slice(8)+'/'+x.slice(5,7)},long:dmy}}
+function chart(id,kind,color,what){var sr=series(kind),el=$(id),note='';
+  if(!sr){var g=GRAN;GRAN='day';sr=series(kind);GRAN=g;note='Hourly figures aren’t kept for this measure, so this shows daily.'}
+  if(sr.note)note=sr.note;
+  if(sr.vals.length<2){el.innerHTML='<div class="empty">Only one '+({hour:'hour',day:'day',week:'week'})[GRAN]+' in this period. Choose Hourly, or a longer period.</div>';return}
+  bars(el,sr.labels,sr.vals,color,{unit:kind==='pay'?'₹':'',what:what,short:sr.short,long:sr.long,title:what});
+  if(note)el.insertAdjacentHTML('beforeend','<p class="note" style="margin:6px 0 0">'+note+'</p>')}
 function render(){
-  var d=D,P=d.prev||{};PER=DAYS===1?'today':'last '+DAYS+' days';var per=DAYS===1?'today':'last '+DAYS+' days',pv=DAYS===1?'vs yesterday':'vs prev. '+DAYS+'d';
+  var d=D,N=D.days.length,P=d.allTime?{}:(d.prev||{});PER=d.allTime?'since '+dmy(D.days[0]):N===1?'today':'last '+N+' days';var per=PER,pv=d.allTime?'all time':N===1?'vs yesterday':'vs prev. '+N+'d';
+  if(d.allTime)d.activePrev=undefined;
+  [].forEach.call(document.querySelectorAll('.gw'),function(e){e.textContent={hour:'per hour',day:'per day',week:'per week'}[GRAN]});
   var lt=d.last?Math.round((Date.now()-d.last)/60000):null;
   $('ldot').className='dot'+(lt!=null&&lt<60?'':' off');
   $('ltxt').textContent=lt==null?'No activity yet':lt<1?'Active just now':lt<60?'Last activity '+lt+' min ago':lt<1440?'Last activity '+Math.round(lt/60)+' h ago':'Last activity '+Math.round(lt/1440)+' d ago';
@@ -205,6 +221,8 @@ function render(){
     var th=d.hours||[],tsum=function(e){return sum(th.map(function(h){return h[e]||0}))},tp=d.payDaily[d.status.today]||0;
     $('tnow').textContent='As of '+d.now.slice(11)+' India time · '+dmy(d.status.today);
     $('trow').innerHTML=[[tsum('visit'),'Website visits'],[tsum('open'),'App opens'],[tsum('case'),'Valuations'],[tsum('xlsx'),'Excel reports'],['₹'+fmt(tp/100),'Received']].map(function(x){return '<div class="t"><b>'+(typeof x[0]==='number'?fmt(x[0]):x[0])+'</b><span>'+x[1]+'</span></div>'}).join('');
+    var T=d.totals||{};$('at-s').textContent=(d.status.since?'Counting since '+dmy(d.status.since):'Counting not started yet')+' · payments: all of Razorpay history';
+    $('arow').innerHTML=[[d.users.site,'Website visitors'],[T.visit,'Page views'],[T.apk,'APK clicks'],[d.users.app,'App users'],[T.open,'App opens'],[T.case,'Valuations'],[T.xlsx,'Excel reports'],[d.payAll.count,'Paid reports'],['₹'+fmt(d.payAll.total/100),'Total received']].map(function(x){return '<div><b>'+(typeof x[0]==='string'?x[0]:fmt(x[0]))+'</b><span>'+x[1]+'</span></div>'}).join('');
     $('kpis').innerHTML=
       kpi('New website visitors',fmt(sum(nsite)),per,null,spark(nsite,G))+
       kpi('Page views',fmt(sum(S('visit'))),pv,delta(sum(S('visit')),P.visit),spark(S('visit'),G))+
@@ -215,17 +233,17 @@ function render(){
     hourly();heat();
     var vis=sum(nsite),steps=[['Website visitors','new',vis],['Android download clicks','',sum(S('apk'))],['Active app users','',d.active],['Valuations created','',sum(S('case'))],['Excel reports','',sum(S('xlsx'))],['Paid reports','Razorpay',d.payCount]],mx=Math.max(1,Math.max.apply(null,steps.map(function(s){return s[2]})));
     $('fun').innerHTML=steps.map(function(s){return '<div class="st"><div class="lab">'+s[0]+(s[1]?'<small>'+s[1]+'</small>':'')+'</div><div class="tr"><div class="fill" style="width:'+(s[2]/mx*100)+'%"></div></div><div class="val">'+fmt(s[2])+(vis?'<div class="note">'+Math.round(s[2]/vis*100)+'%</div>':'')+'</div></div>'}).join('')+'<p class="note" style="margin:8px 0 0">Each step is counted on its own, so a later step can be bigger (people who use the app without visiting the website).</p>';
-    var xv=daily('c-ox','xlsx',G,'Excel reports');$('s-ox').textContent='Total '+fmt(sum(xv))+' · '+per;
+    chart('c-ox','xlsx',G,'Excel reports');$('s-ox').textContent='Total '+fmt(sum(S('xlsx')))+' · '+per;
   }
   if(PAGE==='us'){
-    [['c-v','s-v','visit','page views'],['c-a','s-a','apk','download clicks'],['c-o','s-o','open','app opens'],['c-c','s-c','case','valuations'],['c-x','s-x','xlsx','Excel reports']].forEach(function(c){var v=daily(c[0],c[2],G,c[3]);$(c[1]).innerHTML='Total <b>'+fmt(sum(v))+'</b> · '+per+' '+delta(sum(v),P[c[2]])});
+    [['c-v','s-v','visit','page views'],['c-a','s-a','apk','download clicks'],['c-o','s-o','open','app opens'],['c-c','s-c','case','valuations'],['c-x','s-x','xlsx','Excel reports']].forEach(function(c){chart(c[0],c[2],G,c[3]);var v=S(c[2]);$(c[1]).innerHTML='Total <b>'+fmt(sum(v))+'</b> · '+per+' '+delta(sum(v),P[c[2]])});
     var x=sum(S('xlsx')),c=sum(S('case')),o=sum(S('open')),r=function(a,b){return b?fmt(a/b):'—'};
     $('ratio').innerHTML='<div class="kv"><div>Excel reports per active user</div><div><b>'+r(x,d.active)+'</b></div><div>Valuations per active user</div><div><b>'+r(c,d.active)+'</b></div><div>Excel reports per valuation</div><div><b>'+r(x,c)+'</b></div><div>App opens per active user</div><div><b>'+r(o,d.active)+'</b></div><div>Paid share of Excel reports</div><div><b>'+(x?Math.round(d.payCount/x*100)+'%':'—')+'</b></div></div>';
   }
   if(PAGE==='pa'){
     var att=d.payCount+d.payFailed;
-    $('pk').innerHTML=kpi('Money received','₹'+fmt(d.payTotal/100),per,null,spark(D.days.map(function(x){return d.payDaily[x]||0}),O))+kpi('Successful payments',fmt(d.payCount),per)+kpi('Failed attempts',fmt(d.payFailed),per)+kpi('Success rate',att?Math.round(d.payCount/att*100)+'%':'—','of '+fmt(att)+' attempts')+kpi('Average per day','₹'+fmt(d.payTotal/100/DAYS),per);
-    var pv2=daily('c-p','pay',O,'received');$('s-p').textContent='Total ₹'+fmt(sum(pv2))+' · '+fmt(d.payCount)+' payments';
+    $('pk').innerHTML=kpi('Money received','₹'+fmt(d.payTotal/100),per,null,spark(D.days.map(function(x){return d.payDaily[x]||0}),O))+kpi('Successful payments',fmt(d.payCount),per)+kpi('Failed attempts',fmt(d.payFailed),per)+kpi('Success rate',att?Math.round(d.payCount/att*100)+'%':'—','of '+fmt(att)+' attempts')+kpi('Average per day','₹'+fmt(d.payTotal/100/N),per);
+    chart('c-p','pay',O,'received');$('s-p').textContent='Total ₹'+fmt(d.payTotal/100)+' · '+fmt(d.payCount)+' payments';
     var m=d.payMethods||{},mk=Object.keys(m).sort(function(a,b){return m[b]-m[a]}),mm=Math.max.apply(null,mk.map(function(k){return m[k]}).concat([1]));
     var MN={upi:'UPI',card:'Card',netbanking:'Netbanking',wallet:'Wallet',emi:'EMI',other:'Other'};
     $('meth').innerHTML=mk.length?'<table><tbody>'+mk.map(function(k){return '<tr><td>'+esc(MN[k]||k)+'</td><td style="width:60%"><div class="hb"><div class="b" style="width:'+(m[k]/mm*100)+'%;background:'+O+'"></div><span>'+fmt(m[k])+'</span></div></td><td>'+Math.round(m[k]/d.payCount*100)+'%</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No successful payments in this period</div>';
@@ -233,8 +251,8 @@ function render(){
   }
   if(PAGE==='ur'){
     $('uk').innerHTML=kpi('App users',fmt(d.users.app),'all devices, all time')+kpi('Active app users',fmt(d.active),pv,delta(d.active,d.activePrev))+kpi('New app users',fmt(sum(nuser)),per,null,spark(nuser,G))+kpi('Website visitors',fmt(d.users.site),'all time',null,spark(nsite,G));
-    daily('c-nu',nuser,G,'new app users');$('s-nu').textContent='Total '+fmt(sum(nuser))+' · '+per;
-    daily('c-ns',nsite,G,'new visitors');$('s-ns').textContent='Total '+fmt(sum(nsite))+' · '+per;
+    chart('c-nu','newUsers',G,'new app users');$('s-nu').textContent='Total '+fmt(sum(nuser))+' · '+per;
+    chart('c-ns','newSite',G,'new visitors');$('s-ns').textContent='Total '+fmt(sum(nsite))+' · '+per;
     var mx2=Math.max(1,Math.max.apply(null,d.devices.map(function(x){return x.users})));
     $('dev').innerHTML='<thead><tr><th>Device</th><th style="text-align:left;min-width:160px">Users</th><th>Active</th><th>Opens</th><th>Valuations</th><th>Excel</th><th>Paid</th></tr></thead><tbody>'+d.devices.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td style="text-align:left"><div class="hb"><div class="b" style="width:'+Math.round(x.users/mx2*100)+'%"></div><span>'+fmt(x.users)+'</span></div></td><td>'+fmt(x.active)+'</td><td>'+fmt(x.open)+'</td><td>'+fmt(x.case)+'</td><td>'+fmt(x.xlsx)+'</td><td>'+fmt(x.paid)+'</td></tr>'}).join('')+'</tbody>';
   }
