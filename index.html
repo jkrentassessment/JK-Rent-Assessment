@@ -161,7 +161,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 {
 /* ======== OWNER SETTINGS: put your own UPI ID and name here ======== */
-const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,
+const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,freeUntil:'2026-12-07T23:59:59+05:30', /* launch offer: Excel free till this time */
   worker:'https://jk-rent-pay.ubaidmushtaqmir.workers.dev'   /* Razorpay helper URL, e.g. https://jk-rent-pay.yourname.workers.dev  (blank = plain UPI with transaction ID) */
 };
 /* =================================================================== */
@@ -294,7 +294,7 @@ function vValCase(c){
   const r=vcase(c);setTimeout(vUpd,0);
   $('#top').innerHTML=`<div class="hrow"><button class="ib" data-vact="toList" aria-label="Back">${ic('back')}</button><h1>${esc(c.applicant||'Valuation case')}</h1><button class="ib" data-vact="share" aria-label="Share summary">${ic('share')}</button><button class="ib" data-vact="editCase" aria-label="Edit details">${ic('edit')}</button></div>`;
   $('#app').innerHTML=`${vHero(c,r)}
-   <button class="btn wide" data-vact="xlsx" style="margin-top:12px">${payOf(c)?'Download linked Excel (.xlsx)':'Download linked Excel (.xlsx)'}</button>${!PAY.free&&payOf(c)?`<p class="note" style="text-align:center">Unlocked · thank you for supporting the developer</p>`:''}
+   <button class="btn wide" data-vact="xlsx" style="margin-top:12px">${payOf(c)?'Download linked Excel (.xlsx)':'Download linked Excel (.xlsx)'}</button>${!PAY.free&&launchFree()&&!payOf(c)?`<p class="note" style="text-align:center">🎉 Launch offer: Excel reports free till 7 December 2026</p>`:''}${!PAY.free&&payOf(c)?`<p class="note" style="text-align:center">Unlocked · thank you for supporting the developer</p>`:''}
    <div class="sec"><h2>Structures</h2><button class="lnk" data-vact="addStruct">+ Add structure</button></div>
    ${c.structures.map((s,i)=>{const x=r.ss[i];return `<button class="item" data-vact="openStruct" data-id="${s.id}"><div class="top"><b>${esc(s.name)}</b><span class="num">${inr(x.fin)}</span></div>
     <div class="mut">${ST[x.k]} · ${s.attic==='Yes'?'with attic':'no attic'}${+s.shops?` · ${+s.shops} shop${+s.shops>1?'s':''}`:''} · ${s.pa||0} sft · ${s.age||0} yrs old · net rate ${inr(x.rate)}/sft</div><div class="lnk" style="padding:6px 0 0;min-height:0">Edit storeys, attic, specifications & items ›</div></button>`}).join('')}
@@ -385,7 +385,7 @@ let rzpLoad=null;
 const loadRzp=()=>rzpLoad||(rzpLoad=new Promise((res,rej)=>{if(window.Razorpay)return res();const sc=document.createElement('script');sc.src='https://checkout.razorpay.com/v1/checkout.js';sc.onload=()=>res();sc.onerror=()=>{rzpLoad=null;rej(Error('Could not load Razorpay. Check the internet connection.'))};document.head.appendChild(sc)}));
 const wpost=async(path,body)=>{const r=await fetch(PAY.worker.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({ok:false,error:'Bad response'}));if(!j.ok)throw Error(j.error||'Request failed');return j};
 function rzpSheet(c){
-  sheet('Developer fee',`<div class="payamt"><span>Developer fee</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. The ₹${+PAY.amount} developer fee is used for the platform, Play Store and app hosting costs, and unlocks the linked Excel for this case (${esc(c.applicant||'')}).</small></div>
+  sheet('Developer fee',`<div class="payamt"><span>Developer fee</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. The ₹${+PAY.amount} token amount is intended only for publishing the app on the Play Store / App Store, not for generating revenue, and unlocks the linked Excel for this case (${esc(c.applicant||'')}).</small></div>
    <p class="mut" style="text-align:center;margin:14px 0 6px">Pay securely with UPI, cards or netbanking through Razorpay.</p><p class="note" id="rzpMsg" style="text-align:center"></p>`,
   async()=>{const btn=$('#shS'),msg=$('#rzpMsg');btn.disabled=true;btn.textContent='Opening…';msg.style.color='';msg.textContent='';
     try{const [o]=await Promise.all([wpost('/order',{ref:payRef(c)}),loadRzp()]);
@@ -404,13 +404,14 @@ function rzpSheet(c){
 /* ---------- download fee (UPI) ---------- */
 const payOf=c=>S.R.find(r=>r.type==='pay'&&r.caseId===c.id);
 const payRef=c=>'JKRA-'+c.id.slice(-6).toUpperCase();
+const launchFree=()=>!!PAY.freeUntil&&Date.now()<Date.parse(PAY.freeUntil);
 const upiLink=c=>`upi://pay?pa=${PAY.upi.replace(/[^\w.@-]/g,'')}&pn=${encodeURIComponent(PAY.name)}&am=${(+PAY.amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Excel '+payRef(c))}`;
 function doXlsx(c){try{saveFile(`Valuation_${(c.applicant||'case').replace(/\s+/g,'_')}_${c.date||today()}.xlsx`,vXlsx(c))}catch(err){toast('Excel failed: '+err.message)}}
 function paySheet(c){
   if(PAY.worker)return rzpSheet(c);
   if(/yourupiid/.test(PAY.upi)){sheet('Not set up','<p>Excel download has not been set up in this copy of the app. Please contact the app developer.</p>');return}
   const link=upiLink(c);let qrsvg='';try{const q=qrcode(0,'M');q.addData(link);q.make();qrsvg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
-  sheet('Developer fee',`<div class="payamt"><span>Developer fee</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. The ₹${+PAY.amount} developer fee is used for the platform, Play Store and app hosting costs, and unlocks the linked Excel for this case (${esc(c.applicant||'')}).</small></div>
+  sheet('Developer fee',`<div class="payamt"><span>Developer fee</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. The ₹${+PAY.amount} token amount is intended only for publishing the app on the Play Store / App Store, not for generating revenue, and unlocks the linked Excel for this case (${esc(c.applicant||'')}).</small></div>
    <div class="payqr">${qrsvg}</div><p class="mut" style="text-align:center;margin:6px 0 10px">Scan with any UPI app, or tap below</p>
    <a class="btn wide" href="${esc(link)}">Send ₹${+PAY.amount} via UPI app</a>
    <div class="facts"><div><span>To</span><b>${esc(PAY.name)}</b></div><div><span>UPI ID</span><b>${esc(PAY.upi)} <button type="button" class="lnk" data-pact="copyUpi" style="min-height:0;padding:0 0 0 6px">Copy</button></b></div><div><span>Reference</span><b>${payRef(c)}</b></div></div>
@@ -646,7 +647,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-vact
    case 'allCat':{const k=t.dataset.c;s.specs.forEach((sp,i)=>{if(i===4&&+s.storeys===1)return;if(!sp.desc||SPEC[i].includes(sp.desc)||sp.desc==='Nil')sp.desc=SPEC[i][VCATS.indexOf(k)];sp.cat=k});vSave(c);render();break}
    case 'addCustom':s.misc=s.misc||[];s.misc.push({name:'',meas:'',unit:'sft',rate:'',dep:true});vSave(c);render();setTimeout(()=>{const a2=$$('#misc input[type=text]');a2.length&&a2[a2.length-2].focus()},50);break;
    case 'rmMisc':s.misc.splice(+t.dataset.i,1);vSave(c);render();break;
-   case 'xlsx':{await saveR(c);(PAY.free||payOf(c))?doXlsx(c):paySheet(c);break}
+   case 'xlsx':{await saveR(c);(PAY.free||launchFree()||payOf(c))?doXlsx(c):paySheet(c);break}
    case 'share':shareText(vSummary(c));break;
    case 'dupCase':{const n=JSON.parse(JSON.stringify(c));n.id=uid();n.sample=false;n.applicant=(c.applicant||'')+' (copy)';n.date=today();n.structures.forEach(x=>x.id=uid());await saveR(n);go('v-'+n.id);toast('Case duplicated');break}
    case 'delCase':if(await ask(`Delete valuation case of “${c.applicant}”?`)){await delR(c.id);go('val')}break;
