@@ -295,7 +295,7 @@ function vValCase(c){
   const r=vcase(c);setTimeout(vUpd,0);
   $('#top').innerHTML=`<div class="hrow"><button class="ib" data-vact="toList" aria-label="Back">${ic('back')}</button><h1>${esc(c.applicant||'Valuation case')}</h1><button class="ib" data-vact="share" aria-label="Share summary">${ic('share')}</button><button class="ib" data-vact="editCase" aria-label="Edit details">${ic('edit')}</button></div>`;
   $('#app').innerHTML=`${vHero(c,r)}
-   <button class="btn wide" data-vact="xlsx" style="margin-top:12px">${payOf(c)?'Download linked Excel (.xlsx)':'Download linked Excel (.xlsx)'}</button>${!PAY.free&&launchFree()&&!payOf(c)?`<p class="note" style="text-align:center">🎉 Launch offer: Excel reports free till 7 December 2026</p>`:''}${!PAY.free&&payOf(c)?`<p class="note" style="text-align:center">Unlocked · thank you for supporting the developer</p>`:''}
+   <button class="btn wide" data-vact="xlsx" style="margin-top:12px">Download linked Excel (.xlsx)</button><button class="btn wide ghost" data-vact="pdf" style="margin-top:8px">Download PDF report</button>${!PAY.free&&launchFree()&&!payOf(c)?`<p class="note" style="text-align:center">🎉 Launch offer: reports free till 7 December 2026</p>`:''}${!PAY.free&&payOf(c)?`<p class="note" style="text-align:center">Unlocked · thank you for supporting the developer</p>`:''}
    <div class="sec"><h2>Structures</h2><button class="lnk" data-vact="addStruct">+ Add structure</button></div>
    ${c.structures.map((s,i)=>{const x=r.ss[i];return `<button class="item" data-vact="openStruct" data-id="${s.id}"><div class="top"><b>${esc(s.name)}</b><span class="num">${inr(x.fin)}</span></div>
     <div class="mut">${ST[x.k]} · ${s.attic==='Yes'?'with attic':'no attic'}${+s.shops?` · ${+s.shops} shop${+s.shops>1?'s':''}`:''} · ${s.pa||0} sft · ${s.age||0} yrs old · net rate ${inr(x.rate)}/sft</div><div class="lnk" style="padding:6px 0 0;min-height:0">Edit storeys, attic, specifications & items ›</div></button>`}).join('')}
@@ -385,8 +385,8 @@ async function vSeed(){for(const r of S.R.filter(r=>r.sample))await delR(r.id)}
 let rzpLoad=null;
 const loadRzp=()=>rzpLoad||(rzpLoad=new Promise((res,rej)=>{if(window.Razorpay)return res();const sc=document.createElement('script');sc.src='https://checkout.razorpay.com/v1/checkout.js';sc.onload=()=>res();sc.onerror=()=>{rzpLoad=null;rej(Error('Could not load Razorpay. Check the internet connection.'))};document.head.appendChild(sc)}));
 const wpost=async(path,body)=>{const r=await fetch(PAY.worker.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({ok:false,error:'Bad response'}));if(!j.ok)throw Error(j.error||'Request failed');return j};
-function rzpSheet(c){
-  sheet('Developer fee',`<div class="payamt"><span>Developer fee</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. The ₹${+PAY.amount} token amount is intended only for publishing the app on the Play Store / App Store, not for generating revenue, and unlocks the linked Excel for this case (${esc(c.applicant||'')}).</small></div>
+function rzpSheet(c,fmt){const out=()=>fmt==='pdf'?doPdf(c):doXlsx(c);
+  sheet('Developer fee',`<div class="payamt"><span>Developer fee</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. The ₹${+PAY.amount} token amount is intended only for publishing the app on the Play Store / App Store, not for generating revenue, and unlocks the Excel and PDF reports for this case (${esc(c.applicant||'')}).</small></div>
    <p class="mut" style="text-align:center;margin:14px 0 6px">Pay securely with UPI, cards or netbanking through Razorpay.</p><p class="note" id="rzpMsg" style="text-align:center"></p>`,
   async()=>{const btn=$('#shS'),msg=$('#rzpMsg');btn.disabled=true;btn.textContent='Opening…';msg.style.color='';msg.textContent='';
     try{const [o]=await Promise.all([wpost('/order',{ref:payRef(c)}),loadRzp()]);
@@ -397,7 +397,7 @@ function rzpSheet(c){
               await saveR({id:uid(),type:'pay',via:'razorpay',caseId:c.id,applicant:c.applicant,ref:payRef(c),utr:v.payment_id,order:resp.razorpay_order_id,amount:+PAY.amount,date:today(),time:new Date().toISOString()});track('paid');resolve()}catch(e){reject(e)}},
           modal:{ondismiss:()=>{if(!done)reject(Error('Cancelled'))}}});
         rz.on('payment.failed',r=>{done=true;reject(Error((r&&r.error&&r.error.description)||'Payment failed'))});rz.open()});
-      closeSheet();toast('Thank you! Preparing Excel…');setTimeout(()=>{render();doXlsx(c)},200)}
+      closeSheet();toast('Thank you! Preparing report…');setTimeout(()=>{render();out()},200)}
     catch(e){msg.style.color='var(--bad)';msg.textContent=e.message==='Cancelled'?'Payment cancelled.':e.message;btn.disabled=false;btn.textContent=`Pay ₹${+PAY.amount} & download`}
     return false},`Pay ₹${+PAY.amount} & download`);
 }
@@ -413,11 +413,11 @@ const payRef=c=>'JKRA-'+c.id.slice(-6).toUpperCase();
 const launchFree=()=>!!PAY.freeUntil&&Date.now()<Date.parse(PAY.freeUntil);
 const upiLink=c=>`upi://pay?pa=${PAY.upi.replace(/[^\w.@-]/g,'')}&pn=${encodeURIComponent(PAY.name)}&am=${(+PAY.amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Excel '+payRef(c))}`;
 function doXlsx(c){track('xlsx');try{saveFile(`Valuation_${(c.applicant||'case').replace(/\s+/g,'_')}_${c.date||today()}.xlsx`,vXlsx(c))}catch(err){toast('Excel failed: '+err.message)}}
-function paySheet(c){
-  if(PAY.worker)return rzpSheet(c);
+function paySheet(c,fmt){
+  if(PAY.worker)return rzpSheet(c,fmt);
   if(/yourupiid/.test(PAY.upi)){sheet('Not set up','<p>Excel download has not been set up in this copy of the app. Please contact the app developer.</p>');return}
   const link=upiLink(c);let qrsvg='';try{const q=qrcode(0,'M');q.addData(link);q.make();qrsvg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
-  sheet('Developer fee',`<div class="payamt"><span>Developer fee</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. The ₹${+PAY.amount} token amount is intended only for publishing the app on the Play Store / App Store, not for generating revenue, and unlocks the linked Excel for this case (${esc(c.applicant||'')}).</small></div>
+  sheet('Developer fee',`<div class="payamt"><span>Developer fee</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. The ₹${+PAY.amount} token amount is intended only for publishing the app on the Play Store / App Store, not for generating revenue, and unlocks the Excel and PDF reports for this case (${esc(c.applicant||'')}).</small></div>
    <div class="payqr">${qrsvg}</div><p class="mut" style="text-align:center;margin:6px 0 10px">Scan with any UPI app, or tap below</p>
    <a class="btn wide" href="${esc(link)}">Send ₹${+PAY.amount} via UPI app</a>
    <div class="facts"><div><span>To</span><b>${esc(PAY.name)}</b></div><div><span>UPI ID</span><b>${esc(PAY.upi)} <button type="button" class="lnk" data-pact="copyUpi" style="min-height:0;padding:0 0 0 6px">Copy</button></b></div><div><span>Reference</span><b>${payRef(c)}</b></div></div>
@@ -428,7 +428,7 @@ function paySheet(c){
     if(/^(\d)\1{11}$/.test(u)||u==='123456789012'){er.textContent='This is not a valid UPI transaction ID.';return false}
     if(S.R.some(r=>r.type==='pay'&&r.utr===u)){er.textContent='This transaction ID has already been used for another case.';return false}
     const pd={id:uid(),type:'pay',caseId:c.id,applicant:c.applicant,ref:payRef(c),utr:u,amount:+PAY.amount,upi:PAY.upi,date:today(),time:new Date().toISOString()};
-    await saveR(pd);toast('Thank you! Preparing Excel…');setTimeout(()=>{render();doXlsx(c)},200)},'Unlock & download Excel');
+    await saveR(pd);toast('Thank you! Preparing report…');setTimeout(()=>{render();fmt==='pdf'?doPdf(c):doXlsx(c)},200)},'Unlock & download');
 }
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-pact]');if(!t)return;
   if(t.dataset.pact==='copyUpi'){try{await navigator.clipboard.writeText(PAY.upi);toast('UPI ID copied')}catch(err){toast(PAY.upi)}}});
@@ -609,7 +609,7 @@ function vXlsx(c){
   /* signatures on every structure sheet, below its last block */
   structSheets.forEach(t2=>{const s2=t2.sh;let g=(t2===LS?row:t2.finRow+1)+3;s2.ht[g-1]=30;
     s2.set('A'+g,'Junior Engineer'+(c.je?'\n'+c.je:''),S_.sig);s2.merge('A'+g,'C'+g,S_.sig);s2.set('E'+g,'Assistant Executive Engineer'+(c.aee?'\n'+c.aee:''),S_.sig);s2.merge('E'+g,'H'+g,S_.sig);s2.ht[g]=c.je||c.aee?34:18;
-    if(t2===LS){g+=3;s2.ht[g-1]=30;s2.set('A'+g,'Executive Engineer\nR&B Division'+(c.division?' '+c.division:''),S_.sig);s2.merge('A'+g,'C'+g,S_.sig);s2.set('E'+g,'Superintending Engineer\nPWD (R&B) Circle',S_.sig);s2.merge('E'+g,'H'+g,S_.sig);s2.ht[g]=34}});
+    if(t2===LS){g+=3;s2.ht[g-1]=30;s2.set('A'+g,'Executive Engineer\nR&B Division'+(c.division?' '+c.division:''),S_.sig);s2.merge('A'+g,'C'+g,S_.sig);s2.ht[g]=34}});
 
   /* ---- Particulars (Annexure E), only for rent assessment ---- */
   let pt=null;if(RENT){pt=XSheet('Particulars',{tab:'7FB3A8'});pt.cols=[6,60,30];
@@ -628,6 +628,133 @@ function vXlsx(c){
 
   return wbBlob([...structSheets.map(t2=>t2.sh),...(pt?[pt]:[]),sc],X.xml());
 }
+
+/* ---------- PDF report (hand-built PDF, A4, standard Helvetica fonts) ---------- */
+const HVW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const HBW=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+function mkPdf(){
+  const W=595.28,H=841.89,pages=[];let ops=null,links=null;
+  const MAP={'×':'\xD7','÷':'\xF7','·':'\xB7','–':'\x96','—':'\x97','’':'\x92','‘':'\x91','“':'\x93','”':'\x94','−':'-','₹':'Rs.','…':'...','•':'\x95','é':'\xE9'};
+  const enc=s=>String(s==null?'':s).replace(/[^\x20-\x7E]/g,ch=>MAP[ch]!=null?MAP[ch]:(ch.charCodeAt(0)<256&&ch.charCodeAt(0)>=160?ch:(ch==='\n'||ch==='\t'?' ':'?')));
+  const pesc=b=>b.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const cw=(c,b)=>c>=32&&c<=126?(b?HBW:HVW)[c-32]:c===0xD7||c===0xF7?584:c===0xB7?278:c===0x96?556:c===0x97?1000:c===0x91||c===0x92?(b?278:222):c===0x93||c===0x94?(b?500:333):c===0x95?350:556;
+  const tw=(s,sz,b)=>{let w=0;const e=enc(s);for(let i=0;i<e.length;i++)w+=cw(e.charCodeAt(i),b);return w*sz/1000};
+  const col=h=>{h=String(h).replace('#','');return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ')};
+  const f2=n=>(+n).toFixed(2);
+  function wrap(s,width,sz,b){const out=[];String(s==null?'':s).split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(x=>x!=='').forEach(word=>{
+      while(tw(word,sz,b)>width){let k=word.length;while(k>1&&tw(word.slice(0,k),sz,b)>width)k--;if(line){out.push(line);line=''}out.push(word.slice(0,k));word=word.slice(k)}
+      const t=line?line+' '+word:word;if(tw(t,sz,b)<=width)line=t;else{out.push(line);line=word}});out.push(line)});return out.length?out:['']}
+  return{W,H,pages,tw,wrap,
+    newPage(){ops=[];links=[];pages.push({ops,links})},
+    text(x,y,s,o={}){const sz=o.sz||9,f=o.b?'F2':o.i?'F3':'F1',w=tw(s,sz,o.b);const xx=o.al==='r'?x-w:o.al==='c'?x-w/2:x;
+      ops.push(`BT /${f} ${sz} Tf ${col(o.c||'#1f2a28')} rg ${f2(xx)} ${f2(H-y)} Td (${pesc(enc(s))}) Tj ET`)},
+    rect(x,y,w,h,fill,stroke,lw){ops.push(`${fill?col(fill)+' rg ':''}${stroke?col(stroke)+' RG '+(lw||0.6)+' w ':''}${f2(x)} ${f2(H-y-h)} ${f2(w)} ${f2(h)} re ${fill&&stroke?'B':fill?'f':'S'}`)},
+    line(x1,y1,x2,y2,c,lw){ops.push(`${col(c||'#000000')} RG ${lw||0.6} w ${f2(x1)} ${f2(H-y1)} m ${f2(x2)} ${f2(H-y2)} l S`)},
+    link(x,y,w,h,uri){links.push({x,y,w,h,uri})},
+    build(){const objs=[];const add=s=>{objs.push(s);return objs.length};
+      const cat=add(''),pg=add(''),fF1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),fF2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'),fF3=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>');
+      const kids=[];pages.forEach(p=>{const body=p.ops.join('\n');const cs=add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`);
+        const an=p.links.map(l=>add(`<< /Type /Annot /Subtype /Link /Rect [${f2(l.x)} ${f2(H-l.y-l.h)} ${f2(l.x+l.w)} ${f2(H-l.y)}] /Border [0 0 0] /A << /S /URI /URI (${pesc(enc(l.uri))}) >> >>`));
+        kids.push(add(`<< /Type /Page /Parent ${pg} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${fF1} 0 R /F2 ${fF2} 0 R /F3 ${fF3} 0 R >> >> /Contents ${cs} 0 R${an.length?` /Annots [${an.map(a=>a+' 0 R').join(' ')}]`:''} >>`))});
+      objs[cat-1]=`<< /Type /Catalog /Pages ${pg} 0 R >>`;objs[pg-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+      let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+      const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R >>\nstartxref\n${xr}\n%%EOF`;
+      const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return new Blob([u],{type:'application/pdf'})}}}
+
+function vPdf(c){
+  const r=vcase(c),P=mkPdf(),M=36,CW=P.W-2*M,BOT=P.H-44,TEAL='#14524c',INK='#1f2a28',MUT='#5a6662',LINE='#b9cbc6',SEC='#dcebe7',RES='#ddefe9',TH='#2e6b64';
+  const RENT=isRent(c),nS=c.structures.length;let y=0;
+  const N2=n=>(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),N0=n=>Math.round(+n||0).toLocaleString('en-IN'),RS=n=>'Rs. '+N0(n),PC=n=>(+(+n).toFixed(2))+'%';
+  const page=()=>{P.newPage();y=M};
+  const ensure=h=>{if(y+h>BOT){page();return true}return false};
+  const title=(t,sub)=>{const sl=P.wrap(sub,CW-20,8.5,false);const h=30+sl.length*11+8;ensure(h);P.rect(M,y,CW,30,TEAL);P.text(P.W/2,y+19.5,t,{sz:13,b:1,c:'#ffffff',al:'c'});y+=30;
+    sl.forEach((l,i)=>P.text(P.W/2,y+12+i*11,l,{sz:8.5,i:1,c:MUT,al:'c'}));y+=sl.length*11+10};
+  const sec=t=>{ensure(40);y+=4;P.rect(M,y,CW,17,SEC,'#b5d3cc');P.text(M+6,y+12,t,{sz:10,b:1,c:TEAL});y+=19};
+  /* generic table: cols=[{w,al}], rows=[[{t,b,fill,c,al,span}]] ; head = array of header labels */
+  const table=(cols,rows,head)=>{const pad=4,sz=8.5,lh=10.5;
+    const drawHead=()=>{if(!head)return;const hl=head.map((h,i)=>P.wrap(h,cols[i].w-2*pad,8,true));const hh=Math.max(...hl.map(l=>l.length))*10+6;
+      let x=M;head.forEach((h,i)=>{P.rect(x,y,cols[i].w,hh,TH,TH);hl[i].forEach((l,k)=>P.text(x+cols[i].w/2,y+11+k*10,l,{sz:8,b:1,c:'#ffffff',al:'c'}));x+=cols[i].w});y+=hh};
+    if(head){const need=40;if(y+need>BOT)page()}drawHead();
+    rows.forEach(row=>{let ci=0;const cells=row.map(cell=>{const span=cell.span||1;const w=cols.slice(ci,ci+span).reduce((a,c2)=>a+c2.w,0);const al=cell.al||cols[ci].al||'l';ci+=span;
+        const csz=cell.sz||sz;return{...cell,w,al,csz,lines:P.wrap(cell.t,w-2*pad,csz,cell.b)}});
+      const h=Math.max(...cells.map(c2=>c2.lines.length*(c2.csz+2)))+7;
+      if(y+h>BOT){page();drawHead()}
+      let x=M;cells.forEach(c2=>{P.rect(x,y,c2.w,h,c2.fill||null,LINE,0.5);
+        c2.lines.forEach((l,k)=>{const ty=y+c2.csz+3+k*(c2.csz+2);const tx=c2.al==='r'?x+c2.w-pad:c2.al==='c'?x+c2.w/2:x+pad;P.text(tx,ty,l,{sz:c2.csz,b:c2.b,i:c2.i,c:c2.c||INK,al:c2.al})});
+        if(c2.uri)P.link(x,y,c2.w,h,c2.uri);x+=c2.w});y+=h});y+=2};
+  const L=t=>({t,c:'#4a5552'}),V=(t,o={})=>({t,b:1,...o});
+  const kv=rows=>table([{w:120},{w:141.5},{w:120},{w:141.5}],rows.map(rw=>rw.length===2?[L(rw[0]),{...V(rw[1]),span:3,...(rw[2]||{})}]:[L(rw[0]),V(rw[1],rw[4]?{uri:rw[4],c:'#1f5fbf'}:{}),L(rw[2]),V(rw[3])]));
+  const tl=(label,val,o={})=>table([{w:CW-150},{w:150,al:'r'}],[[{t:label,b:o.big,fill:o.big?RES:o.sub?'#f2f4f3':null,c:o.big?TEAL:INK,sz:o.big?10.5:8.5},{t:val,b:o.big||o.sub||o.b,fill:o.big?RES:o.sub?'#f2f4f3':null,c:o.big?TEAL:INK,sz:o.big?10.5:8.5}]]);
+
+  page();
+  title(RENT?'VALUATION AND RENT ASSESSMENT REPORT':'VALUATION REPORT','As per R&B Rent Schedule 2018, PWD (R&B) Kashmir');
+  sec('A.  Particulars of the case');
+  const geo=hasGeo(c)?`${+c.lat}, ${+c.lng}`:'';
+  kv([['Name of applicant / owner',c.applicant+(c.relation?', '+c.relation:''),'Share of applicant',PC(shareOf(c))],
+      ['Situated at',c.location||'—'],
+      ['Purpose of valuation',c.purpose||'—','Date of valuation',fmtD(c.date)],
+      ['Coordinates (Google Maps)',geo||'—','Structure no.',c.structNo||'—',geo?mapUrl(c):''],
+      ...(c.division||c.subdiv?[['R&B Division',c.division||'—','Sub-Division',c.subdiv||'—']]:[]),
+      ['Assessment',RENT?'Valuation and rent assessment':'Valuation only','Escalation factor',(+c.esc||1).toFixed(4)]]);
+  c.structures.forEach((s,si)=>{const x=r.ss[si];
+    y+=6;title(`STRUCTURE ${si+1}: ${(s.name||'Structure').toUpperCase()}`,`${ST[x.k]}${s.attic==='Yes'?' with attic':''} ${s.use||''} building${+s.shops?` with ${+s.shops} shop${+s.shops>1?'s':''}`:''}`);
+    sec('Particulars of the building');
+    kv([['Use of building',s.use||'—','Condition',s.condition||'—'],['Number of storeys',ST[x.k],'Plinth area (sft)',N2(+s.pa||0)],['Age of building (years)',String(+s.age||0),'Economic life (years)',String(+s.life||0)],
+        ...(s.attic==='Yes'?[['Attic floor','Yes','Attic area (sft)',N2(x.atticA)]]:[['Attic floor','No','Number of shops',String(+s.shops||0)]]),
+        ...(s.attic==='Yes'?[['Number of shops',String(+s.shops||0),'','']]:[])]);
+    sec('B.  Plinth area rate (Annexure A rate × Annexure C share)');
+    table([{w:26,al:'c'},{w:233},{w:34,al:'c'},{w:50,al:'r'},{w:48,al:'c'},{w:52,al:'c'},{w:80,al:'r'}],
+      COMP.map((cp,i)=>{const w=x.rows[i];return[{t:String(i+1)},{t:`${cp[0]}: ${(s.specs[i]||{}).desc||''}`,sz:8},{t:w.cat,b:1},{t:N0(w.r)},{t:PC(w.p)},{t:PC(w.a)},{t:N2(w.f)}]})
+      .concat([[{t:'Net plinth area rate (Rs/sft)',span:6,b:1,fill:'#f2f4f3'},{t:N2(x.rate),b:1,fill:'#f2f4f3'}]]),
+      ['No.','Component and specification','Cat.','Rate (Rs/sft)','Share (%)','Applicable (%) pro rata','Contribution (Rs/sft)']);
+    sec('C.  Value of the building');
+    tl(`Plinth area × net plinth area rate (${N2(x.pa)} sft × Rs ${N2(x.rate)})`,N2(x.value));
+    if(s.attic==='Yes')tl(`Attic allowance: ${VCFG.attic}% × (rate as next storey − rate) × attic area`,N2(x.attic));
+    const items=[...x.serv.filter(v=>v.q).map(v=>({d:v.l,q:v.q,u:v.u,r:v.r,a:v.a,dep:'Yes',b:'Schedule'})),...x.misc.map(m=>{const ms=String(m.meas||'').trim();return{d:(m.name||'Item')+(ms&&!/^[\d.]+$/.test(ms)?'\n'+ms:''),q:m.q,u:m.unit||'',r:m.r,a:m.a,dep:m.dep===false?'No':'Yes',b:m.ref?'Schedule':'Market'}})];
+    if(items.length){sec('D.  Services and miscellaneous items');
+      table([{w:26,al:'c'},{w:199},{w:56,al:'r'},{w:38,al:'c'},{w:60,al:'r'},{w:72,al:'r'},{w:32,al:'c'},{w:40,al:'c'}],
+        items.map((it,i)=>[{t:String.fromCharCode(97+i)+')'},{t:it.d,sz:8},{t:N2(it.q)},{t:it.u},{t:N2(it.r)},{t:N2(it.a)},{t:it.dep},{t:it.b,sz:7.5}]),
+        ['No.','Description','Quantity','Unit','Rate (Rs)','Amount (Rs)','Dep.','Rate basis'])}
+    sec(`${items.length?'E':'D'}.  Depreciation, escalation and net value`);
+    tl('Cost at schedule rates subject to depreciation (building + services + schedule items)',N2(x.baseS));
+    if(x.mktD)tl('Cost of market-rate items subject to depreciation',N2(x.mktD));
+    tl(`Depreciation factor = (1 − ${VCFG.salvage}% salvage) × age ÷ economic life`,(x.df*100).toFixed(4)+'%');
+    tl('Less: depreciation on schedule-rate cost',N2(x.depS));
+    if(x.schN)tl('Add: schedule-rate items not depreciated',N2(x.schN));
+    tl('Net value at schedule rates (base year 2018)',N2(x.netS),{sub:1});
+    tl('Escalation factor (WPI over base year 2018)',x.esc.toFixed(4));
+    tl('Net value at schedule rates after escalation',N2(x.escS),{sub:1});
+    if(x.mktD||x.mktN)tl('Add: market-rate items (not escalated), net of depreciation',N2(x.netM));
+    tl('NET VALUE OF STRUCTURE',RS(x.fin),{big:1})});
+  let L2=String.fromCharCode(70);
+  if(nS>1){y+=6;sec(`${L2}.  Total value of all structures`);L2=String.fromCharCode(L2.charCodeAt(0)+1);
+    c.structures.forEach((s,i)=>tl(`${i+1}. ${s.name||'Structure'}${s.attic==='Yes'?' (with attic)':''}${+s.shops?` (${+s.shops} shops)`:''}`,N0(r.ss[i].fin)));
+    tl('TOTAL VALUE OF ALL STRUCTURES',RS(r.bld),{big:1})}
+  if(r.share<100){y+=6;sec(`${L2}.  Share of applicant`);L2=String.fromCharCode(L2.charCodeAt(0)+1);
+    tl('Share of applicant in the structure(s)',PC(r.share));tl("VALUE OF APPLICANT'S SHARE",RS(r.grand),{big:1})}
+  if(RENT){y+=6;sec(`${L2}.  Assessment of rent`);
+    tl(`Rent per annum on ${r.share<100?"value of applicant's share":nS>1?'total value':'net value of structure'} @ ${VCFG.rent}%`,N0(r.ry));
+    if(!r.hasC)tl('RENT PER MONTH',RS(r.rm),{big:1});
+    else{tl('Rent per month (whole)',N0(r.rm),{sub:1});
+      const ca=(l,txt,v)=>{const t=String(txt||'').trim();tl(l+(t&&!/^[\d.]+$/.test(t)?':\n'+t:''),N2(v))};
+      ca('Total carpet area of the building (sft)',c.carpetTotalMeas,r.tot);ca('Carpet area under occupation (sft)',c.carpetOccMeas,r.occ);
+      tl('Rent per annum for occupied portion = rent per annum × occupied ÷ total carpet area',N0(r.ryO));
+      tl('RENT PER MONTH FOR OCCUPIED PORTION',RS(r.rmO),{big:1})}
+    y+=6;sec('Particulars for assessment of rent (Annexure E)');
+    const tPA=r.ss.reduce((a,x)=>a+x.pa,0);
+    table([{w:26,al:'c'},{w:300},{w:197}],[
+      ['Name of owner',c.applicant+(c.relation?', '+c.relation:'')],['Location of building',c.location||'—'],['Name of the Division concerned to assessment of rent',c.division||'—'],['Name of Sub-Division concerned',c.subdiv||'—'],['Name of the concerned J.E',c.je||'—'],
+      ['Number of storeys',r.ss.map(x=>ST[x.k]).join(', ')],['Plinth area of the building (sft)',N2(tPA)],['Number of shops',String(c.structures.reduce((a,s)=>a+(+s.shops||0),0))],
+      ...(r.hasC?[['Total carpet area of the building (sft)',N2(r.tot)],['Carpet area under occupation (sft)',N2(r.occ)]]:[]),
+      [r.hasC?'Rent assessed for the occupied portion (per month)':'Rent assessed (per month)',RS(r.hasC?r.rmO:r.rm)]].map((p,i)=>[{t:String(i+1)},L(p[0]),V(p[1])]))}
+  /* signatures */
+  const sig=(x,w,t)=>{P.line(x,y,x+w,y,'#1f2a28',0.6);P.wrap(t,w,9,false).forEach((l,k)=>P.text(x+w/2,y+12+k*11,l,{sz:9,al:'c'}))};
+  ensure(150);y+=50;sig(M+10,170,'Junior Engineer'+(c.je?'\n'+c.je:''));sig(P.W-M-180,170,'Assistant Executive Engineer'+(c.aee?'\n'+c.aee:''));
+  y+=70;sig(M+10,170,'Executive Engineer\nR&B Division'+(c.division?' '+c.division:''));
+  /* page numbers */
+  const n=P.pages.length;P.pages.forEach((p,i)=>{p.ops.push(`BT /F1 8 Tf 0.35 0.4 0.39 rg ${(P.W/2-20).toFixed(2)} 22 Td (Page ${i+1} of ${n}) Tj ET`)});
+  return P.build()}
+function doPdf(c){track('xlsx');try{saveFile(`Valuation_${(c.applicant||'case').replace(/\s+/g,'_')}_${c.date||today()}.pdf`,vPdf(c))}catch(err){toast('PDF failed: '+err.message)}}
 
 /* ---------- valuation events ---------- */
 document.addEventListener('input',e=>{const t=e.target;if(t.type==='checkbox')return;const c=VC();if(!c)return;
@@ -653,7 +780,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-vact
    case 'allCat':{const k=t.dataset.c;s.specs.forEach((sp,i)=>{if(i===4&&+s.storeys===1)return;if(!sp.desc||SPEC[i].includes(sp.desc)||sp.desc==='Nil')sp.desc=SPEC[i][VCATS.indexOf(k)];sp.cat=k});vSave(c);render();break}
    case 'addCustom':s.misc=s.misc||[];s.misc.push({name:'',meas:'',unit:'sft',rate:'',dep:true});vSave(c);render();setTimeout(()=>{const a2=$$('#misc input[type=text]');a2.length&&a2[a2.length-2].focus()},50);break;
    case 'rmMisc':s.misc.splice(+t.dataset.i,1);vSave(c);render();break;
-   case 'xlsx':{await saveR(c);(PAY.free||launchFree()||payOf(c))?doXlsx(c):paySheet(c);break}
+   case 'xlsx':{await saveR(c);(PAY.free||launchFree()||payOf(c))?doXlsx(c):paySheet(c,'xlsx');break}
+   case 'pdf':{await saveR(c);(PAY.free||launchFree()||payOf(c))?doPdf(c):paySheet(c,'pdf');break}
    case 'share':shareText(vSummary(c));break;
    case 'dupCase':{const n=JSON.parse(JSON.stringify(c));n.id=uid();n.sample=false;n.applicant=(c.applicant||'')+' (copy)';n.date=today();n.structures.forEach(x=>x.id=uid());await saveR(n);go('v-'+n.id);toast('Case duplicated');break}
    case 'delCase':if(await ask(`Delete valuation case of “${c.applicant}”?`)){await delR(c.id);go('val')}break;
