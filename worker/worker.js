@@ -3,7 +3,12 @@
 //   RZP_KEY_ID      e.g. rzp_test_xxxxxxxx   (later rzp_live_...)
 //   RZP_KEY_SECRET  the matching Key Secret (never put this in the app)
 // Optional variable: AMOUNT_PAISE (default 1000 = Rs 10)
+// Optional variable: FREE_UNTIL  = remote on/off switch for the Rs 10 payment in all installed apps
+//   off  (or not set)  -> payment ON  (users pay Rs 10)
+//   on                 -> payment OFF (Excel free) until you change it
+//   2026-12-07         -> Excel free till the end of that day (India time), then payment turns ON by itself
 //
+// GET  /config                                         -> {free, until, label}
 // POST /order   {ref}                                  -> {order_id, amount, currency, key_id}
 // POST /verify  {order_id, payment_id, signature}      -> {ok:true, payment_id, amount} or {ok:false, error}
 
@@ -29,10 +34,22 @@ const rzp = (env, path, init = {}) => fetch('https://api.razorpay.com/v1' + path
   headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + btoa(env.RZP_KEY_ID + ':' + env.RZP_KEY_SECRET), ...(init.headers || {}) },
 });
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function freeConfig(env) {
+  const v = String(env.FREE_UNTIL || 'off').trim().toLowerCase();
+  if (v === 'on' || v === 'yes' || v === 'free') return { ok: true, free: true, until: null, label: 'Excel reports are free for now' };
+  const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return { ok: true, free: false };
+  const end = Date.parse(`${m[1]}-${m[2]}-${m[3]}T23:59:59+05:30`);
+  if (!(Date.now() < end)) return { ok: true, free: false };
+  return { ok: true, free: true, until: new Date(end).toISOString(), label: `Excel reports free till ${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` };
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (req.method === 'GET' && url.pathname === '/config') return json(freeConfig(env));
     if (!env.RZP_KEY_ID || !env.RZP_KEY_SECRET) return json({ ok: false, error: 'Server keys not configured' }, 500);
     if (req.method === 'GET' && url.pathname === '/') return json({ ok: true, service: 'jk-rent-assessment', mode: env.RZP_KEY_ID.startsWith('rzp_live_') ? 'live' : 'test' });
 

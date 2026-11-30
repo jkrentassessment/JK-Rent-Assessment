@@ -161,7 +161,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 {
 /* ======== OWNER SETTINGS: put your own UPI ID and name here ======== */
-const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,freeUntil:'2026-12-07T23:59:59+05:30', /* launch offer: Excel free till this time */
+const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,  /* free periods are switched on/off remotely: FREE_UNTIL on the Cloudflare Worker */
   worker:'https://jk-rent-pay.ubaidmushtaqmir.workers.dev'   /* Razorpay helper URL, e.g. https://jk-rent-pay.yourname.workers.dev  (blank = plain UPI with transaction ID) */
 };
 /* =================================================================== */
@@ -294,7 +294,7 @@ function vValCase(c){
   const r=vcase(c);setTimeout(vUpd,0);
   $('#top').innerHTML=`<div class="hrow"><button class="ib" data-vact="toList" aria-label="Back">${ic('back')}</button><h1>${esc(c.applicant||'Valuation case')}</h1><button class="ib" data-vact="share" aria-label="Share summary">${ic('share')}</button><button class="ib" data-vact="editCase" aria-label="Edit details">${ic('edit')}</button></div>`;
   $('#app').innerHTML=`${vHero(c,r)}
-   <button class="btn wide" data-vact="xlsx" style="margin-top:12px">${payOf(c)?'Download linked Excel (.xlsx)':'Download linked Excel (.xlsx)'}</button>${!PAY.free&&launchFree()&&!payOf(c)?`<p class="note" style="text-align:center">🎉 Launch offer: Excel reports free till 7 December 2026</p>`:''}${!PAY.free&&payOf(c)?`<p class="note" style="text-align:center">Unlocked · thank you for supporting the developer</p>`:''}
+   <button class="btn wide" data-vact="xlsx" style="margin-top:12px">${payOf(c)?'Download linked Excel (.xlsx)':'Download linked Excel (.xlsx)'}</button>${!PAY.free&&launchFree()&&!payOf(c)?`<p class="note" style="text-align:center">🎉 ${esc(FREECFG.label||'Excel reports are free for now')}</p>`:''}${!PAY.free&&payOf(c)?`<p class="note" style="text-align:center">Unlocked · thank you for supporting the developer</p>`:''}
    <div class="sec"><h2>Structures</h2><button class="lnk" data-vact="addStruct">+ Add structure</button></div>
    ${c.structures.map((s,i)=>{const x=r.ss[i];return `<button class="item" data-vact="openStruct" data-id="${s.id}"><div class="top"><b>${esc(s.name)}</b><span class="num">${inr(x.fin)}</span></div>
     <div class="mut">${ST[x.k]} · ${s.attic==='Yes'?'with attic':'no attic'}${+s.shops?` · ${+s.shops} shop${+s.shops>1?'s':''}`:''} · ${s.pa||0} sft · ${s.age||0} yrs old · net rate ${inr(x.rate)}/sft</div><div class="lnk" style="padding:6px 0 0;min-height:0">Edit storeys, attic, specifications & items ›</div></button>`}).join('')}
@@ -404,7 +404,14 @@ function rzpSheet(c){
 /* ---------- download fee (UPI) ---------- */
 const payOf=c=>S.R.find(r=>r.type==='pay'&&r.caseId===c.id);
 const payRef=c=>'JKRA-'+c.id.slice(-6).toUpperCase();
-const launchFree=()=>!!PAY.freeUntil&&Date.now()<Date.parse(PAY.freeUntil);
+let FREECFG=(()=>{try{const v=JSON.parse(localStorage.getItem('jkFree')||'null');return v&&(!v.until||Date.now()<Date.parse(v.until))?v:null}catch(e){return null}})();
+async function freeNow(){ /* asks the payment server whether Excel is free right now (remote on/off switch) */
+  if(!PAY.worker)return false;
+  try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),7000);
+    const r=await fetch(PAY.worker.replace(/\/$/,'')+'/config?t='+Date.now(),{cache:'no-store',signal:ctl.signal});clearTimeout(tm);
+    const j=r.ok?await r.json():{free:false};FREECFG=j&&j.free?j:null;try{localStorage.setItem('jkFree',JSON.stringify(FREECFG))}catch(e){}
+    return !!FREECFG}catch(e){return false}}
+const launchFree=()=>!!FREECFG&&(!FREECFG.until||Date.now()<Date.parse(FREECFG.until));
 const upiLink=c=>`upi://pay?pa=${PAY.upi.replace(/[^\w.@-]/g,'')}&pn=${encodeURIComponent(PAY.name)}&am=${(+PAY.amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Excel '+payRef(c))}`;
 function doXlsx(c){try{saveFile(`Valuation_${(c.applicant||'case').replace(/\s+/g,'_')}_${c.date||today()}.xlsx`,vXlsx(c))}catch(err){toast('Excel failed: '+err.message)}}
 function paySheet(c){
@@ -647,7 +654,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-vact
    case 'allCat':{const k=t.dataset.c;s.specs.forEach((sp,i)=>{if(i===4&&+s.storeys===1)return;if(!sp.desc||SPEC[i].includes(sp.desc)||sp.desc==='Nil')sp.desc=SPEC[i][VCATS.indexOf(k)];sp.cat=k});vSave(c);render();break}
    case 'addCustom':s.misc=s.misc||[];s.misc.push({name:'',meas:'',unit:'sft',rate:'',dep:true});vSave(c);render();setTimeout(()=>{const a2=$$('#misc input[type=text]');a2.length&&a2[a2.length-2].focus()},50);break;
    case 'rmMisc':s.misc.splice(+t.dataset.i,1);vSave(c);render();break;
-   case 'xlsx':{await saveR(c);(PAY.free||launchFree()||payOf(c))?doXlsx(c):paySheet(c);break}
+   case 'xlsx':{await saveR(c);if(PAY.free||payOf(c)){doXlsx(c);break}t.disabled=true;const fr=await freeNow();t.disabled=false;fr?doXlsx(c):paySheet(c);break}
    case 'share':shareText(vSummary(c));break;
    case 'dupCase':{const n=JSON.parse(JSON.stringify(c));n.id=uid();n.sample=false;n.applicant=(c.applicant||'')+' (copy)';n.date=today();n.structures.forEach(x=>x.id=uid());await saveR(n);go('v-'+n.id);toast('Case duplicated');break}
    case 'delCase':if(await ask(`Delete valuation case of “${c.applicant}”?`)){await delR(c.id);go('val')}break;
@@ -705,7 +712,7 @@ $('#impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   for(const r of recs)await saveR(r);if(j.cfg){VCFG={...VCFG0,...j.cfg};ls.set('valcfg',VCFG)}go('');toast(`Restored ${recs.length} cases`)}catch(err){toast('Restore failed: '+err.message)}};
 if(!isNative()&&'serviceWorker' in navigator&&location.protocol==='https:'&&/\/app\/?/.test(location.pathname)){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
 (async()=>{await openDB();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  S.R=await db.all();await vSeed();route()})();
+  S.R=await db.all();await vSeed();route();if(!PAY.free){const was=launchFree();freeNow().then(f=>{if(f!==was)route()})}})();
 
 }
 </script>

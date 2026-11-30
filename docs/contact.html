@@ -2,7 +2,7 @@
 <title>Contact us · JK Rent Assessment Tool</title><meta name="description" content="Valuation of structures and rent assessment as per R&B Rent Schedule 2018, with a ready-to-print Excel report."><meta name="theme-color" content="#0f4a44">
 <meta property="og:title" content="Contact us · JK Rent Assessment Tool"><meta property="og:description" content="Valuation of structures and rent assessment as per R&B Rent Schedule 2018, with a ready-to-print Excel report."><meta property="og:image" content="logo.png">
 <link rel="icon" href="logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet"><style>.offer{background:#f2b53c;color:#1b1b1b;text-align:center;font-size:15px;padding:9px 14px;line-height:1.4}.offer a{color:#0f4a44;font-weight:700;margin-left:6px}.pill.hot{background:#f2b53c;color:#1b1b1b;border-color:#f2b53c;margin-left:6px}.ofr{background:#fff4d6;color:#6b4a00;border-radius:10px;padding:8px 12px;margin:8px 0 4px;font-size:15px}
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet"><style>[hidden]{display:none!important}.offer{background:#f2b53c;color:#1b1b1b;text-align:center;font-size:15px;padding:9px 14px;line-height:1.4}.offer a{color:#0f4a44;font-weight:700;margin-left:6px}.pill.hot{background:#f2b53c;color:#1b1b1b;border-color:#f2b53c;margin-left:6px}.ofr{background:#fff4d6;color:#6b4a00;border-radius:10px;padding:8px 12px;margin:8px 0 4px;font-size:15px}
 /* VOICE: confident, practical, made for engineers in the field
    IDEA: a valuation register from a PWD office, carried in the valley
    PICTURE: the real app on a phone above a Kashmir mountain line, with the printed Excel report beside it
@@ -111,7 +111,7 @@ footer .brand b{font-size:19px}footer .legal{border-top:1px solid #ffffff1f;marg
 @media(max-width:600px){.doc{margin:-20px 14px 50px;padding:22px 20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.feat article{transition:none}}
 </style></head><body>
-<div class="offer" data-until="2026-12-07T23:59:59+05:30">🎉 <b>Launch offer:</b> Excel reports are <b>free for the first week</b>, till 7 December 2026. <a href="index.html#get">Get the app</a></div>
+<div class="offer" data-free hidden>🎉 <b>Launch offer:</b> <span data-lbl>Excel reports are free</span>. <a href="index.html#get">Get the app</a></div>
 <header class="top"><div class="wrap"><a class="brand" href="index.html"><img src="logo.png" alt=""><b>JK Rent Assessment</b></a><nav class="nav"><a href="index.html#features">Features</a><a href="index.html#report">Excel report</a><a href="index.html#pricing">Pricing</a><a href="index.html#faq">FAQ</a><a href="contact.html">Contact</a></nav><a class="cta" href="index.html#get">Get the app</a></div></header>
 <div class="page-h"><div class="wrap"><h1>Contact us</h1><p>We usually reply within 2 working days.</p></div></div><div class="doc">
 <h2>JK Rent Assessment Tool</h2><p>Anantnag, Jammu &amp; Kashmir 192101, India</p><p>Email: <a href="mailto:jkrentassesment@gmail.com">jkrentassesment@gmail.com</a></p>
@@ -122,5 +122,5 @@ footer .brand b{font-size:19px}footer .legal{border-top:1px solid #ffffff1f;marg
 <div><h4>App</h4><a href="https://github.com/jkrentassessment/JK-Rent-Assessment/releases/latest/download/JK-Rent-Assessment.apk">Download for Android</a><a href="app/">Open on iPhone</a><a href="index.html#pricing">Pricing</a><a href="index.html#faq">FAQ</a></div>
 <div><h4>Company</h4><a href="contact.html">Contact us</a><a href="terms.html">Terms &amp; Conditions</a><a href="privacy.html">Privacy Policy</a><a href="refund.html">Refund &amp; Cancellation</a><span style="display:block;margin-top:8px">Anantnag, Jammu &amp; Kashmir 192101, India</span><a href="mailto:jkrentassesment@gmail.com">jkrentassesment@gmail.com</a></div>
 </div><div class="legal">© 2026 JK Rent Assessment Tool. An independent tool, not affiliated with or endorsed by the Government of Jammu &amp; Kashmir or the PWD (R&amp;B) Department.</div></div></footer>
-<script>document.querySelectorAll("[data-until]").forEach(function(e){if(Date.now()>Date.parse(e.dataset.until))e.remove()})</script>
+<script>fetch("https://jk-rent-pay.ubaidmushtaqmir.workers.dev/config?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!j||!j.free)return;document.querySelectorAll("[data-lbl]").forEach(function(e){e.textContent=j.label});document.querySelectorAll("[data-free]").forEach(function(e){e.hidden=false})}).catch(function(){})</script>
 </body></html>
