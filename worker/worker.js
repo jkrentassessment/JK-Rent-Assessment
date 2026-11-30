@@ -134,7 +134,7 @@ async function apiStats(url, req, env) {
         if (!j.items || j.items.length < 100) break;
       }
       const ist = (ts) => new Date(ts * 1000 + 5.5 * 3600e3).toISOString();
-      const okSt = (p) => p.status === 'captured' || p.status === 'refunded';
+      const okSt = (p) => p.status === 'captured' && !p.amount_refunded;
       for (const p of all) if (okSt(p)) { out.payAll.total += p.amount; out.payAll.count++; }
       const items = all.filter((p) => p.created_at >= fromTs);
       for (const p of items) {
