@@ -424,7 +424,10 @@ function trkId(){try{let v=localStorage.getItem('jkUid');if(!v){v=(Date.now().to
 function trkP(){if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return 'android';const u=navigator.userAgent||'';if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return 'ios';if(/Android|Mobile/.test(u))return 'mobileweb';return 'desktop'}
 function track(ev){if(!TRK)return;try{const b=JSON.stringify({ev,p:trkP(),id:trkId()});if(navigator.sendBeacon&&navigator.sendBeacon(TRK,new Blob([b],{type:'text/plain'})))return;fetch(TRK,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(e){}}
 const payRef=c=>'JKRA-'+c.id.slice(-6).toUpperCase();
-const launchFree=()=>!!PAY.freeUntil&&Date.now()<Date.parse(PAY.freeUntil);
+/* owner payment test: open the app with ?paytest=1 to see the payment screen during the free offer (?paytest=0 to stop) */
+try{const q=new URLSearchParams(location.search).get('paytest');if(q==='1')localStorage.setItem('jkPayTest','1');if(q==='0')localStorage.removeItem('jkPayTest')}catch(e){}
+const payTest=()=>{try{return localStorage.getItem('jkPayTest')==='1'}catch(e){return false}};
+const launchFree=()=>!payTest()&&!!PAY.freeUntil&&Date.now()<Date.parse(PAY.freeUntil);
 const upiLink=c=>`upi://pay?pa=${PAY.upi.replace(/[^\w.@-]/g,'')}&pn=${encodeURIComponent(PAY.name)}&am=${(+PAY.amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Excel '+payRef(c))}`;
 function doXlsx(c){track('xlsx');try{saveFile(`Valuation_${(c.applicant||'case').replace(/\s+/g,'_')}_${c.date||today()}.xlsx`,vXlsx(c))}catch(err){toast('Excel failed: '+err.message)}}
 function paySheet(c,fmt){
