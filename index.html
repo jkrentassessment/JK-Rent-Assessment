@@ -166,7 +166,7 @@ const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,freeUntil:'2026-1
   worker:'https://jk-rent-pay.ubaidmushtaqmir.workers.dev'   /* Razorpay helper URL, e.g. https://jk-rent-pay.yourname.workers.dev  (blank = plain UPI with transaction ID) */
 };
 /* ======== Android in-app updates: the installed app loads the newest copy from the website (docs/android) ======== */
-const APP_BUILD=2026120101; /* bump on every release, together with docs/android/version.json */
+const APP_BUILD=2026120201; /* bump on every release, together with docs/android/version.json */
 const OTA_URL='https://jkrentassessment.github.io/JK-Rent-Assessment/android/';
 const OTA_ON=!PAY.free&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(OTA_ON){let oc=null;try{oc=JSON.parse(localStorage.getItem('jkOta')||'null')}catch(e){}
