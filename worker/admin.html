@@ -55,7 +55,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:60
 .kv{display:grid;grid-template-columns:1fr auto;font-size:13.5px}.kv>div{padding:9px 0;border-bottom:1px solid var(--line)}.kv>div:nth-child(even){text-align:right}
 .links{display:flex;flex-wrap:wrap;gap:8px}.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;text-decoration:none;font-size:13px;font-weight:600}
 .btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:600;min-height:44px}
-.empty{color:var(--mut);font-size:13px;padding:30px 8px;text-align:center}.note{font-size:12px;color:var(--mut)}
+.empty{color:var(--mut);font-size:13px;padding:30px 8px;text-align:center}.note{font-size:12px;color:var(--mut)}.fbi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px}.fbi .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut)}.fbi .m{margin-top:6px;white-space:pre-wrap;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.fbi .w{font-size:12px;color:var(--mut);margin-top:6px}
 #login{max-width:380px;margin:9vh auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px}
 #login h2{margin:0 0 6px;font-size:20px}#login p{color:var(--mut);margin:0 0 16px}
 #login input{width:100%;padding:12px;border:1px solid #cfc8ba;border-radius:11px;font:inherit;font-size:16px;margin-top:6px}
@@ -95,6 +95,7 @@ nav.side button{width:auto;white-space:nowrap;padding:8px 12px}main{padding:14px
 </div>
 
 <div class="card" style="margin-top:12px"><h2>Recent payments</h2><p class="s">From Razorpay · latest 25 in period</p><div class="tw"><table id="pay"></table></div></div>
+<div class="card" style="margin-top:12px"><div class="ch"><div><h2>Feedback &amp; suggestions</h2><p class="s" id="fb-s">From users of the app · latest 100</p></div><div class="seg" id="fbf" role="group" aria-label="Filter feedback"><button data-f="" class="on">All</button><button data-f="Suggestion">Suggestions</button><button data-f="Problem / error">Problems</button><button data-f="Rate or schedule correction">Rates</button></div></div><div id="fb"></div></div>
 <div class="card" style="margin-top:12px"><div class="ch"><div><h2>Daily table</h2><p class="s">Every count, per day</p></div><button class="btn" id="csv">Download CSV</button></div><div class="tw"><table id="daily"></table></div></div>
 <div class="card" style="margin-top:12px"><h2>Quick links</h2><p class="s">Open in a new tab</p><div class="links">
 <a href="https://jkrentassessment.github.io/JK-Rent-Assessment/" target="_blank" rel="noopener">Website</a>
@@ -108,7 +109,7 @@ nav.side button{width:auto;white-space:nowrap;padding:8px 12px}main{padding:14px
 </div>
 <script>
 (function(){
-var PER='',GRAN='day',KEY='',DAYS=30,D=null,PAGE='ov',HSEL='all',timer=null,AUTO=true;
+var FBF='',PER='',GRAN='day',KEY='',DAYS=30,D=null,PAGE='ov',HSEL='all',timer=null,AUTO=true;
 var $=function(id){return document.getElementById(id)};
 var fmt=function(n){return Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:1})};
 var esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -130,6 +131,7 @@ $('auto').onclick=function(){AUTO=!AUTO;this.textContent='Auto-refresh: '+(AUTO?
 function seg(id,cb){[].forEach.call($(id).querySelectorAll('button'),function(b){b.onclick=function(){[].forEach.call($(id).querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});cb(b)}})}
 seg('range',function(b){DAYS=b.dataset.d==='all'?'all':+b.dataset.d;$('ltxt').textContent='Loading…';load().catch(function(e){$('ltxt').textContent=e.message})});
 seg('gran',function(b){GRAN=b.dataset.g;if(D)render()});
+seg('fbf',function(b){FBF=b.dataset.f;if(D)fbRender()});
 seg('hsel',function(b){HSEL=b.dataset.e;if(D)hourly()});
 var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(D)render()},150)});
 
@@ -180,7 +182,7 @@ function render(){
   $('tnow').textContent='As of '+d.now.slice(11)+' India time · '+dmy(d.status.today);
   $('trow').innerHTML=[[tsum('visit'),'Website visits'],[tsum('open'),'App opens'],[tsum('case'),'Valuations'],[tsum('xlsx'),'Excel reports'],['₹'+fmt(tp/100),'Received']].map(function(x){return '<div class="t"><b>'+(typeof x[0]==='number'?fmt(x[0]):x[0])+'</b><span>'+x[1]+'</span></div>'}).join('');
   var T=d.totals||{};$('at-s').textContent=(d.status.since?'Counting since '+dmy(d.status.since):'Counting not started yet')+' · payments: whole Razorpay history';
-  $('arow').innerHTML=[[d.users.site,'Website visitors'],[T.visit,'Page views'],[T.apk,'APK clicks'],[d.users.app,'App users'],[T.open,'App opens'],[T.case,'Valuations'],[T.xlsx,'Excel reports'],[d.payAll.count,'Paid reports'],['₹'+fmt(d.payAll.total/100),'Total received']].map(function(x){return '<div><b>'+(typeof x[0]==='string'?x[0]:fmt(x[0]))+'</b><span>'+x[1]+'</span></div>'}).join('');
+  $('arow').innerHTML=[[d.users.site,'Website visitors'],[T.visit,'Page views'],[T.apk,'APK clicks'],[d.users.app,'App users'],[T.open,'App opens'],[T.case,'Valuations'],[T.xlsx,'Excel reports'],[d.payAll.count,'Paid reports'],[d.fbCount||0,'Feedback'],['₹'+fmt(d.payAll.total/100),'Total received']].map(function(x){return '<div><b>'+(typeof x[0]==='string'?x[0]:fmt(x[0]))+'</b><span>'+x[1]+'</span></div>'}).join('');
   $('kpis').innerHTML=
     kpi('Website visitors',fmt(sum(nsite)),'new, '+per,null,spark(nsite,G))+
     kpi('Page views',fmt(sum(S('visit'))),pv,delta(sum(S('visit')),P.visit),spark(S('visit'),G))+
@@ -194,7 +196,7 @@ function render(){
   chart('c-v','visit',G,'page views');$('s-v').innerHTML='Total <b>'+fmt(sum(S('visit')))+'</b> · '+per;
   chart('c-c','case',G,'valuations');$('s-c').innerHTML='Total <b>'+fmt(sum(S('case')))+'</b> · '+per;
   chart('c-p','pay',O,'received');$('s-p').innerHTML='Total <b>₹'+fmt(d.payTotal/100)+'</b> · '+fmt(d.payCount)+' payments';
-  hourly();heat();
+  hourly();heat();fbRender();
   var mx2=Math.max(1,Math.max.apply(null,d.devices.map(function(x){return x.users})));
   $('dev').innerHTML='<thead><tr><th>Device</th><th style="text-align:left;min-width:150px">Users</th><th>Active</th><th>Opens</th><th>Valuations</th><th>Excel</th></tr></thead><tbody>'+d.devices.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td style="text-align:left"><div class="hb"><div class="b" style="width:'+Math.round(x.users/mx2*100)+'%"></div><span>'+fmt(x.users)+'</span></div></td><td>'+fmt(x.active)+'</td><td>'+fmt(x.open)+'</td><td>'+fmt(x.case)+'</td><td>'+fmt(x.xlsx)+'</td></tr>'}).join('')+'</tbody>';
   var st=d.status;
@@ -208,6 +210,9 @@ function render(){
   var ev=Object.keys(EVN);
   $('daily').innerHTML='<thead><tr><th>Date</th>'+ev.map(function(e){return '<th>'+EVN[e]+'</th>'}).join('')+'<th>New users</th><th>₹ received</th></tr></thead><tbody>'+D.days.slice().reverse().map(function(x){return '<tr><td>'+dmy(x)+'</td>'+ev.map(function(e){return '<td>'+fmt((d.daily[x]&&d.daily[x][e])||0)+'</td>'}).join('')+'<td>'+fmt(d.newUsers[x]||0)+'</td><td>'+fmt((d.payDaily[x]||0)/100)+'</td></tr>'}).join('')+'</tbody>';
 }
+function fbRender(){var L=(D.feedback||[]).filter(function(f){return !FBF||f.type===FBF});
+  $('fb-s').textContent=(D.fbCount||0)+' message'+(D.fbCount===1?'':'s')+' in total · latest 100';
+  $('fb').innerHTML=L.length?L.map(function(f){var c=f.type==='Problem / error'?'bad':f.type==='Rate or schedule correction'?'warn':'ok';return '<div class="fbi"><div class="h"><span class="pill '+c+'">'+esc(f.type)+'</span><span>'+esc(dmy(f.when.slice(0,10))+' '+f.when.slice(11))+'</span>'+(f.dev?'<span>· '+esc(f.dev)+'</span>':'')+'</div><div class="m">'+esc(f.msg)+'</div>'+(f.name||f.contact?'<div class="w">'+esc([f.name,f.contact].filter(Boolean).join(' · '))+'</div>':'')+'</div>'}).join(''):'<div class="empty">'+(D.status.db?'No feedback yet':'Feedback needs the D1 database (DB) to be connected')+'</div>'}
 function hourly(){var h=D.hours||[],v=h.map(function(o){return HSEL==='all'?sum(Object.keys(o).map(function(k){return o[k]})):(o[HSEL]||0)});
   var lab=v.map(function(_,i){return i});
   bars($('c-hr'),lab,v,G,{h:200,what:HSEL==='all'?'events':({visit:'visits',open:'app opens',xlsx:'Excel reports'})[HSEL],short:function(i){return i%3===0?hrS(i):''},long:function(i){return hr12(i)+' – '+hr12((i+1)%24)},title:'Today by hour'})}

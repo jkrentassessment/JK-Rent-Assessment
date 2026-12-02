@@ -126,7 +126,7 @@ h4{font-size:17px;margin:16px 0 6px}
 .sph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px}.sph span{font-variant-numeric:tabular-nums;font-size:14px}
 .appl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}.appl span:first-child{flex:1}.appl input{width:96px;text-align:right}
 .segs{display:flex;gap:6px}.seg{flex:1;min-height:42px;border:1px solid var(--line);background:var(--soft);border-radius:10px;font-weight:600;cursor:pointer}.seg.on{background:var(--brick);color:#fff;border-color:var(--brick)}
-.srv{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}.srv b{font-weight:600;font-size:15px}.srv .num{grid-column:1/-1;text-align:right;color:var(--mut);font-size:14px}.srv .num:empty{display:none}
+.srv{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}.srv b{font-weight:600;font-size:15px}.srv .num{grid-column:1/-1;text-align:right;color:var(--mut);font-size:14px}.srv .num:empty{display:none}.linkbtn{background:none;border:0;padding:4px 2px;color:var(--brick);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}.srvx{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}.srvx label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap}.srvx label input{width:70px;text-align:right}.srvx>input{grid-column:1/-1;min-width:0;font-size:14px}
 
 
 .payamt{text-align:center;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px}.payamt span{display:block;color:var(--mut);font-size:14px}.payamt b{display:block;font:700 40px/1.1 "Barlow Semi Condensed",sans-serif;margin:2px 0}.payamt small{color:var(--mut)}
@@ -166,7 +166,7 @@ const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,freeUntil:'2026-1
   worker:'https://jk-rent-pay.ubaidmushtaqmir.workers.dev'   /* Razorpay helper URL, e.g. https://jk-rent-pay.yourname.workers.dev  (blank = plain UPI with transaction ID) */
 };
 /* ======== Android in-app updates: the installed app loads the newest copy from the website (docs/android) ======== */
-const APP_BUILD=2026120201; /* bump on every release, together with docs/android/version.json */
+const APP_BUILD=2026120301; /* bump on every release, together with docs/android/version.json */
 const OTA_URL='https://jkrentassessment.github.io/JK-Rent-Assessment/android/';
 const OTA_ON=!PAY.free&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(OTA_ON){let oc=null;try{oc=JSON.parse(localStorage.getItem('jkOta')||'null')}catch(e){}
@@ -269,7 +269,7 @@ function vcalc(s,c){
   const rows=COMP.map((cp,i)=>{const cat=VRATES[(s.specs[i]||{}).cat]?s.specs[i].cat:'Nil',r=VRATES[cat][k],p=cp[1][k],r2=VRATES[cat][k2],p2=cp[1][k2],sp=s.specs[i]||{},a=sp.pct===''||sp.pct==null||isNaN(+sp.pct)?100:Math.max(0,+sp.pct);return{cat,r,p,a,f:r*p/100*a/100,r2,p2,f2:r2*p2/100*a/100}});
   const rate=rows.reduce((a,x)=>a+x.f,0),rate2=rows.reduce((a,x)=>a+x.f2,0),pa=+s.pa||0,value=pa*rate;
   const atticA=s.attic==='Yes'?(+s.atticArea||pa):0,attic=s.attic==='Yes'?VCFG.attic/100*(rate2-rate)*atticA:0;
-  const serv=VSERV.map(([key,l,u])=>{const q=+(s.sv||{})[key]||0;return{key,l,u,q,r:VCFG[key],a:q*VCFG[key]}});
+  const serv=VSERV.map(([key,l,u])=>{const q=+(s.sv||{})[key]||0,pv=(s.svp||{})[key],p=pv===''||pv==null||isNaN(+pv)?100:Math.max(0,+pv),rem=String((s.svr||{})[key]||'').trim();return{key,l,u,q,r:VCFG[key],p,rem,a:q*VCFG[key]*p/100}});
   const misc=(s.misc||[]).map(m=>{const me=measExpr(m.meas),q=String(m.meas||'').trim()?(me.err?0:me.val):0,r=m.ref?VCFG[m.ref]:(+m.rate||0);return{...m,q,r,a:q*r,me}});
   const sum=f=>misc.filter(f).reduce((a,x)=>a+x.a,0),servT=serv.reduce((a,x)=>a+x.a,0);
   const schD=sum(m=>m.ref&&m.dep!==false),schN=sum(m=>m.ref&&m.dep===false),mktD=sum(m=>!m.ref&&m.dep!==false),mktN=sum(m=>!m.ref&&m.dep===false);
@@ -277,6 +277,7 @@ function vcalc(s,c){
   const baseS=value+attic+servT+schD,depS=baseS*df,depM=mktD*df,base=baseS+mktD,dep=depS+depM;
   const netS=baseS-depS+schN,esc=+c.esc||1,escS=netS*esc,netM=mktD-depM+mktN,net=base-dep,net2=netS+netM,fin=Math.round(escS+netM);
   return{k,rows,rate,rate2,pa,value,attic,atticA,serv,servT,misc,miscD,miscN,schD,schN,mktD,mktN,df,baseS,depS,depM,netS,escS,netM,base,dep,net,net2,esc,fin,age,life}}
+const servDesc=v=>v.l+(v.p!==100||v.rem?`\nApplicable ${+v.p.toFixed(2)}%${v.rem?' – '+v.rem:''}`:'');
 function vcase(c){const ss=(c.structures||[]).map(s=>vcalc(s,c)),bld=ss.reduce((a,x)=>a+x.fin,0),share=shareOf(c),grand=Math.round(bld*share/100),ry=Math.round(grand*VCFG.rent/100),rm=Math.round(ry/12);
   const ct=measExpr(c.carpetTotalMeas),co=measExpr(c.carpetOccMeas),tot=ct.err?0:(+ct.val||0),occ=co.err?0:(+co.val||0),hasC=isRent(c)&&tot>0&&occ>0;
   const ryO=hasC?Math.round(grand*VCFG.rent/100*occ/tot):ry,rmO=Math.round(ryO/12);
@@ -301,7 +302,7 @@ function vVal(){
     <h3>${esc(c.applicant||'Unnamed applicant')}</h3><div class="mut">${esc([c.location,c.purpose].filter(Boolean).join(' · '))}</div>
     <div class="pcf"><span>${c.structures.length} structure${c.structures.length>1?'s':''}</span><span>Value <b>${inr(r.grand)}</b></span><span>Rent <b>${inr(r.rm)}/month</b></span></div></button>`}).join('')
    :`<div class="empty">No valuation cases yet. Tap <b>New valuation</b>.</div>`)+
-   `<div style="height:64px"></div><button class="btn fab" data-vact="newCase">${ic('plus',20)} New valuation</button>`;
+   `<p class="note" style="text-align:center;margin-top:18px">Suggestion or problem? <button class="linkbtn" data-sact="feedback">Send feedback</button></p><div style="height:64px"></div><button class="btn fab" data-vact="newCase">${ic('plus',20)} New valuation</button>`;
 }
 function vHero(c,r){return `<div class="vhero"><span>${r.share<100?`Value of applicant's share (${r.share}% of ${inr(r.bld)})`:`Total value of ${c.structures.length>1?c.structures.length+' structures':'structure'}`}</span><b>${inr(r.grand)}</b>
     ${isRent(c)?`<div class="vh2"><div><span>Rent / annum @ ${VCFG.rent}%</span><b>${inr(r.ry)}</b></div><div><span>Rent / month</span><b>${inr(r.rm)}</b></div>${r.hasC?`<div><span>Occupied portion / month (${fm2(r.occ)} of ${fm2(r.tot)} sft)</span><b>${inr(r.rmO)}</b></div>`:''}</div>`:`<div class="vh2"><div><span>${esc(c.purpose||'Valuation')}</span></div></div>`}</div>`}
@@ -346,7 +347,7 @@ function vValStruct(c,s){
     <div class="segs">${segs(i,s.specs[i].cat)}</div><textarea rows="2" data-sf="specs.${i}.desc" placeholder="Specification as found at site">${esc(s.specs[i].desc)}</textarea>
     <div class="appl"><span>Applicable (pro rata)</span><input type="number" step="any" inputmode="decimal" min="0" max="100" placeholder="100" data-sf="specs.${i}.pct" value="${esc(s.specs[i].pct??'')}"><span>%</span></div></div>`).join('')}
    <div class="sec"><h2>Services</h2><span class="mut">Annexure A rates</span></div>
-   ${VSERV.map(([k,l,u])=>`<div class="srv"><div><b>${l}</b><div class="mut">@ ${inr(VCFG[k])}/${u==='points'?'point':u}</div></div><input type="number" step="any" inputmode="decimal" placeholder="0" data-sf="sv.${k}" value="${esc((s.sv||{})[k])}"><span class="num" id="sa-${k}"></span></div>`).join('')}
+   ${VSERV.map(([k,l,u])=>`<div class="srv"><div><b>${l}</b><div class="mut">@ ${inr(VCFG[k])}/${u==='points'?'point':u}</div></div><input type="number" step="any" inputmode="decimal" placeholder="0" data-sf="sv.${k}" value="${esc((s.sv||{})[k])}"><div class="srvx"><label>Applicable %<input type="number" step="any" inputmode="decimal" min="0" max="100" placeholder="100" data-sf="svp.${k}" value="${esc((s.svp||{})[k])}"></label><input type="text" placeholder="Remarks, e.g. without septic tank &amp; soakage pit" data-sf="svr.${k}" value="${esc((s.svr||{})[k])}"></div><span class="num" id="sa-${k}"></span></div>`).join('')}
    <div class="sec"><h2>Miscellaneous items</h2></div>
    <p class="note" style="margin-top:0">Type measurements like <b>16'-0" x 2'-0"</b> or <b>2*(14+12)*8</b>, one per line. They go into Excel as live formulas. Untick “depreciate” to add an item after depreciation (Annexure D). Custom items at market rate are not escalated.</p>
    <div id="misc">${(s.misc||[]).map((m,j)=>miscCard(m,j)).join('')}</div>
@@ -584,7 +585,7 @@ function vXlsx(c){
     sec(sh,33,'H','D.  Services and miscellaneous items');
     ['S.No','Description','Quantity','Unit','Rate (Rs)','Amount (Rs)','Depreciate','Rate basis'].forEach((h,i)=>sh.set(colL(1+i)+'34',h,S_.th));sh.ht[34]=30;
     let rr=35;const f0=rr;const lt=i=>String.fromCharCode(97+i)+')';let li=0;
-    x.serv.forEach(v=>{sh.set('A'+rr,lt(li++),S_.ctr);sh.set('B'+rr,v.l,S_.txt);sh.ht[rr]=lineH(v.l,44);sh.set('C'+rr,v.q,S_.inNc);sh.set('D'+rr,v.u,S_.ctr);sh.set('E'+rr,v.r,S_.n2,RATE(v.key));sh.set('F'+rr,v.a,S_.n2,`C${rr}*E${rr}`);sh.set('G'+rr,'Yes',S_.inC);sh.set('H'+rr,'Schedule',S_.inC);if(!v.q)sh.hideRows.add(rr);rr++});
+    x.serv.forEach(v=>{const vd=servDesc(v);sh.set('A'+rr,lt(li++),S_.ctr);sh.set('B'+rr,vd,S_.txt);sh.ht[rr]=lineH(vd,44);sh.set('C'+rr,v.q,S_.inNc);sh.set('D'+rr,v.u,S_.ctr);sh.set('E'+rr,v.r,S_.n2,RATE(v.key));sh.set('F'+rr,v.a,S_.n2,v.p!==100?`C${rr}*E${rr}*${+v.p}/100`:`C${rr}*E${rr}`);sh.set('G'+rr,'Yes',S_.inC);sh.set('H'+rr,'Schedule',S_.inC);if(!v.q)sh.hideRows.add(rr);rr++});
     x.misc.forEach(m=>{const ms=String(m.meas||'').trim(),d=(m.name||'Item')+(ms&&!/^[\d.]+$/.test(ms)?'\n'+ms:'');sh.set('A'+rr,lt(li++),S_.ctr);sh.set('B'+rr,d,S_.txt);sh.ht[rr]=lineH(d,44);
       const lit=!m.me.expr||m.me.err||/^[\d.]+$/.test(m.me.expr);sh.set('C'+rr,m.q,lit?S_.inNc:S_.n2,lit?undefined:m.me.expr);
       sh.set('D'+rr,m.unit||'',S_.ctr);sh.set('E'+rr,m.r,m.ref?S_.n2:S_.inN,m.ref?RATE(m.ref):undefined);sh.set('F'+rr,m.a,S_.n2,`C${rr}*E${rr}`);sh.set('G'+rr,m.dep===false?'No':'Yes',S_.inC);sh.set('H'+rr,m.ref?'Schedule':'Market',S_.inC);rr++});
@@ -727,7 +728,7 @@ function vPdf(c){
     sec('C.  Value of the building');
     tl(`Plinth area × net plinth area rate (${N2(x.pa)} sft × Rs ${N2(x.rate)})`,N2(x.value));
     if(s.attic==='Yes')tl(`Attic allowance: ${VCFG.attic}% × (rate as next storey − rate) × attic area`,N2(x.attic));
-    const items=[...x.serv.filter(v=>v.q).map(v=>({d:v.l,q:v.q,u:v.u,r:v.r,a:v.a,dep:'Yes',b:'Schedule'})),...x.misc.map(m=>{const ms=String(m.meas||'').trim();return{d:(m.name||'Item')+(ms&&!/^[\d.]+$/.test(ms)?'\n'+ms:''),q:m.q,u:m.unit||'',r:m.r,a:m.a,dep:m.dep===false?'No':'Yes',b:m.ref?'Schedule':'Market'}})];
+    const items=[...x.serv.filter(v=>v.q).map(v=>({d:servDesc(v),q:v.q,u:v.u,r:v.r,a:v.a,dep:'Yes',b:'Schedule'})),...x.misc.map(m=>{const ms=String(m.meas||'').trim();return{d:(m.name||'Item')+(ms&&!/^[\d.]+$/.test(ms)?'\n'+ms:''),q:m.q,u:m.unit||'',r:m.r,a:m.a,dep:m.dep===false?'No':'Yes',b:m.ref?'Schedule':'Market'}})];
     if(items.length){sec('D.  Services and miscellaneous items');
       table([{w:26,al:'c'},{w:199},{w:56,al:'r'},{w:38,al:'c'},{w:60,al:'r'},{w:72,al:'r'},{w:32,al:'c'},{w:40,al:'c'}],
         items.map((it,i)=>[{t:String.fromCharCode(97+i)+')'},{t:it.d,sz:8},{t:N2(it.q)},{t:it.u},{t:N2(it.r)},{t:N2(it.a)},{t:it.dep},{t:it.b,sz:7.5}]),
@@ -825,12 +826,25 @@ async function vSettings(){
   $('#top').innerHTML=`<h1>Settings</h1><div class="sub">Backup and data</div>`;
   let est='';try{const e=await navigator.storage.estimate();est=` Using ${kb(e.usage||0)}.`}catch(e){}
   const n=S.R.filter(r=>r.type==='val').length;
-  $('#app').innerHTML=`<div class="sec" style="margin-top:4px"><h2>Backup</h2></div><div class="spec">All ${n} cases are stored only on this phone. Export a backup regularly and keep it on Drive or e-mail.${est}${idb?'':'<br><b style="color:var(--warn)">Storage is not available in this view: changes last only until you close it.</b>'}
+  $('#app').innerHTML=`<div class="sec" style="margin-top:4px"><h2>Feedback &amp; suggestions</h2></div><div class="spec">Found a problem, a wrong rate, or have an idea to make the app better? Tell us; every message is read.<div class="row" style="margin-top:6px"><button class="btn" data-sact="feedback">Send feedback</button></div></div>
+   <div class="sec"><h2>Backup</h2></div><div class="spec">All ${n} cases are stored only on this phone. Export a backup regularly and keep it on Drive or e-mail.${est}${idb?'':'<br><b style="color:var(--warn)">Storage is not available in this view: changes last only until you close it.</b>'}
    <div class="row" style="margin-top:4px"><button class="btn" data-sact="export">Export backup</button><button class="btn ghost" data-sact="import">Restore from backup</button></div></div>
    ${PAY.free?'':'<div class="sec"><h2>Support given</h2></div>'}${PAY.free?'':(()=>{const P=S.R.filter(r=>r.type==='pay').sort((x,y)=>(y.time||'').localeCompare(x.time||''));return P.length?`<div class="facts">${P.map(p=>`<div><span>${esc(p.applicant||'Case')}<br><small class="mut">${fmtD(p.date)} · ${esc(p.ref)}</small></span><b class="num">₹${p.amount}<br><small class="mut">${p.via==='razorpay'?'Razorpay':'UTR'} ${esc(p.utr)}</small></b></div>`).join('')}</div>`:'<p class="mut">None yet.</p>'})()}
    <div class="sec"><h2>Data</h2></div><div class="row" style="margin-top:0">${S.R.some(r=>r.sample)?'<button class="btn ghost" data-sact="rmSample">Remove sample case</button>':''}<button class="btn ghost danger" data-sact="wipe">Erase all cases</button></div>
    <p class="note">J&K Rent Assessment · valuation of structures and assessment of rent as per R&B Rent Schedule 2018 (PWD (R&B) Kashmir) · works offline · version 1.0</p>`;
 }
+
+function fbSheet(){
+  sheet('Feedback & suggestions',`<p class="mut" style="margin-top:0">Report a problem, suggest a feature or point out a rate that needs correction. Messages go to the app team.</p>
+   <label><span>Type</span><select name="fbType"><option>Suggestion</option><option>Problem / error</option><option>Rate or schedule correction</option><option>Other</option></select></label>
+   <label><span>Your message</span><textarea name="fbMsg" rows="5" maxlength="2000" required placeholder="Write your feedback…"></textarea></label>
+   <label><span>Name (optional)</span><input name="fbName" maxlength="80" autocomplete="name"></label>
+   <label><span>Phone or e-mail for a reply (optional)</span><input name="fbContact" maxlength="100"></label>`,async f=>{
+    const g=n=>(f.elements.namedItem(n).value||'').trim(),d={type:g('fbType'),msg:g('fbMsg'),name:g('fbName'),contact:g('fbContact')};if(!d.msg)return false;
+    try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),10000);
+      const r=await fetch(PAY.worker.replace(/\/$/,'')+'/feedback',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...d,v:APP_BUILD,p:trkP(),id:trkId()}),signal:ctl.signal});clearTimeout(tm);
+      const j=await r.json();if(!j.ok)throw new Error(j.error||'not sent');toast('Thank you! Your feedback has been sent.')}
+    catch(e){location.href='mailto:jkrentassesment@gmail.com?subject='+encodeURIComponent('J&K Rent Assessment: '+d.type)+'&body='+encodeURIComponent(d.msg+'\n\n'+(d.name?'Name: '+d.name+'\n':'')+(d.contact?'Contact: '+d.contact+'\n':'')+'App build '+APP_BUILD);toast('Opening e-mail to send your feedback…')}},'Send feedback')}
 
 /* ---------- routing ---------- */
 function render(){const nk={vcase:'val',vstruct:'val'}[S.view]||S.view;$$('#nav button').forEach(b=>b.classList.toggle('on',(b.dataset.v||'val')===nk));
@@ -846,6 +860,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
   switch(a){
    case 'nav':go(t.dataset.v);break;
    case 'close':closeSheet();break;
+   case 'feedback':fbSheet();break;
    case 'export':saveFile(`jk-rent-backup-${today()}.json`,new Blob([JSON.stringify({app:'jkrent',v:1,date:today(),cfg:VCFG,recs:S.R})],{type:'application/json'}));break;
    case 'import':$('#impf').click();break;
    case 'rmSample':for(const r of S.R.filter(r=>r.sample))await delR(r.id);render();break;
