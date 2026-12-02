@@ -166,7 +166,7 @@ const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,freeUntil:'2026-1
   worker:'https://jk-rent-pay.ubaidmushtaqmir.workers.dev'   /* Razorpay helper URL, e.g. https://jk-rent-pay.yourname.workers.dev  (blank = plain UPI with transaction ID) */
 };
 /* ======== Android in-app updates: the installed app loads the newest copy from the website (docs/android) ======== */
-const APP_BUILD=2026120301; /* bump on every release, together with docs/android/version.json */
+const APP_BUILD=2026120302; /* bump on every release, together with docs/android/version.json */
 const OTA_URL='https://jkrentassessment.github.io/JK-Rent-Assessment/android/';
 const OTA_ON=!PAY.free&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(OTA_ON){let oc=null;try{oc=JSON.parse(localStorage.getItem('jkOta')||'null')}catch(e){}
@@ -347,7 +347,7 @@ function vValStruct(c,s){
     <div class="segs">${segs(i,s.specs[i].cat)}</div><textarea rows="2" data-sf="specs.${i}.desc" placeholder="Specification as found at site">${esc(s.specs[i].desc)}</textarea>
     <div class="appl"><span>Applicable (pro rata)</span><input type="number" step="any" inputmode="decimal" min="0" max="100" placeholder="100" data-sf="specs.${i}.pct" value="${esc(s.specs[i].pct??'')}"><span>%</span></div></div>`).join('')}
    <div class="sec"><h2>Services</h2><span class="mut">Annexure A rates</span></div>
-   ${VSERV.map(([k,l,u])=>`<div class="srv"><div><b>${l}</b><div class="mut">@ ${inr(VCFG[k])}/${u==='points'?'point':u}</div></div><input type="number" step="any" inputmode="decimal" placeholder="0" data-sf="sv.${k}" value="${esc((s.sv||{})[k])}"><div class="srvx"><label>Applicable %<input type="number" step="any" inputmode="decimal" min="0" max="100" placeholder="100" data-sf="svp.${k}" value="${esc((s.svp||{})[k])}"></label><input type="text" placeholder="Remarks, e.g. without septic tank &amp; soakage pit" data-sf="svr.${k}" value="${esc((s.svr||{})[k])}"></div><span class="num" id="sa-${k}"></span></div>`).join('')}
+   ${VSERV.map(([k,l,u])=>`<div class="srv"><div><b>${l}</b><div class="mut">@ ${inr(VCFG[k])}/${u==='points'?'point':u}</div></div><input type="number" step="any" inputmode="decimal" placeholder="0" data-sf="sv.${k}" value="${esc((s.sv||{})[k])}"><div class="srvx"><label>Applicable %<input type="number" step="any" inputmode="decimal" min="0" max="100" placeholder="100" data-sf="svp.${k}" value="${esc((s.svp||{})[k])}"></label><input type="text" placeholder="Remarks" data-sf="svr.${k}" value="${esc((s.svr||{})[k])}"></div><span class="num" id="sa-${k}"></span></div>`).join('')}
    <div class="sec"><h2>Miscellaneous items</h2></div>
    <p class="note" style="margin-top:0">Type measurements like <b>16'-0" x 2'-0"</b> or <b>2*(14+12)*8</b>, one per line. They go into Excel as live formulas. Untick “depreciate” to add an item after depreciation (Annexure D). Custom items at market rate are not escalated.</p>
    <div id="misc">${(s.misc||[]).map((m,j)=>miscCard(m,j)).join('')}</div>
