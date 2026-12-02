@@ -166,7 +166,7 @@ const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,freeUntil:'2026-1
   worker:'https://jk-rent-pay.ubaidmushtaqmir.workers.dev'   /* Razorpay helper URL, e.g. https://jk-rent-pay.yourname.workers.dev  (blank = plain UPI with transaction ID) */
 };
 /* ======== Android in-app updates: the installed app loads the newest copy from the website (docs/android) ======== */
-const APP_BUILD=2026120302; /* bump on every release, together with docs/android/version.json */
+const APP_BUILD=2026120303; /* bump on every release, together with docs/android/version.json */
 const OTA_URL='https://jkrentassessment.github.io/JK-Rent-Assessment/android/';
 const OTA_ON=!PAY.free&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(OTA_ON){let oc=null;try{oc=JSON.parse(localStorage.getItem('jkOta')||'null')}catch(e){}
@@ -426,8 +426,8 @@ function trkP(){if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNat
 function track(ev){if(!TRK)return;try{const b=JSON.stringify({ev,p:trkP(),id:trkId()});if(navigator.sendBeacon&&navigator.sendBeacon(TRK,new Blob([b],{type:'text/plain'})))return;fetch(TRK,{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(e){}}
 const payRef=c=>'JKRA-'+c.id.slice(-6).toUpperCase();
 /* owner payment test: open the app with ?paytest=1 to see the payment screen during the free offer (?paytest=0 to stop) */
-try{const q=new URLSearchParams(location.search).get('paytest');if(q==='1')localStorage.setItem('jkPayTest','1');if(q==='0')localStorage.removeItem('jkPayTest')}catch(e){}
-const payTest=()=>{try{return localStorage.getItem('jkPayTest')==='1'}catch(e){return false}};
+try{const q=new URLSearchParams(location.search).get('paytest');if(q==='1')localStorage.setItem('jkPayTest',String(Date.now()+30*60e3));if(q==='0')localStorage.removeItem('jkPayTest')}catch(e){}
+const payTest=()=>{try{const v=+localStorage.getItem('jkPayTest');if(v>Date.now())return true;if(localStorage.getItem('jkPayTest')!=null)localStorage.removeItem('jkPayTest');return false}catch(e){return false}}; /* test mode switches itself off after 30 minutes */
 const launchFree=()=>!payTest()&&!!PAY.freeUntil&&Date.now()<Date.parse(PAY.freeUntil);
 const upiLink=c=>`upi://pay?pa=${PAY.upi.replace(/[^\w.@-]/g,'')}&pn=${encodeURIComponent(PAY.name)}&am=${(+PAY.amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Excel '+payRef(c))}`;
 function doXlsx(c){track('xlsx');try{saveFile(`Valuation_${(c.applicant||'case').replace(/\s+/g,'_')}_${c.date||today()}.xlsx`,vXlsx(c))}catch(err){toast('Excel failed: '+err.message)}}
