@@ -129,6 +129,7 @@ h4{font-size:17px;margin:16px 0 6px}
 .srv{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}.srv b{font-weight:600;font-size:15px}.srv .num{grid-column:1/-1;text-align:right;color:var(--mut);font-size:14px}.srv .num:empty{display:none}.linkbtn{background:none;border:0;padding:4px 2px;color:var(--brick);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}.srvx{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}.srvx label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap}.srvx label input{width:70px;text-align:right}.srvx>input{grid-column:1/-1;min-width:0;font-size:14px}
 
 
+.fee{display:flex;flex-direction:column;gap:12px}.feeh{display:flex;gap:12px;align-items:center}.feeh>svg{flex:none;width:46px;height:46px;padding:10px;border-radius:50%;background:var(--brick);color:#fff}.feeh b{display:block;font:700 22px/1.15 "Barlow Semi Condensed",sans-serif}.feeh span{color:var(--mut);font-size:14px}.feer{background:light-dark(#e7f3ef,#173430);border-radius:16px;padding:14px 16px;text-align:center}.feer b{display:block;font:700 30px/1.1 "Barlow Semi Condensed",sans-serif;color:var(--brick)}.feer b small{font-size:20px;color:var(--ink)}.feer span{color:var(--mut);font-size:15px}.feef{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.feef>div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:13px;font-weight:600;color:var(--brick)}.feef span{color:var(--ink)}.feei{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}.feei b{color:var(--brick)}.feec{border:1px solid var(--line);border-radius:12px;overflow:hidden}.feec>div{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;font-size:14px;border-top:1px solid var(--line)}.feec>div:first-child{border-top:0}.feec span{color:var(--mut)}.feec .due{background:light-dark(#e7f3ef,#173430)}.feec .due b{font-size:18px;color:var(--brick)}.feex{margin:0;font-size:12.5px;color:var(--mut);text-align:center;line-height:1.45}
 .payamt{text-align:center;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px}.payamt span{display:block;color:var(--mut);font-size:14px}.payamt b{display:block;font:700 40px/1.1 "Barlow Semi Condensed",sans-serif;margin:2px 0}.payamt small{color:var(--mut)}
 .payqr{width:210px;max-width:70%;margin:14px auto 0;background:#fff;border-radius:12px;padding:6px}.payqr svg{display:block;width:100%;height:auto}
 .brand{display:flex;align-items:center;gap:12px}.brand img{width:56px;height:56px;border-radius:50%;background:#fff;flex:none;box-shadow:0 0 0 2px #ffffff55}.brand h1{font-size:26px}
@@ -166,7 +167,7 @@ const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,freeUntil:'2026-1
   worker:'https://jk-rent-pay.ubaidmushtaqmir.workers.dev'   /* Razorpay helper URL, e.g. https://jk-rent-pay.yourname.workers.dev  (blank = plain UPI with transaction ID) */
 };
 /* ======== Android in-app updates: the installed app loads the newest copy from the website (docs/android) ======== */
-const APP_BUILD=2026120303; /* bump on every release, together with docs/android/version.json */
+const APP_BUILD=2026120401; /* bump on every release, together with docs/android/version.json */
 const OTA_URL='https://jkrentassessment.github.io/JK-Rent-Assessment/android/';
 const OTA_ON=!PAY.free&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(OTA_ON){let oc=null;try{oc=JSON.parse(localStorage.getItem('jkOta')||'null')}catch(e){}
@@ -310,7 +311,7 @@ function vValCase(c){
   const r=vcase(c);setTimeout(vUpd,0);
   $('#top').innerHTML=`<div class="hrow"><button class="ib" data-vact="toList" aria-label="Back">${ic('back')}</button><h1>${esc(c.applicant||'Valuation case')}</h1><button class="ib" data-vact="share" aria-label="Share summary">${ic('share')}</button><button class="ib" data-vact="editCase" aria-label="Edit details">${ic('edit')}</button></div>`;
   $('#app').innerHTML=`${vHero(c,r)}
-   <button class="btn wide" data-vact="xlsx" style="margin-top:12px">Download linked Excel (.xlsx)</button><button class="btn wide ghost" data-vact="pdf" style="margin-top:8px">Download PDF report</button>${!PAY.free&&launchFree()&&!payOf(c)?`<p class="note" style="text-align:center">🎉 Launch offer: reports free till 7 December 2026</p>`:''}${!PAY.free&&payOf(c)?`<p class="note" style="text-align:center">Unlocked · thank you for supporting the developer</p>`:''}
+   <button class="btn wide" data-vact="xlsx" style="margin-top:12px">Download linked Excel (.xlsx)</button><button class="btn wide ghost" data-vact="pdf" style="margin-top:8px">Download PDF report</button>${PAY.free?'':unlocked(c)?`<p class="note" style="text-align:center">✓ Reports unlocked for this case</p>`:launchFree()?`<p class="note" style="text-align:center">🎉 Launch offer: reports free till 7 December 2026<br>From 8 Dec: processing fee for this case ${rp(duePaise(c))} (₹0.90 per ₹1 lakh of value)</p>`:`<p class="note" style="text-align:center">${paidPaise(c)?'Value increased since payment · balance '+rp(duePaise(c)):'Processing fee for this case: '+rp(duePaise(c))} · ₹0.90 per ₹1 lakh of value</p>`}
    <div class="sec"><h2>Structures</h2><button class="lnk" data-vact="addStruct">+ Add structure</button></div>
    ${c.structures.map((s,i)=>{const x=r.ss[i];return `<button class="item" data-vact="openStruct" data-id="${s.id}"><div class="top"><b>${esc(s.name)}</b><span class="num">${inr(x.fin)}</span></div>
     <div class="mut">${ST[x.k]} · ${s.attic==='Yes'?'with attic':'no attic'}${+s.shops?` · ${+s.shops} shop${+s.shops>1?'s':''}`:''} · ${s.pa||0} sft · ${s.age||0} yrs old · net rate ${inr(x.rate)}/sft</div><div class="lnk" style="padding:6px 0 0;min-height:0">Edit storeys, attic, specifications & items ›</div></button>`}).join('')}
@@ -400,25 +401,43 @@ async function vSeed(){for(const r of S.R.filter(r=>r.sample))await delR(r.id)}
 let rzpLoad=null;
 const loadRzp=()=>rzpLoad||(rzpLoad=new Promise((res,rej)=>{if(window.Razorpay)return res();const sc=document.createElement('script');sc.src='https://checkout.razorpay.com/v1/checkout.js';sc.onload=()=>res();sc.onerror=()=>{rzpLoad=null;rej(Error('Could not load Razorpay. Check the internet connection.'))};document.head.appendChild(sc)}));
 const wpost=async(path,body)=>{const r=await fetch(PAY.worker.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({ok:false,error:'Bad response'}));if(!j.ok)throw Error(j.error||'Request failed');return j};
+function feeBody(c){const v=feeValue(c),fee=feePaise(c),paid=paidPaise(c),due=duePaise(c);
+  const I=(d)=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  return `<div class="fee">
+   <div class="feeh">${I('<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>')}<div><b>Processing fee</b><span>Usage-based fee for report generation</span></div></div>
+   <div class="feer"><b>₹0.90 <small>per</small> ₹1,00,000</b><span>of valuation amount</span></div>
+   <div class="feef"><div>${I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8 13l3 4M11 13l-3 4M14 17h3"/>')}<span>Excel report</span></div><div>${I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 15h6M9 18h4"/>')}<span>PDF report</span></div><div>${I('<path d="M20 11a8 8 0 0 0-14.9-4M4 4v4h4M4 13a8 8 0 0 0 14.9 4M20 20v-4h-4"/>')}<span>Maintain &amp; improve</span></div></div>
+   <p class="feei">A minimal, usage-based fee to keep the app running, updated and accessible for you. <b>No subscriptions.</b> Pay only for what you use.</p>
+   <div class="feec"><div><span>Value in this report</span><b>₹${Math.round(v).toLocaleString('en-IN')}</b></div><div><span>Processing fee</span><b>${rp(fee)}</b></div>${paid?`<div><span>Already paid</span><b>− ${rp(paid)}</b></div>`:''}<div class="due"><span>${paid?'Balance to pay':'To pay'}</span><b>${rp(due)}</b></div></div>
+   <p class="feex">For example: ₹5,00,000 → ₹4.50 · ₹10,00,000 → ₹9.00 · minimum ₹1. One payment covers Excel and PDF for this case; download again any time.</p>
+   <p class="mut" style="text-align:center;margin:10px 0 2px;font-size:13px">🔒 Secure payment via UPI, cards or netbanking (Razorpay)</p></div>`}
 function rzpSheet(c,fmt){const out=()=>fmt==='pdf'?doPdf(c):doXlsx(c);
-  sheet('Developer fee',`<div class="payamt"><span>Developer fee</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. The ₹${+PAY.amount} token amount is intended only for publishing the app on the Play Store / App Store, not for generating revenue, and unlocks the Excel and PDF reports for this case (${esc(c.applicant||'')}).</small></div>
-   <p class="mut" style="text-align:center;margin:14px 0 6px">Pay securely with UPI, cards or netbanking through Razorpay.</p><p class="note" id="rzpMsg" style="text-align:center"></p>`,
+  const due=duePaise(c);
+  sheet('Unlock reports',feeBody(c)+`<p class="note" id="rzpMsg" style="text-align:center"></p>`,
   async()=>{const btn=$('#shS'),msg=$('#rzpMsg');btn.disabled=true;btn.textContent='Opening…';msg.style.color='';msg.textContent='';
-    try{const [o]=await Promise.all([wpost('/order',{ref:payRef(c),v:APP_BUILD}),loadRzp()]);
+    try{const [o]=await Promise.all([wpost('/order',{ref:payRef(c),v:APP_BUILD,amount:due,value:Math.round(feeValue(c))}),loadRzp()]);
       await new Promise((resolve,reject)=>{let done=false;
-        const rz=new window.Razorpay({key:o.key_id,amount:o.amount,currency:o.currency,order_id:o.order_id,name:'J&K Rent Assessment',description:'Token of appreciation · '+payRef(c),
+        const rz=new window.Razorpay({key:o.key_id,amount:o.amount,currency:o.currency,order_id:o.order_id,name:'J&K Rent Assessment',description:'Processing fee · '+payRef(c),
           notes:{ref:payRef(c)},theme:{color:'#14524c'},webview_intent:true,
           handler:async resp=>{done=true;try{msg.textContent='Confirming…';const v=await wpost('/verify',{order_id:resp.razorpay_order_id,payment_id:resp.razorpay_payment_id,signature:resp.razorpay_signature});
-              await saveR({id:uid(),type:'pay',via:'razorpay',caseId:c.id,applicant:c.applicant,ref:payRef(c),utr:v.payment_id,order:resp.razorpay_order_id,amount:+PAY.amount,date:today(),time:new Date().toISOString()});track('paid');resolve()}catch(e){reject(e)}},
+              await saveR({id:uid(),type:'pay',via:'razorpay',caseId:c.id,applicant:c.applicant,ref:payRef(c),utr:v.payment_id,order:resp.razorpay_order_id,amount:(+v.amount||o.amount)/100,value:Math.round(feeValue(c)),date:today(),time:new Date().toISOString()});track('paid');resolve()}catch(e){reject(e)}},
           modal:{ondismiss:()=>{if(!done)reject(Error('Cancelled'))}}});
         rz.on('payment.failed',r=>{done=true;reject(Error((r&&r.error&&r.error.description)||'Payment failed'))});rz.open()});
       closeSheet();toast('Thank you! Preparing report…');setTimeout(()=>{render();out()},200)}
-    catch(e){msg.style.color='var(--bad)';msg.textContent=e.message==='Cancelled'?'Payment cancelled.':e.message;btn.disabled=false;btn.textContent=`Pay ₹${+PAY.amount} & download`}
-    return false},`Pay ₹${+PAY.amount} & download`);
+    catch(e){msg.style.color='var(--bad)';msg.textContent=e.message==='Cancelled'?'Payment cancelled.':e.message;btn.disabled=false;btn.textContent=`Pay ${rp(due)} & download`}
+    return false},`Pay ${rp(due)} & download`);
 }
 
 /* ---------- download fee (UPI) ---------- */
 const payOf=c=>S.R.find(r=>r.type==='pay'&&r.caseId===c.id);
+/* usage-based processing fee: Rs 0.90 per Rs 1,00,000 of the report's final value, minimum Rs 1 */
+const FEE={perLakhPaise:90,minPaise:100};
+const feeValue=c=>vcase(c).grand||0;
+const feePaise=c=>Math.max(FEE.minPaise,Math.ceil(feeValue(c)*FEE.perLakhPaise/1e5));
+const paidPaise=c=>S.R.filter(r=>r.type==='pay'&&r.caseId===c.id).reduce((a,r)=>a+Math.round((+r.amount||0)*100),0);
+const duePaise=c=>Math.max(0,feePaise(c)-paidPaise(c));
+const unlocked=c=>S.R.some(r=>r.type==='pay'&&r.caseId===c.id&&r.value==null)/* paid under the old flat fee: stays unlocked */||(paidPaise(c)>0&&duePaise(c)<FEE.minPaise); /* a balance under Rs 1 (minor edits) never asks again */
+const rp=p=>'₹'+(p/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 /* anonymous usage counter: sends only an event name, device type and a random id (no names or case data) */
 const TRK=PAY.worker?PAY.worker.replace(/\/$/,'')+'/hit':'';
 function trkId(){try{let v=localStorage.getItem('jkUid');if(!v){v=(Date.now().toString(36)+Math.random().toString(36).slice(2,10)).slice(0,20);localStorage.setItem('jkUid',v)}return v}catch(e){return 'anon0000'}}
@@ -429,15 +448,15 @@ const payRef=c=>'JKRA-'+c.id.slice(-6).toUpperCase();
 try{const q=new URLSearchParams(location.search).get('paytest');if(q==='1')localStorage.setItem('jkPayTest',String(Date.now()+30*60e3));if(q==='0')localStorage.removeItem('jkPayTest')}catch(e){}
 const payTest=()=>{try{const v=+localStorage.getItem('jkPayTest');if(v>Date.now())return true;if(localStorage.getItem('jkPayTest')!=null)localStorage.removeItem('jkPayTest');return false}catch(e){return false}}; /* test mode switches itself off after 30 minutes */
 const launchFree=()=>!payTest()&&!!PAY.freeUntil&&Date.now()<Date.parse(PAY.freeUntil);
-const upiLink=c=>`upi://pay?pa=${PAY.upi.replace(/[^\w.@-]/g,'')}&pn=${encodeURIComponent(PAY.name)}&am=${(+PAY.amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Excel '+payRef(c))}`;
+const upiLink=c=>`upi://pay?pa=${PAY.upi.replace(/[^\w.@-]/g,'')}&pn=${encodeURIComponent(PAY.name)}&am=${((duePaise(c)/100)).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Excel '+payRef(c))}`;
 function doXlsx(c){track('xlsx');try{saveFile(`Valuation_${(c.applicant||'case').replace(/\s+/g,'_')}_${c.date||today()}.xlsx`,vXlsx(c))}catch(err){toast('Excel failed: '+err.message)}}
 function paySheet(c,fmt){
   if(PAY.worker)return rzpSheet(c,fmt);
   if(/yourupiid/.test(PAY.upi)){sheet('Not set up','<p>Excel download has not been set up in this copy of the app. Please contact the app developer.</p>');return}
   const link=upiLink(c);let qrsvg='';try{const q=qrcode(0,'M');q.addData(link);q.make();qrsvg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
-  sheet('Developer fee',`<div class="payamt"><span>Developer fee</span><b>₹${+PAY.amount}</b><small>This app is built and maintained by an individual engineer, not by any government department. The ₹${+PAY.amount} token amount is intended only for publishing the app on the Play Store / App Store, not for generating revenue, and unlocks the Excel and PDF reports for this case (${esc(c.applicant||'')}).</small></div>
+  sheet('Processing fee',`<div class="payamt"><span>Processing fee</span><b>${rp(duePaise(c))}</b><small>Usage-based fee: ₹0.90 per ₹1,00,000 of the report's value (minimum ₹1). Unlocks the Excel and PDF reports for this case (${esc(c.applicant||'')}).</small></div>
    <div class="payqr">${qrsvg}</div><p class="mut" style="text-align:center;margin:6px 0 10px">Scan with any UPI app, or tap below</p>
-   <a class="btn wide" href="${esc(link)}">Send ₹${+PAY.amount} via UPI app</a>
+   <a class="btn wide" href="${esc(link)}">Send ₹${(duePaise(c)/100)} via UPI app</a>
    <div class="facts"><div><span>To</span><b>${esc(PAY.name)}</b></div><div><span>UPI ID</span><b>${esc(PAY.upi)} <button type="button" class="lnk" data-pact="copyUpi" style="min-height:0;padding:0 0 0 6px">Copy</button></b></div><div><span>Reference</span><b>${payRef(c)}</b></div></div>
    <h4>After sending</h4><div class="fg"><label><span>UPI transaction ID / UTR (12 digits) *</span><input name="utr" id="utr" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="e.g. 433512345678"></label></div>
    <p class="note">Find it in your UPI app under the transaction details (UPI Ref. No. / UTR). Once unlocked, this case can be downloaded again at no charge. Thank you for your support.</p><p class="note" id="utrErr" style="color:var(--bad)"></p>`,
@@ -445,7 +464,7 @@ function paySheet(c,fmt){
     if(!/^\d{12}$/.test(u)){er.textContent='Enter the 12-digit UPI transaction ID (UTR) of your transfer.';return false}
     if(/^(\d)\1{11}$/.test(u)||u==='123456789012'){er.textContent='This is not a valid UPI transaction ID.';return false}
     if(S.R.some(r=>r.type==='pay'&&r.utr===u)){er.textContent='This transaction ID has already been used for another case.';return false}
-    const pd={id:uid(),type:'pay',caseId:c.id,applicant:c.applicant,ref:payRef(c),utr:u,amount:+PAY.amount,upi:PAY.upi,date:today(),time:new Date().toISOString()};
+    const pd={id:uid(),type:'pay',caseId:c.id,applicant:c.applicant,ref:payRef(c),utr:u,amount:(duePaise(c)/100),upi:PAY.upi,date:today(),time:new Date().toISOString()};
     await saveR(pd);toast('Thank you! Preparing report…');setTimeout(()=>{render();fmt==='pdf'?doPdf(c):doXlsx(c)},200)},'Unlock & download');
 }
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-pact]');if(!t)return;
@@ -798,8 +817,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-vact
    case 'allCat':{const k=t.dataset.c;s.specs.forEach((sp,i)=>{if(i===4&&+s.storeys===1)return;if(!sp.desc||SPEC[i].includes(sp.desc)||sp.desc==='Nil')sp.desc=SPEC[i][VCATS.indexOf(k)];sp.cat=k});vSave(c);render();break}
    case 'addCustom':s.misc=s.misc||[];s.misc.push({name:'',meas:'',unit:'sft',rate:'',dep:true});vSave(c);render();setTimeout(()=>{const a2=$$('#misc input[type=text]');a2.length&&a2[a2.length-2].focus()},50);break;
    case 'rmMisc':s.misc.splice(+t.dataset.i,1);vSave(c);render();break;
-   case 'xlsx':{await saveR(c);(PAY.free||launchFree()||payOf(c))?doXlsx(c):paySheet(c,'xlsx');break}
-   case 'pdf':{await saveR(c);(PAY.free||launchFree()||payOf(c))?doPdf(c):paySheet(c,'pdf');break}
+   case 'xlsx':{await saveR(c);(PAY.free||launchFree()||unlocked(c))?doXlsx(c):paySheet(c,'xlsx');break}
+   case 'pdf':{await saveR(c);(PAY.free||launchFree()||unlocked(c))?doPdf(c):paySheet(c,'pdf');break}
    case 'share':shareText(vSummary(c));break;
    case 'dupCase':{const n=JSON.parse(JSON.stringify(c));n.id=uid();n.sample=false;n.applicant=(c.applicant||'')+' (copy)';n.date=today();n.structures.forEach(x=>x.id=uid());await saveR(n);go('v-'+n.id);toast('Case duplicated');break}
    case 'delCase':if(await ask(`Delete valuation case of “${c.applicant}”?`)){await delR(c.id);go('val')}break;

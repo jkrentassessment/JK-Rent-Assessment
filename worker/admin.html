@@ -201,7 +201,7 @@ function render(){
   $('dev').innerHTML='<thead><tr><th>Device</th><th style="text-align:left;min-width:150px">Users</th><th>Active</th><th>Opens</th><th>Valuations</th><th>Excel</th></tr></thead><tbody>'+d.devices.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td style="text-align:left"><div class="hb"><div class="b" style="width:'+Math.round(x.users/mx2*100)+'%"></div><span>'+fmt(x.users)+'</span></div></td><td>'+fmt(x.active)+'</td><td>'+fmt(x.open)+'</td><td>'+fmt(x.case)+'</td><td>'+fmt(x.xlsx)+'</td></tr>'}).join('')+'</tbody>';
   var st=d.status;
   $('status').innerHTML='<div>Payments</div><div><span class="pill '+(st.mode==='live'?'ok':'warn')+'">'+(st.mode==='live'?'Live mode':st.mode==='test'?'Test mode':'Not set up')+'</span></div>'+
-    '<div>Price per Excel report</div><div><b>₹'+fmt(st.amount/100)+'</b></div>'+
+    '<div>Processing fee</div><div><b>₹0.90 per ₹1 lakh</b> <span class="note">(min ₹1)</span></div>'+
     '<div>Launch offer (free Excel)</div><div><span class="pill '+(st.offerOn?'ok':'warn')+'">'+(st.offerOn?'On till 7 Dec 2026':'Ended 7 Dec 2026')+'</span></div>'+
     '<div>Usage counter</div><div><span class="pill '+(st.db?'ok':'bad')+'">'+(st.db?'Connected':'Not connected')+'</span></div>'+
     '<div>Counting since</div><div>'+esc(st.since?dmy(st.since):'—')+'</div><div>Today (India)</div><div>'+esc(dmy(st.today))+'</div>';
