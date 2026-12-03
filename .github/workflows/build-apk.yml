@@ -40,6 +40,26 @@ jobs:
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk JK-Rent-Assessment.apk
 
+      # Sign the APK with the permanent key (same key every build), so new APKs install over old ones.
+      # Uses the PLAY_KEYSTORE_* secrets; without them the APK keeps the throwaway debug signature.
+      - name: Sign APK with permanent key
+        env:
+          PLAY_KEYSTORE_BASE64: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
+          PLAY_KEYSTORE_PASSWORD: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$PLAY_KEYSTORE_BASE64" ] || [ -z "$PLAY_KEYSTORE_PASSWORD" ]; then
+            echo "::warning::Signing secrets not set - APK uses a throwaway debug key (users must uninstall to update)."
+            exit 0
+          fi
+          echo "$PLAY_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/apk.jks"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/apk.jks" --ks-key-alias upload \
+            --ks-pass env:PLAY_KEYSTORE_PASSWORD --key-pass env:PLAY_KEYSTORE_PASSWORD \
+            --out signed.apk JK-Rent-Assessment.apk
+          "$BT/apksigner" verify --print-certs signed.apk | head -3
+          mv signed.apk JK-Rent-Assessment.apk
+          rm -f "$RUNNER_TEMP/apk.jks"
+
       - uses: actions/upload-artifact@v4
         with:
           name: JK-Rent-Assessment-APK
