@@ -163,7 +163,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 {
 /* ======== OWNER SETTINGS: put your own UPI ID and name here ======== */
-const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,freeUntil:'2026-12-07T23:59:59+05:30', /* launch offer: Excel free till this time */
+const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,freeUntil:'2026-12-03T23:59:59+05:30', /* launch offer: Excel free till this time */
   worker:'https://jk-rent-pay.ubaidmushtaqmir.workers.dev'   /* Razorpay helper URL, e.g. https://jk-rent-pay.yourname.workers.dev  (blank = plain UPI with transaction ID) */
 };
 /* app controls set from the dashboard (payments on/off, free offer, fee, message); last copy kept for offline use */
@@ -174,7 +174,7 @@ async function fetchCfg(ms=6000){if(!PAY.worker||!navigator.onLine)return false;
   const changed=JSON.stringify(n)!==JSON.stringify(RCFG);RCFG=n;try{localStorage.setItem('jkCfg',JSON.stringify(n))}catch(e){}return changed}catch(e){return false}}
 
 /* ======== Android in-app updates: the installed app loads the newest copy from the website (docs/android) ======== */
-const APP_BUILD=2026120407; /* bump on every release, together with docs/android/version.json */
+const APP_BUILD=2026120408; /* bump on every release, together with docs/android/version.json */
 const OTA_URL='https://jkrentassessment.github.io/JK-Rent-Assessment/android/';
 const OTA_ON=!PAY.free&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(OTA_ON){let oc=null;try{oc=JSON.parse(localStorage.getItem('jkOta')||'null')}catch(e){}
