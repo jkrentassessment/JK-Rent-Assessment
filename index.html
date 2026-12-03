@@ -167,7 +167,7 @@ const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,freeUntil:'2026-1
   worker:'https://jk-rent-pay.ubaidmushtaqmir.workers.dev'   /* Razorpay helper URL, e.g. https://jk-rent-pay.yourname.workers.dev  (blank = plain UPI with transaction ID) */
 };
 /* ======== Android in-app updates: the installed app loads the newest copy from the website (docs/android) ======== */
-const APP_BUILD=2026120403; /* bump on every release, together with docs/android/version.json */
+const APP_BUILD=2026120404; /* bump on every release, together with docs/android/version.json */
 const OTA_URL='https://jkrentassessment.github.io/JK-Rent-Assessment/android/';
 const OTA_ON=!PAY.free&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(OTA_ON){let oc=null;try{oc=JSON.parse(localStorage.getItem('jkOta')||'null')}catch(e){}
@@ -404,7 +404,8 @@ const wpost=async(path,body)=>{const r=await fetch(PAY.worker.replace(/\/$/,'')+
 function feeBody(c){const v=feeValue(c),fee=feePaise(c),paid=paidPaise(c),due=duePaise(c);
   return `<div class="fee"><div class="feer"><b>90 paisa <small>per ₹1 lakh</small></b><span>of valuation amount · minimum ₹1</span></div>
    <div class="feec"><div><span>Value in this report</span><b>₹${Math.round(v).toLocaleString('en-IN')}</b></div>${paid?`<div><span>Fee ${rp(fee)} · already paid</span><b>− ${rp(paid)}</b></div>`:''}<div class="due"><span>To pay</span><b>${rp(due)}</b></div></div>
-   <p class="feex">Unlocks Excel + PDF for this case · no subscriptions · secure payment by UPI, card or netbanking (Razorpay)</p></div>`}
+   <p class="feei">A minimal, usage-based fee to keep the app running, hosted, updated and published for you. <b>No subscriptions.</b> Pay only for what you use.</p>
+   <p class="feex">Unlocks Excel + PDF for this case · secure payment by UPI, card or netbanking (Razorpay)</p></div>`}
 function rzpSheet(c,fmt){const out=()=>fmt==='pdf'?doPdf(c):doXlsx(c);
   const due=duePaise(c);
   sheet('Unlock reports',feeBody(c)+`<p class="note" id="rzpMsg" style="text-align:center"></p>`,
