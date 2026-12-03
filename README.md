@@ -44,3 +44,8 @@ On every release: bump `APP_BUILD` in index.html, copy index.html to `docs/andro
 and set the same number in `docs/android/version.json` (optional `note` is shown to users).
 The Play Store build (free) never self-updates. Apps older than this send no version on payment;
 the Worker asks them to download the new APK once (set `REQUIRE_UPDATE=off` on the Worker to disable).
+
+## Processing fee
+90 paisa per ₹1 lakh of the report's final value (minimum ₹1), worked out in `index.html` (`FEE`, `feePaise`) and charged through the Worker `/order` (amount sent in paise).
+One payment unlocks Excel + PDF for a case; if the value later rises, only the balance is charged. Cases paid under the old flat ₹10 stay unlocked.
+Wording used everywhere: "A minimal, usage-based fee to keep the app running, hosted, updated and published for you. No subscriptions. Pay only for what you use."
