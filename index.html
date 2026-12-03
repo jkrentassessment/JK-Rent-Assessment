@@ -129,7 +129,7 @@ h4{font-size:17px;margin:16px 0 6px}
 .srv{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}.srv b{font-weight:600;font-size:15px}.srv .num{grid-column:1/-1;text-align:right;color:var(--mut);font-size:14px}.srv .num:empty{display:none}.linkbtn{background:none;border:0;padding:4px 2px;color:var(--brick);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}.srvx{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}.srvx label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap}.srvx label input{width:70px;text-align:right}.srvx>input{grid-column:1/-1;min-width:0;font-size:14px}
 
 
-.fee{display:flex;flex-direction:column;gap:12px}.feeh{display:flex;gap:12px;align-items:center}.feeh>svg{flex:none;width:46px;height:46px;padding:10px;border-radius:50%;background:var(--brick);color:#fff}.feeh b{display:block;font:700 22px/1.15 "Barlow Semi Condensed",sans-serif}.feeh span{color:var(--mut);font-size:14px}.feer{background:light-dark(#e7f3ef,#173430);border-radius:16px;padding:14px 16px;text-align:center}.feer b{display:block;font:700 30px/1.1 "Barlow Semi Condensed",sans-serif;color:var(--brick)}.feer b small{font-size:20px;color:var(--ink)}.feer span{color:var(--mut);font-size:15px}.feef{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.feef>div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:13px;font-weight:600;color:var(--brick)}.feef span{color:var(--ink)}.feei{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}.feei b{color:var(--brick)}.feec{border:1px solid var(--line);border-radius:12px;overflow:hidden}.feec>div{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;font-size:14px;border-top:1px solid var(--line)}.feec>div:first-child{border-top:0}.feec span{color:var(--mut)}.feec .due{background:light-dark(#e7f3ef,#173430)}.feec .due b{font-size:18px;color:var(--brick)}.feex{margin:0;font-size:12.5px;color:var(--mut);text-align:center;line-height:1.45}
+.fee{display:flex;flex-direction:column;gap:10px}.feeh{display:flex;gap:12px;align-items:center}.feeh>svg{flex:none;width:46px;height:46px;padding:10px;border-radius:50%;background:var(--brick);color:#fff}.feeh b{display:block;font:700 22px/1.15 "Barlow Semi Condensed",sans-serif}.feeh span{color:var(--mut);font-size:14px}.feer{background:light-dark(#e7f3ef,#173430);border-radius:14px;padding:10px 14px;text-align:center}.feer b{display:block;font:700 24px/1.1 "Barlow Semi Condensed",sans-serif;color:var(--brick)}.feer b small{font-size:20px;color:var(--ink)}.feer span{color:var(--mut);font-size:15px}.feef{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.feef>div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:13px;font-weight:600;color:var(--brick)}.feef span{color:var(--ink)}.feei{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}.feei b{color:var(--brick)}.feec{border:1px solid var(--line);border-radius:12px;overflow:hidden}.feec>div{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;font-size:14px;border-top:1px solid var(--line)}.feec>div:first-child{border-top:0}.feec span{color:var(--mut)}.feec .due{background:light-dark(#e7f3ef,#173430)}.feec .due b{font-size:18px;color:var(--brick)}.feex{margin:0;font-size:12.5px;color:var(--mut);text-align:center;line-height:1.45}
 .payamt{text-align:center;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px}.payamt span{display:block;color:var(--mut);font-size:14px}.payamt b{display:block;font:700 40px/1.1 "Barlow Semi Condensed",sans-serif;margin:2px 0}.payamt small{color:var(--mut)}
 .payqr{width:210px;max-width:70%;margin:14px auto 0;background:#fff;border-radius:12px;padding:6px}.payqr svg{display:block;width:100%;height:auto}
 .brand{display:flex;align-items:center;gap:12px}.brand img{width:56px;height:56px;border-radius:50%;background:#fff;flex:none;box-shadow:0 0 0 2px #ffffff55}.brand h1{font-size:26px}
@@ -167,7 +167,7 @@ const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,freeUntil:'2026-1
   worker:'https://jk-rent-pay.ubaidmushtaqmir.workers.dev'   /* Razorpay helper URL, e.g. https://jk-rent-pay.yourname.workers.dev  (blank = plain UPI with transaction ID) */
 };
 /* ======== Android in-app updates: the installed app loads the newest copy from the website (docs/android) ======== */
-const APP_BUILD=2026120402; /* bump on every release, together with docs/android/version.json */
+const APP_BUILD=2026120403; /* bump on every release, together with docs/android/version.json */
 const OTA_URL='https://jkrentassessment.github.io/JK-Rent-Assessment/android/';
 const OTA_ON=!PAY.free&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(OTA_ON){let oc=null;try{oc=JSON.parse(localStorage.getItem('jkOta')||'null')}catch(e){}
@@ -402,15 +402,9 @@ let rzpLoad=null;
 const loadRzp=()=>rzpLoad||(rzpLoad=new Promise((res,rej)=>{if(window.Razorpay)return res();const sc=document.createElement('script');sc.src='https://checkout.razorpay.com/v1/checkout.js';sc.onload=()=>res();sc.onerror=()=>{rzpLoad=null;rej(Error('Could not load Razorpay. Check the internet connection.'))};document.head.appendChild(sc)}));
 const wpost=async(path,body)=>{const r=await fetch(PAY.worker.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({ok:false,error:'Bad response'}));if(!j.ok)throw Error(j.error||'Request failed');return j};
 function feeBody(c){const v=feeValue(c),fee=feePaise(c),paid=paidPaise(c),due=duePaise(c);
-  const I=(d)=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  return `<div class="fee">
-   <div class="feeh">${I('<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>')}<div><b>Processing fee</b><span>Usage-based fee for report generation</span></div></div>
-   <div class="feer"><b>90 paisa <small>per</small> ₹1 lakh</b><span>of valuation amount</span></div>
-   <div class="feef"><div>${I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8 13l3 4M11 13l-3 4M14 17h3"/>')}<span>Excel report</span></div><div>${I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 15h6M9 18h4"/>')}<span>PDF report</span></div><div>${I('<path d="M20 11a8 8 0 0 0-14.9-4M4 4v4h4M4 13a8 8 0 0 0 14.9 4M20 20v-4h-4"/>')}<span>Maintain &amp; improve</span></div></div>
-   <p class="feei">A minimal, usage-based fee to keep the app running, updated and accessible for you. <b>No subscriptions.</b> Pay only for what you use.</p>
-   <div class="feec"><div><span>Value in this report</span><b>₹${Math.round(v).toLocaleString('en-IN')}</b></div><div><span>Processing fee</span><b>${rp(fee)}</b></div>${paid?`<div><span>Already paid</span><b>− ${rp(paid)}</b></div>`:''}<div class="due"><span>${paid?'Balance to pay':'To pay'}</span><b>${rp(due)}</b></div></div>
-   <p class="feex">For example: ₹5,00,000 → ₹4.50 · ₹10,00,000 → ₹9.00 · minimum ₹1. One payment covers Excel and PDF for this case; download again any time.</p>
-   <p class="mut" style="text-align:center;margin:10px 0 2px;font-size:13px">🔒 Secure payment via UPI, cards or netbanking (Razorpay)</p></div>`}
+  return `<div class="fee"><div class="feer"><b>90 paisa <small>per ₹1 lakh</small></b><span>of valuation amount · minimum ₹1</span></div>
+   <div class="feec"><div><span>Value in this report</span><b>₹${Math.round(v).toLocaleString('en-IN')}</b></div>${paid?`<div><span>Fee ${rp(fee)} · already paid</span><b>− ${rp(paid)}</b></div>`:''}<div class="due"><span>To pay</span><b>${rp(due)}</b></div></div>
+   <p class="feex">Unlocks Excel + PDF for this case · no subscriptions · secure payment by UPI, card or netbanking (Razorpay)</p></div>`}
 function rzpSheet(c,fmt){const out=()=>fmt==='pdf'?doPdf(c):doXlsx(c);
   const due=duePaise(c);
   sheet('Unlock reports',feeBody(c)+`<p class="note" id="rzpMsg" style="text-align:center"></p>`,
@@ -424,8 +418,8 @@ function rzpSheet(c,fmt){const out=()=>fmt==='pdf'?doPdf(c):doXlsx(c);
           modal:{ondismiss:()=>{if(!done)reject(Error('Cancelled'))}}});
         rz.on('payment.failed',r=>{done=true;reject(Error((r&&r.error&&r.error.description)||'Payment failed'))});rz.open()});
       closeSheet();toast('Thank you! Preparing report…');setTimeout(()=>{render();out()},200)}
-    catch(e){msg.style.color='var(--bad)';msg.textContent=e.message==='Cancelled'?'Payment cancelled.':e.message;btn.disabled=false;btn.textContent=`Pay ${rp(due)} & download`}
-    return false},`Pay ${rp(due)} & download`);
+    catch(e){msg.style.color='var(--bad)';msg.textContent=e.message==='Cancelled'?'Payment cancelled.':e.message;btn.disabled=false;btn.textContent=`Pay ${rp(due)}`}
+    return false},`Pay ${rp(due)}`);
 }
 
 /* ---------- download fee (UPI) ---------- */
