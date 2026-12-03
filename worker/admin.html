@@ -55,7 +55,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:60
 .kv{display:grid;grid-template-columns:1fr auto;font-size:13.5px}.kv>div{padding:9px 0;border-bottom:1px solid var(--line)}.kv>div:nth-child(even){text-align:right}
 .links{display:flex;flex-wrap:wrap;gap:8px}.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;text-decoration:none;font-size:13px;font-weight:600}
 .btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:600;min-height:44px}
-.empty{color:var(--mut);font-size:13px;padding:30px 8px;text-align:center}.note{font-size:12px;color:var(--mut)}.fbi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px}.fbi .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut)}.fbi .m{margin-top:6px;white-space:pre-wrap;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.fbi .w{font-size:12px;color:var(--mut);margin-top:6px}
+.empty{color:var(--mut);font-size:13px;padding:30px 8px;text-align:center}.note{font-size:12px;color:var(--mut)}.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px 18px}.cgrid .full{grid-column:1/-1}.cgrid label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}.cgrid input[type=number],.cgrid input[type=date],.cgrid textarea{font:inherit;font-size:15px;color:var(--ink);padding:9px 11px;border:1px solid #cfc8ba;border-radius:10px;background:#fff;min-width:0;width:100%}.cgrid .row2{display:flex;gap:10px;flex-wrap:wrap}.cgrid .row2>*{flex:1;min-width:140px}.cgrid .row2 .btn{flex:none}.tog{flex-direction:row!important;align-items:flex-start;gap:10px!important;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.tog input{width:20px;height:20px;margin-top:2px;accent-color:var(--brand);flex:none}.tog b{display:block;color:var(--ink);font-size:14px}.tog small{font-size:12px}.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--line)}.fbi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px}.fbi .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut)}.fbi .m{margin-top:6px;white-space:pre-wrap;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.fbi .w{font-size:12px;color:var(--mut);margin-top:6px}
 #login{max-width:380px;margin:9vh auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px}
 #login h2{margin:0 0 6px;font-size:20px}#login p{color:var(--mut);margin:0 0 16px}
 #login input{width:100%;padding:12px;border:1px solid #cfc8ba;border-radius:11px;font:inherit;font-size:16px;margin-top:6px}
@@ -89,6 +89,16 @@ nav.side button{width:auto;white-space:nowrap;padding:8px 12px}main{padding:14px
 <div class="card"><h2>Busiest hours</h2><p class="s">All activity · last 7 days × hour of day</p><div id="heat"></div></div>
 </div>
 
+<div class="card" id="controls" style="margin-top:12px"><div class="ch"><div><h2>Controls</h2><p class="s">Applies to every app (Android v1.0.46+, iPhone and Desktop) the next time it opens or a report is downloaded</p></div><span class="pill" id="c-state"></span></div>
+<form id="cform" class="cgrid">
+<label class="tog"><input type="checkbox" id="c-pay"> <span><b>Ask users to pay for reports</b><small>Off = Excel and PDF are free for everyone</small></span></label>
+<label class="tog"><input type="checkbox" id="c-upd"> <span><b>Ask old app versions to update before paying</b><small>Apps older than v1.0.46 cannot pay; they are sent to the website</small></span></label>
+<label><span>Free offer until (reports free till the end of this day)</span><div class="row2"><input type="date" id="c-free"><button type="button" class="btn ghost" id="c-free-x">No offer</button></div></label>
+<div class="row2"><label><span>Fee (paisa per ₹1 lakh of value)</span><input type="number" id="c-rate" min="1" step="1"></label><label><span>Minimum fee (₹)</span><input type="number" id="c-min" min="1" step="1"></label></div>
+<label class="full"><span>Message to all users (shown at the top of the app; leave empty for none)</span><textarea id="c-note" rows="2" maxlength="300" placeholder="e.g. Rent Schedule rates updated. Please re-check open cases."></textarea></label>
+<div class="full row2" style="align-items:center"><button class="btn" type="submit" id="c-save">Save &amp; apply to all users</button><span class="note" id="c-msg" role="status"></span></div>
+<p class="full note" id="c-eg"></p>
+</form></div>
 <div class="grid g2" style="margin-top:12px">
 <div class="card"><h2>Users by device</h2><p class="s">Users all time · active = used in selected period</p><div class="tw"><table id="dev"></table></div></div>
 <div class="card"><h2>App status</h2><p class="s">Live settings</p><div class="kv" id="status"></div></div>
@@ -196,13 +206,14 @@ function render(){
   chart('c-v','visit',G,'page views');$('s-v').innerHTML='Total <b>'+fmt(sum(S('visit')))+'</b> · '+per;
   chart('c-c','case',G,'valuations');$('s-c').innerHTML='Total <b>'+fmt(sum(S('case')))+'</b> · '+per;
   chart('c-p','pay',O,'received');$('s-p').innerHTML='Total <b>₹'+fmt(d.payTotal/100)+'</b> · '+fmt(d.payCount)+' payments';
-  hourly();heat();fbRender();
+  hourly();heat();fbRender();ctlRender();
   var mx2=Math.max(1,Math.max.apply(null,d.devices.map(function(x){return x.users})));
   $('dev').innerHTML='<thead><tr><th>Device</th><th style="text-align:left;min-width:150px">Users</th><th>Active</th><th>Opens</th><th>Valuations</th><th>Excel</th></tr></thead><tbody>'+d.devices.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td style="text-align:left"><div class="hb"><div class="b" style="width:'+Math.round(x.users/mx2*100)+'%"></div><span>'+fmt(x.users)+'</span></div></td><td>'+fmt(x.active)+'</td><td>'+fmt(x.open)+'</td><td>'+fmt(x.case)+'</td><td>'+fmt(x.xlsx)+'</td></tr>'}).join('')+'</tbody>';
-  var st=d.status;
+  var st=d.status,cf=d.config||{};
   $('status').innerHTML='<div>Payments</div><div><span class="pill '+(st.mode==='live'?'ok':'warn')+'">'+(st.mode==='live'?'Live mode':st.mode==='test'?'Test mode':'Not set up')+'</span></div>'+
-    '<div>Processing fee</div><div><b>90 paisa per ₹1 lakh</b> <span class="note">(min ₹1)</span></div>'+
-    '<div>Launch offer (free Excel)</div><div><span class="pill '+(st.offerOn?'ok':'warn')+'">'+(st.offerOn?'On till 7 Dec 2026':'Ended 7 Dec 2026')+'</span></div>'+
+    '<div>Payments</div><div><span class="pill '+(cf.pay?'ok':'warn')+'">'+(cf.pay?'Users pay for reports':'Reports free for everyone')+'</span></div>'+
+    '<div>Processing fee</div><div><b>'+cf.perLakhPaise+' paisa per ₹1 lakh</b> <span class="note">(min ₹'+fmt(cf.minPaise/100)+')</span></div>'+
+    '<div>Free offer</div><div><span class="pill '+(st.offerOn?'ok':'warn')+'">'+(st.offerOn?'On till '+dmy(cf.freeUntil.slice(0,10)):cf.freeUntil?'Ended '+dmy(cf.freeUntil.slice(0,10)):'None')+'</span></div>'+
     '<div>Usage counter</div><div><span class="pill '+(st.db?'ok':'bad')+'">'+(st.db?'Connected':'Not connected')+'</span></div>'+
     '<div>Counting since</div><div>'+esc(st.since?dmy(st.since):'—')+'</div><div>Today (India)</div><div>'+esc(dmy(st.today))+'</div>';
   var MN={upi:'UPI',card:'Card',netbanking:'Netbanking',wallet:'Wallet',emi:'EMI',other:'Other'};
@@ -213,6 +224,19 @@ function render(){
 function fbRender(){var L=(D.feedback||[]).filter(function(f){return !FBF||f.type===FBF});
   $('fb-s').textContent=(D.fbCount||0)+' message'+(D.fbCount===1?'':'s')+' in total · latest 100';
   $('fb').innerHTML=L.length?L.map(function(f){var c=f.type==='Problem / error'?'bad':f.type==='Rate or schedule correction'?'warn':'ok';return '<div class="fbi"><div class="h"><span class="pill '+c+'">'+esc(f.type)+'</span><span>'+esc(dmy(f.when.slice(0,10))+' '+f.when.slice(11))+'</span>'+(f.dev?'<span>· '+esc(f.dev)+'</span>':'')+'</div><div class="m">'+esc(f.msg)+'</div>'+(f.name||f.contact?'<div class="w">'+esc([f.name,f.contact].filter(Boolean).join(' · '))+'</div>':'')+'</div>'}).join(''):'<div class="empty">'+(D.status.db?'No feedback yet':'Feedback needs the D1 database (DB) to be connected')+'</div>'}
+var CDIRTY=false;
+function ctlRender(){var cf=D.config||{};if(CDIRTY)return;
+  $('c-pay').checked=cf.pay!==false;$('c-upd').checked=cf.requireUpdate!==false;$('c-free').value=(cf.freeUntil||'').slice(0,10);
+  $('c-rate').value=cf.perLakhPaise||90;$('c-min').value=(cf.minPaise||100)/100;$('c-note').value=cf.notice||'';ctlEg();
+  var off=!!cf.freeUntil&&Date.now()<Date.parse(cf.freeUntil);$('c-state').className='pill '+(cf.pay===false||off?'warn':'ok');$('c-state').textContent=cf.pay===false?'Reports free (payments off)':off?'Free offer on':'Payments on'}
+function ctlEg(){var r=+$('c-rate').value||0,m=(+$('c-min').value||1)*100,f=function(v){return '₹'+(Math.max(m,Math.ceil(v*r/1e5))/100).toLocaleString('en-IN',{minimumFractionDigits:2})};
+  $('c-eg').textContent='Examples: ₹5 lakh → '+f(5e5)+' · ₹10 lakh → '+f(1e6)+' · ₹50 lakh → '+f(5e6)+' · ₹1 crore → '+f(1e7)}
+['c-pay','c-upd','c-free','c-rate','c-min','c-note'].forEach(function(id){$(id).addEventListener('input',function(){CDIRTY=true;ctlEg()})});
+$('c-free-x').onclick=function(){$('c-free').value='';CDIRTY=true};
+$('cform').onsubmit=function(e){e.preventDefault();var fd=$('c-free').value,body={pay:$('c-pay').checked,requireUpdate:$('c-upd').checked,freeUntil:fd?fd+'T23:59:59+05:30':'',perLakhPaise:Math.round(+$('c-rate').value),minPaise:Math.round((+$('c-min').value)*100),notice:$('c-note').value.trim()};
+  if(!(body.perLakhPaise>=1)||!(body.minPaise>=100)){$('c-msg').textContent='Fee must be at least 1 paisa per lakh and minimum at least ₹1.';return}
+  $('c-save').disabled=true;$('c-msg').textContent='Saving…';
+  fetch('api/config',{method:'POST',headers:{'X-Key':KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'Not saved');D.config=j.config;CDIRTY=false;ctlRender();render();$('c-msg').textContent='Saved ✓ Apps pick this up the next time they open or download a report.'}).catch(function(err){$('c-msg').textContent='Not saved: '+err.message}).then(function(){$('c-save').disabled=false})};
 function hourly(){var h=D.hours||[],v=h.map(function(o){return HSEL==='all'?sum(Object.keys(o).map(function(k){return o[k]})):(o[HSEL]||0)});
   var lab=v.map(function(_,i){return i});
   bars($('c-hr'),lab,v,G,{h:200,what:HSEL==='all'?'events':({visit:'visits',open:'app opens',xlsx:'Excel reports'})[HSEL],short:function(i){return i%3===0?hrS(i):''},long:function(i){return hr12(i)+' – '+hr12((i+1)%24)},title:'Today by hour'})}
