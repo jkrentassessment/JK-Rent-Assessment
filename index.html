@@ -167,7 +167,7 @@ const PAY={upi:'yourupiid',name:'JK Rent Assessment',amount:10,freeUntil:'2026-1
   worker:'https://jk-rent-pay.ubaidmushtaqmir.workers.dev'   /* Razorpay helper URL, e.g. https://jk-rent-pay.yourname.workers.dev  (blank = plain UPI with transaction ID) */
 };
 /* ======== Android in-app updates: the installed app loads the newest copy from the website (docs/android) ======== */
-const APP_BUILD=2026120401; /* bump on every release, together with docs/android/version.json */
+const APP_BUILD=2026120402; /* bump on every release, together with docs/android/version.json */
 const OTA_URL='https://jkrentassessment.github.io/JK-Rent-Assessment/android/';
 const OTA_ON=!PAY.free&&!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 if(OTA_ON){let oc=null;try{oc=JSON.parse(localStorage.getItem('jkOta')||'null')}catch(e){}
@@ -311,7 +311,7 @@ function vValCase(c){
   const r=vcase(c);setTimeout(vUpd,0);
   $('#top').innerHTML=`<div class="hrow"><button class="ib" data-vact="toList" aria-label="Back">${ic('back')}</button><h1>${esc(c.applicant||'Valuation case')}</h1><button class="ib" data-vact="share" aria-label="Share summary">${ic('share')}</button><button class="ib" data-vact="editCase" aria-label="Edit details">${ic('edit')}</button></div>`;
   $('#app').innerHTML=`${vHero(c,r)}
-   <button class="btn wide" data-vact="xlsx" style="margin-top:12px">Download linked Excel (.xlsx)</button><button class="btn wide ghost" data-vact="pdf" style="margin-top:8px">Download PDF report</button>${PAY.free?'':unlocked(c)?`<p class="note" style="text-align:center">✓ Reports unlocked for this case</p>`:launchFree()?`<p class="note" style="text-align:center">🎉 Launch offer: reports free till 7 December 2026<br>From 8 Dec: processing fee for this case ${rp(duePaise(c))} (₹0.90 per ₹1 lakh of value)</p>`:`<p class="note" style="text-align:center">${paidPaise(c)?'Value increased since payment · balance '+rp(duePaise(c)):'Processing fee for this case: '+rp(duePaise(c))} · ₹0.90 per ₹1 lakh of value</p>`}
+   <button class="btn wide" data-vact="xlsx" style="margin-top:12px">Download linked Excel (.xlsx)</button><button class="btn wide ghost" data-vact="pdf" style="margin-top:8px">Download PDF report</button>${PAY.free?'':unlocked(c)?`<p class="note" style="text-align:center">✓ Reports unlocked for this case</p>`:launchFree()?`<p class="note" style="text-align:center">🎉 Launch offer: reports free till 7 December 2026<br>From 8 Dec: processing fee for this case ${rp(duePaise(c))} (90 paisa per ₹1 lakh of value)</p>`:`<p class="note" style="text-align:center">${paidPaise(c)?'Value increased since payment · balance '+rp(duePaise(c)):'Processing fee for this case: '+rp(duePaise(c))} · 90 paisa per ₹1 lakh of value</p>`}
    <div class="sec"><h2>Structures</h2><button class="lnk" data-vact="addStruct">+ Add structure</button></div>
    ${c.structures.map((s,i)=>{const x=r.ss[i];return `<button class="item" data-vact="openStruct" data-id="${s.id}"><div class="top"><b>${esc(s.name)}</b><span class="num">${inr(x.fin)}</span></div>
     <div class="mut">${ST[x.k]} · ${s.attic==='Yes'?'with attic':'no attic'}${+s.shops?` · ${+s.shops} shop${+s.shops>1?'s':''}`:''} · ${s.pa||0} sft · ${s.age||0} yrs old · net rate ${inr(x.rate)}/sft</div><div class="lnk" style="padding:6px 0 0;min-height:0">Edit storeys, attic, specifications & items ›</div></button>`}).join('')}
@@ -405,7 +405,7 @@ function feeBody(c){const v=feeValue(c),fee=feePaise(c),paid=paidPaise(c),due=du
   const I=(d)=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   return `<div class="fee">
    <div class="feeh">${I('<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>')}<div><b>Processing fee</b><span>Usage-based fee for report generation</span></div></div>
-   <div class="feer"><b>₹0.90 <small>per</small> ₹1,00,000</b><span>of valuation amount</span></div>
+   <div class="feer"><b>90 paisa <small>per</small> ₹1 lakh</b><span>of valuation amount</span></div>
    <div class="feef"><div>${I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8 13l3 4M11 13l-3 4M14 17h3"/>')}<span>Excel report</span></div><div>${I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 15h6M9 18h4"/>')}<span>PDF report</span></div><div>${I('<path d="M20 11a8 8 0 0 0-14.9-4M4 4v4h4M4 13a8 8 0 0 0 14.9 4M20 20v-4h-4"/>')}<span>Maintain &amp; improve</span></div></div>
    <p class="feei">A minimal, usage-based fee to keep the app running, updated and accessible for you. <b>No subscriptions.</b> Pay only for what you use.</p>
    <div class="feec"><div><span>Value in this report</span><b>₹${Math.round(v).toLocaleString('en-IN')}</b></div><div><span>Processing fee</span><b>${rp(fee)}</b></div>${paid?`<div><span>Already paid</span><b>− ${rp(paid)}</b></div>`:''}<div class="due"><span>${paid?'Balance to pay':'To pay'}</span><b>${rp(due)}</b></div></div>
@@ -454,7 +454,7 @@ function paySheet(c,fmt){
   if(PAY.worker)return rzpSheet(c,fmt);
   if(/yourupiid/.test(PAY.upi)){sheet('Not set up','<p>Excel download has not been set up in this copy of the app. Please contact the app developer.</p>');return}
   const link=upiLink(c);let qrsvg='';try{const q=qrcode(0,'M');q.addData(link);q.make();qrsvg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
-  sheet('Processing fee',`<div class="payamt"><span>Processing fee</span><b>${rp(duePaise(c))}</b><small>Usage-based fee: ₹0.90 per ₹1,00,000 of the report's value (minimum ₹1). Unlocks the Excel and PDF reports for this case (${esc(c.applicant||'')}).</small></div>
+  sheet('Processing fee',`<div class="payamt"><span>Processing fee</span><b>${rp(duePaise(c))}</b><small>Usage-based fee: 90 paisa per ₹1 lakh of the report's value (minimum ₹1). Unlocks the Excel and PDF reports for this case (${esc(c.applicant||'')}).</small></div>
    <div class="payqr">${qrsvg}</div><p class="mut" style="text-align:center;margin:6px 0 10px">Scan with any UPI app, or tap below</p>
    <a class="btn wide" href="${esc(link)}">Send ₹${(duePaise(c)/100)} via UPI app</a>
    <div class="facts"><div><span>To</span><b>${esc(PAY.name)}</b></div><div><span>UPI ID</span><b>${esc(PAY.upi)} <button type="button" class="lnk" data-pact="copyUpi" style="min-height:0;padding:0 0 0 6px">Copy</button></b></div><div><span>Reference</span><b>${payRef(c)}</b></div></div>
